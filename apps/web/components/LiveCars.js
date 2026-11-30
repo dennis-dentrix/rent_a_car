@@ -1,12 +1,15 @@
 import { Car } from 'lucide-react'
+import AskButton from '@/components/AskButton'
 import Button from '@/components/Button'
+import CarPanel from '@/components/CarPanel'
 import EmptyState from '@/components/EmptyState'
 import FilterRail from '@/components/FilterRail'
 import ResultCard from '@/components/ResultCard'
 import ResultsGrid from '@/components/ResultsGrid'
 import SortSelect from '@/components/SortSelect'
 import { copy } from '@/copy/en'
-import { filterCars, sortCars } from '@/lib/live-cars'
+import { cx } from '@/lib/cx'
+import { withParams } from '@/lib/query'
 import { carriedChoices } from '@/lib/stay-query'
 
 const text = copy.liveCars
@@ -18,34 +21,81 @@ function NoCars() {
       title={copy.cars.emptyTitle}
       message={copy.cars.emptyText}
       action={
-        <Button href="/cars" variant="tonal">
-          {copy.cars.clear}
-        </Button>
+        <div className="flex flex-col items-center gap-3">
+          <Button href="/cars" variant="tonal">
+            {copy.cars.clear}
+          </Button>
+          <AskButton variant="plain">{text.filters.helpAction}</AskButton>
+        </div>
       }
     />
   )
 }
 
-/** The results: the filter rail at the side, then the matching cars as large cards in the chosen order. */
-export default function LiveCars({ cars, params }) {
-  const shown = sortCars(filterCars(cars, params), params.sort)
+// How many were found, where one page holds them all; otherwise only that these are cars.
+function heading({ cars, params, page }) {
+  if (page.next || params.cursor) return copy.cars.title
+  return params.start ? text.availableFor(cars.length) : text.count(cars.length)
+}
+
+// The way to the next page of results, and back to the first.
+function Pages({ params, page }) {
+  const { cursor, ...choices } = params
+  if (!page.next && !cursor) return null
   return (
-    <div className="grid gap-6 lg:grid-cols-[18rem_1fr] lg:items-start">
-      <FilterRail cars={cars} params={params} />
+    <nav aria-label={text.pages} className="flex flex-wrap gap-3">
+      {cursor && (
+        <Button href={withParams('/cars', choices)} variant="tonal">
+          {text.firstPage}
+        </Button>
+      )}
+      {page.next && (
+        <Button href={withParams('/cars', { ...choices, cursor: page.next })}>{text.more}</Button>
+      )}
+    </nav>
+  )
+}
+
+function Results({ cars, params, panel }) {
+  return (
+    <ResultsGrid isBesidePanel={Boolean(panel)}>
+      {cars.map((car) => (
+        <ResultCard
+          key={car.id}
+          car={car}
+          choices={carriedChoices(params)}
+          panelPath={withParams('/cars', { ...params, car: car.id })}
+          isChosen={panel?.car.id === car.id}
+        />
+      ))}
+    </ResultsGrid>
+  )
+}
+
+/**
+ * The search: filters, a page of cars in the order the API gave them, and on a wide screen the chosen car's panel.
+ * `facets` is what the filters offer, `page.next` the cursor of the following page, and `panel` the car on show
+ * (`{ car, query, closePath }`), if any.
+ */
+export default function LiveCars({ cars, facets, params, page, panel }) {
+  return (
+    <div
+      className={cx(
+        'grid gap-6 lg:grid-cols-[18rem_1fr] lg:items-start',
+        panel && 'wide:grid-cols-[15rem_20rem_1fr]',
+      )}
+    >
+      <FilterRail facets={facets} params={params} />
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-2">
-            {params.start ? text.availableFor(shown.length) : text.count(shown.length)}
-          </h2>
+          <h2 className="text-title-2">{heading({ cars, params, page })}</h2>
           <SortSelect params={params} />
         </div>
-        {shown.length === 0 && <NoCars />}
-        <ResultsGrid>
-          {shown.map((car) => (
-            <ResultCard key={car.id} car={car} choices={carriedChoices(params)} />
-          ))}
-        </ResultsGrid>
+        {cars.length === 0 && <NoCars />}
+        <Results cars={cars} params={params} panel={panel} />
+        <Pages params={params} page={page} />
       </section>
+      {panel && <CarPanel {...panel} />}
     </div>
   )
 }

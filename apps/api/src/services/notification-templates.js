@@ -5,7 +5,9 @@ import { money, stay, when } from './notification-parts.js'
 // The wording of every email. One entry per kind: a subject and the paragraphs of the body. The context holds
 // the notification's saved details and the booking as it is now, so a cancellation shows the refund as recorded.
 
-const contact = `Questions? Call us on ${brand.supportPhone}.`
+const contact = brand.supportPhone
+  ? `Questions? Call us on ${brand.supportPhone}.`
+  : 'Questions? Send us a message in the app.'
 
 const depositLine = ({ booking }) =>
   booking.deposit_kes > 0 ? [`Refundable deposit: ${money(booking.deposit_kes)}.`] : []

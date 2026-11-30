@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DRIVER_CHOICES, FUEL_TYPES, TRANSMISSIONS, VEHICLE_SORTS } from '../constants.js'
 import { SERVICE_IDS } from '../services.js'
 import { CURRENCIES, isoDateTime, pageFields, stayFields } from './common.js'
 
@@ -30,8 +31,28 @@ const checksStay = (schema) =>
       path: ['to'],
     })
 
+// What narrows the car list. `types` is one or more car type address words, separated by commas.
+export const vehicleFilterFields = {
+  types: z
+    .string()
+    .regex(/^[a-z0-9-]+(,[a-z0-9-]+)*$/)
+    .optional(),
+  gear: z.enum(TRANSMISSIONS).optional(),
+  fuel: z.enum(FUEL_TYPES).optional(),
+  driver: z.enum(DRIVER_CHOICES).optional(),
+  max: z.coerce.number().int().positive().optional(),
+  q: z.string().trim().max(80).optional(),
+  sort: z.enum(VEHICLE_SORTS).optional(),
+}
+
 /** The cars renters may see; with dates, only those free for them. */
-export const vehiclesQuerySchema = checksStay(z.strictObject({ ...pageFields, ...stayQuery }))
+export const vehiclesQuerySchema = checksStay(
+  z.strictObject({ ...pageFields, ...stayQuery, ...vehicleFilterFields }),
+)
+/** What the car list can be narrowed by, for all cars or those free for the dates. */
+export const vehicleFacetsQuerySchema = checksStay(
+  z.strictObject({ from: stayQuery.from, to: stayQuery.to }),
+)
 /** One car; with dates, what the stay costs and whether it is free. */
 export const vehicleQuerySchema = checksStay(z.strictObject(stayQuery))
 

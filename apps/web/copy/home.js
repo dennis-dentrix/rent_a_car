@@ -70,8 +70,7 @@ export const home = {
       title: 'Changes and cancellation',
       items: [
         'No deposit is taken when you book.',
-        'You can cancel from your account.',
-        'Change your dates once, up to 24 hours before pickup. The price is recalculated.',
+        'Need to change your plans? Message the rental company from your booking.',
       ],
     },
   },
@@ -104,7 +103,7 @@ export const home = {
       },
       {
         q: 'Can I cancel or change my booking?',
-        a: 'Yes. You can cancel from your account, and change your dates once, up to 24 hours before pickup. The price is recalculated.',
+        a: 'Send the rental company a message in the app, from your booking.',
       },
     ],
   },

@@ -11,8 +11,10 @@ import { NAV_ICONS } from '@/lib/nav-icons'
 const isActivePath = (pathname, href, isExact) =>
   pathname === href || (!isExact && pathname.startsWith(`${href}/`))
 
-// Top bar and side rail: a pill that gains a tint when current.
+// Top bar and side rail: a pill that gains a tint when current. The main page of the site is filled, so it is the
+// first thing seen.
 const PILL = {
+  main: 'min-h-touch whitespace-nowrap gap-2 px-5 text-callout font-semibold',
   top: 'min-h-compact whitespace-nowrap px-4 text-callout font-medium',
   rail: 'min-h-touch w-full justify-start gap-3 px-4 text-callout font-medium',
 }
@@ -39,7 +41,8 @@ function TabItem({ Icon, isActive, badge, children }) {
 /** A link that knows when it is the current page: a tint and a bolder label, never colour alone. */
 export default function NavLink({ href, icon, variant = 'top', isExact = false, badge, children }) {
   const isActive = isActivePath(usePathname(), href, isExact)
-  const Icon = NAV_ICONS[icon]
+  const isMain = variant === 'main'
+  const Icon = NAV_ICONS[isMain ? 'car' : icon]
   const current = isActive ? 'text-accent' : 'text-label-2 hover:text-label'
   if (variant === 'tab') {
     return (
@@ -64,8 +67,8 @@ export default function NavLink({ href, icon, variant = 'top', isExact = false, 
       className={cx(
         'state-layer inline-flex items-center rounded-pill',
         PILL[variant],
-        current,
-        isActive && 'bg-accent-subtle',
+        isMain ? 'bg-primary text-on-primary' : current,
+        isActive && !isMain && 'bg-accent-subtle',
       )}
     >
       {Icon && <Icon size={20} aria-hidden="true" />}

@@ -8,41 +8,45 @@ import { unwrap } from './supabase.js'
 // A cursor ends up inside a database filter, so both parts are strictly validated.
 const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|\+00:00)$/
 
-export const encodeCursor = (row) =>
-  Buffer.from(JSON.stringify({ t: row.created_at, id: row.id })).toString('base64url')
+/** The order of every list, unless one says otherwise: newest first. `value` checks what a cursor carries. */
+export const NEWEST = { column: 'created_at', ascending: false, value: z.string().regex(TIMESTAMP) }
 
-export function decodeCursor(cursor) {
+export const encodeCursor = (row, { column } = NEWEST) =>
+  Buffer.from(JSON.stringify({ t: row[column], id: row.id })).toString('base64url')
+
+export function decodeCursor(cursor, { value } = NEWEST) {
   try {
     const { t, id } = JSON.parse(Buffer.from(cursor, 'base64url').toString())
-    if (!TIMESTAMP.test(t) || !z.uuid().safeParse(id).success) throw new Error('invalid cursor')
-    return { createdAt: t, id }
+    return { value: value.parse(t), id: z.uuid().parse(id) }
   } catch {
     throw fieldError('cursor', 'This cursor is not valid.')
   }
 }
 
 /**
- * Turn `limit + 1` fetched rows (newest first) into a page and the cursor for the next one.
+ * Turn `limit + 1` fetched rows (in order) into a page and the cursor for the next one.
  * Fetching one extra row is how we know whether a next page exists.
  */
-export function toPage(rows, limit) {
+export function toPage(rows, limit, order = NEWEST) {
   const page = rows.slice(0, limit)
-  const next = rows.length > limit ? encodeCursor(page[page.length - 1]) : null
+  const next = rows.length > limit ? encodeCursor(page[page.length - 1], order) : null
   return { data: page, meta: { next_cursor: next } }
 }
 
 /**
- * Run a select query newest first, starting after `cursor`. The selected columns must include
- * `id` and `created_at`. Returns `{ data, meta }` for the response envelope.
+ * Run a select query in `order` (newest first unless given), starting after `cursor`. The selected columns must
+ * include `id` and the ordered column. Returns `{ data, meta }` for the response envelope.
  */
-export async function listPage(query, { limit, cursor }) {
+export async function listPage(query, { limit, cursor, order = NEWEST }) {
+  const { column, ascending } = order
   let paged = query
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
+    .order(column, { ascending })
+    .order('id', { ascending })
     .limit(limit + 1)
   if (cursor) {
-    const { createdAt, id } = decodeCursor(cursor)
-    paged = paged.or(`created_at.lt."${createdAt}",and(created_at.eq."${createdAt}",id.lt.${id})`)
+    const { value, id } = decodeCursor(cursor, order)
+    const after = ascending ? 'gt' : 'lt'
+    paged = paged.or(`${column}.${after}."${value}",and(${column}.eq."${value}",id.${after}.${id})`)
   }
-  return toPage(unwrap(await paged), limit)
+  return toPage(unwrap(await paged), limit, order)
 }

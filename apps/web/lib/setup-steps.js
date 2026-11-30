@@ -14,3 +14,16 @@ export const setupSteps = (overview) =>
     key,
     isDone: isDone(overview),
   }))
+
+const needsPhoto = (car) => car.status === 'active' && !car.photo_paths?.length
+
+/** The changes that would make a company's cars easier to choose. Each leads to where it is made. */
+export function growthTips(vehicles, company) {
+  const text = copy.operatorConsole.today.tips
+  const bare = vehicles.filter(needsPhoto).length
+  const offersNone = !company.offers_dropoff && !company.offers_pickup
+  return [
+    ...(bare ? [{ key: 'photos', ...text.photos, title: text.photos.title(bare) }] : []),
+    ...(offersNone ? [{ key: 'handover', ...text.handover }] : []),
+  ]
+}

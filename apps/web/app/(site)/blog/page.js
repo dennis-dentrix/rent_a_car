@@ -1,4 +1,5 @@
 import Breadcrumbs from '@/components/Breadcrumbs'
+import Button from '@/components/Button'
 import GuideCards from '@/components/GuideCards'
 import JsonLd from '@/components/JsonLd'
 import { copy } from '@/copy/en'
@@ -30,6 +31,9 @@ export default async function BlogPage() {
       ) : (
         <p className="text-body text-label-2">{text.empty}</p>
       )}
+      <Button href="/cars" className="self-start">
+        {copy.liveCars.home.seeAll}
+      </Button>
     </div>
   )
 }

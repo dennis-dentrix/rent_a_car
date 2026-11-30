@@ -3,6 +3,7 @@ import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import ConsoleStatus from '@/components/ConsoleStatus'
 import DeviceAlertsButton from '@/components/DeviceAlertsButton'
+import GrowthTips from '@/components/GrowthTips'
 import LivePoll from '@/components/LivePoll'
 import SetupChecklist from '@/components/SetupChecklist'
 import TodayFigures from '@/components/TodayFigures'
@@ -42,6 +43,7 @@ export default async function ConsolePage() {
       <TodayMessages conversations={conversations.data ?? []} />
       <TodayHandovers handovers={data.handovers} />
       <TodayFigures overview={data} />
+      <GrowthTips token={token} />
       <SetupChecklist overview={data} />
       <DeviceAlertsButton />
       <LivePoll />

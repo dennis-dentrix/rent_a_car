@@ -19,9 +19,11 @@ export default function CtaBand() {
         <AskButton variant="glass" isFullWidth={false}>
           {message}
         </AskButton>
-        <Button href={`tel:${brand.supportPhone}`} variant="glass">
-          {call}
-        </Button>
+        {brand.supportPhone && (
+          <Button href={`tel:${brand.supportPhone}`} variant="glass">
+            {call}
+          </Button>
+        )}
       </div>
     </section>
   )

@@ -13,6 +13,13 @@ export const BOOKING_STATUSES = [
   'declined',
 ]
 
+// A booking in one of these is over, whichever way it went.
+export const OVER_STATUSES = ['returned', 'closed', 'cancelled', 'declined', 'expired']
+
+// How the public car list can be ordered. Price is the car's daily price.
+export const VEHICLE_SORTS = ['price_low', 'price_high', 'newest']
+export const DRIVER_CHOICES = ['self_drive', 'chauffeur_driven']
+
 // Cursor pagination (docs/api-spec.md section 1).
 export const DEFAULT_LIMIT = 20
 export const MAX_LIMIT = 100

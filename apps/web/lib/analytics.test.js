@@ -3,13 +3,15 @@ import {
   cleanEvent,
   commonProperties,
   deviceFor,
+  isTrackable,
   isTrackablePath,
   prepareEvent,
+  sourceFor,
 } from './analytics.js'
 
 describe('analytics events', () => {
   it('sends only events that are in the dictionary', () => {
-    expect(cleanEvent('booking_created', { booking_id: 'x' })).toBeNull()
+    expect(cleanEvent('deposit_paid', { booking_id: 'x' })).toBeNull()
     expect(cleanEvent('constructor')).toBeNull()
     expect(cleanEvent('class_viewed')).toEqual({ name: 'class_viewed', properties: {} })
   })
@@ -80,6 +82,12 @@ describe('what is measured', () => {
     expect(isTrackablePath('/cars/executive-sedan')).toBe(true)
   })
 
+  it('measures only the two booking steps on the booking page', () => {
+    expect(isTrackable('booking_created', '/book/abc')).toBe(true)
+    expect(isTrackable('class_viewed', '/book/abc')).toBe(false)
+    expect(isTrackable('booking_created', '/account/bookings')).toBe(false)
+  })
+
   it('names the device from the window width', () => {
     expect(deviceFor(390)).toBe('phone')
     expect(deviceFor(768)).toBe('tablet')
@@ -102,5 +110,21 @@ describe('what is measured', () => {
       page_path: '/cars',
       source: 'direct',
     })
+  })
+})
+
+describe('where a visit came from', () => {
+  const from = (facts) => sourceFor({ ownHost: 'carvo.co.ke', ...facts })
+
+  it('names a campaign, a search engine, another site, or neither', () => {
+    expect(from({ utmSource: 'Instagram', referrerHost: 'l.instagram.com' })).toBe('instagram')
+    expect(from({ referrerHost: 'www.google.co.ke' })).toBe('google_organic')
+    expect(from({ referrerHost: 'news.example.com' })).toBe('referral')
+    expect(from({ referrerHost: 'carvo.co.ke' })).toBe('direct')
+    expect(from({})).toBe('direct')
+  })
+
+  it('never passes on a campaign label that could hold personal data', () => {
+    expect(from({ utmSource: 'jane@example.com' })).toBe('campaign')
   })
 })

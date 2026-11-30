@@ -1,5 +1,5 @@
 import { nairobiDayBounds } from '@carvo/shared'
-import { END_OF_DAY, TIME_VALUES } from '@/lib/stay-times'
+import { DEFAULT_PICKUP_TIME, END_OF_DAY, TIME_VALUES } from '@/lib/stay-times'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -13,8 +13,22 @@ export function readStay({ start, end, startTime, endTime }) {
     startTime: TIME_VALUES.includes(startTime) ? startTime : undefined,
     endTime: [...TIME_VALUES, END_OF_DAY].includes(endTime) ? endTime : undefined,
   }
-  const { from, to } = nairobiDayBounds(start, end, times)
+  // An address without a time means the time the picker shows.
+  const asked = { ...times, startTime: times.startTime ?? DEFAULT_PICKUP_TIME }
+  const { from, to } = nairobiDayBounds(start, end, asked)
   return { start, end, from, to, ...times }
+}
+
+/**
+ * A page's choices as they can still be searched at `now`. A page reads its address through this, so the dates it
+ * shows and the price it asks for are the same ones.
+ */
+export function currentQuery(query, now) {
+  const { from } = readStay(query)
+  if (!from || new Date(from) > now) return query
+  // A price is only given for dates the renter chose, so passed dates are dropped and asked for again.
+  const { start, end, startTime, endTime, ...choices } = query
+  return choices
 }
 
 export const wantsChauffeur = ({ service }) => service === 'chauffeur_driven'

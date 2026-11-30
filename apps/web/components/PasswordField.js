@@ -33,7 +33,7 @@ export default function PasswordField({ label, helper, error, autoComplete, ...r
             aria-label={toggleLabel}
             aria-pressed={isShown}
             onClick={() => setIsShown((shown) => !shown)}
-            className="state-layer absolute right-1 top-1/2 inline-flex h-compact min-w-compact -translate-y-1/2 items-center justify-center rounded-control text-label-2"
+            className="state-layer absolute right-1 top-1/2 inline-flex min-h-touch min-w-touch -translate-y-1/2 items-center justify-center rounded-control text-label-2"
           >
             <Icon size={20} aria-hidden="true" />
           </button>

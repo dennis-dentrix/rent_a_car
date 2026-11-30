@@ -1,3 +1,4 @@
+import { bookingListResponseSchema } from '@carvo/shared'
 import { redirect } from 'next/navigation'
 import { apiGet } from '@/lib/api'
 import { homeFor } from '@/lib/auth/roles'
@@ -11,6 +12,6 @@ export default async function AccountPage() {
   const { profile, token } = await requireRole(null, '/account')
   const home = homeFor(profile.role)
   if (home !== '/account') redirect(home)
-  const { data } = await apiGet('/bookings', { token })
+  const { data } = await apiGet('/bookings', { token, schema: bookingListResponseSchema })
   redirect(renterLanding(data ?? []))
 }

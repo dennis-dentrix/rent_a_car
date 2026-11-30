@@ -1,3 +1,4 @@
+import { OVER_STATUSES } from '@carvo/shared'
 import { z } from 'zod'
 import { AppError, fieldError } from '../lib/errors.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
@@ -82,15 +83,36 @@ const holdForClass = (db, userId, { quote_id: quoteId, customer }) =>
     p_company_id: customer.company_id ?? null,
   })
 
-/** Turn an unexpired quote into a booking. Requires a signed-in customer. */
+// The live booking this renter already has for the quoted car and times, if any.
+async function findSentBooking(db, userId, { vehicle_id: vehicleId, start_at: from, end_at: to }) {
+  return unwrap(
+    await db
+      .from('bookings')
+      .select(DETAIL_COLUMNS)
+      .match({ customer_id: userId, vehicle_id: vehicleId, start_at: from, end_at: to })
+      .in('status', ['requested', 'confirmed'])
+      .maybeSingle(),
+  )
+}
+
+/**
+ * Turn an unexpired quote into a booking. Requires a signed-in customer. A car booking sent twice is refused by the
+ * database, and the renter is given the booking the first one made.
+ */
 export async function createBooking({ user }, input) {
   return withServiceRole('create_booking', async (db) => {
     await prepareCustomer(db, user.id, input.customer)
     const quote = unwrap(
-      await db.from('quotes').select('vehicle_id').eq('id', input.quote_id).maybeSingle(),
+      await db
+        .from('quotes')
+        .select('vehicle_id, start_at, end_at')
+        .eq('id', input.quote_id)
+        .maybeSingle(),
     )
     const book = quote?.vehicle_id ? bookCar : holdForClass
-    return toSummary(unwrap(await book(db, user.id, input)))
+    const result = await book(db, user.id, input)
+    const sent = result.error && quote?.vehicle_id && (await findSentBooking(db, user.id, quote))
+    return toSummary(sent || unwrap(result))
   })
 }
 
@@ -100,11 +122,40 @@ const withNews = ({ news, ...booking }) => ({
   has_news: Boolean(news?.length ?? news),
 })
 
+// The car and company of each booking, in one query for the whole page of them. Renters cannot read cars or
+// companies, so they are read for them, only for bookings already found as the caller.
+async function partiesByBooking(ids) {
+  if (!ids.length) return new Map()
+  const rows = await withServiceRole('read_booking_parties', async (admin) =>
+    unwrap(await admin.from('bookings').select(`id, ${LIST_PARTIES}`).in('id', ids)),
+  )
+  return new Map(
+    rows.map(({ id, vehicle, operator }) => [
+      id,
+      { car: vehicle, company: operator && { name: operator.business_name } },
+    ]),
+  )
+}
+
+// Splits a caller's bookings by whether anything is still ahead of them.
+function whenFilter(query, when, now) {
+  const over = `(${OVER_STATUSES.join(',')})`
+  const at = now.toISOString()
+  if (when === 'upcoming') return query.not('status', 'in', over).gte('end_at', at)
+  if (when === 'past') return query.or(`status.in.${over},end_at.lt."${at}"`)
+  return query
+}
+
 /** The caller's own bookings, newest first. Row Level Security limits the rows to theirs. */
-export async function listBookings({ db }, { status, limit, cursor }) {
-  const query = db.from('bookings').select(`${LIST_COLUMNS}, news:booking_news(booking_id)`)
-  const page = await listPage(status ? query.eq('status', status) : query, { limit, cursor })
-  return { ...page, data: page.data.map(withNews) }
+export async function listBookings({ db }, { status, when, limit, cursor }) {
+  const all = db.from('bookings').select(`${LIST_COLUMNS}, news:booking_news(booking_id)`)
+  const query = whenFilter(status ? all.eq('status', status) : all, when, new Date())
+  const page = await listPage(query, { limit, cursor })
+  const parties = await partiesByBooking(page.data.map((booking) => booking.id))
+  return {
+    ...page,
+    data: page.data.map((booking) => ({ ...withNews(booking), ...parties.get(booking.id) })),
+  }
 }
 
 export async function markBookingSeen({ db }, id) {
@@ -147,8 +198,11 @@ export async function expireUnpaidBookings() {
 
 // The number plate and the company's phone are shared once the hire is agreed (product pack section 25.3).
 const AGREED = ['confirmed', 'ready', 'active', 'returned', 'closed']
+const LIST_PARTIES =
+  'vehicle:vehicles(id, make, model, year, photo_paths), operator:operators(business_name)'
 const TRIP_PARTIES =
-  'vehicle:vehicles(make, model, year, registration, photo_paths), operator:operators(business_name, phone)'
+  'vehicle:vehicles(id, make, model, year, registration, photo_paths), ' +
+  'operator:operators(business_name, phone)'
 
 /**
  * A renter's trip: the booking, their car, and the company. Renters cannot read cars or companies, so those are read

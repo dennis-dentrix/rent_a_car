@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { signUpAction } from '@/app/auth/actions'
 import AuthLink from '@/components/AuthLink'
 import AuthScreen from '@/components/AuthScreen'
+import TripReminder from '@/components/TripReminder'
 import { copy } from '@/copy/en'
 import { signUpFields } from '@/lib/auth/fields'
 import { homeFor } from '@/lib/auth/roles'
@@ -23,9 +24,12 @@ export default async function SignUpPage({ searchParams }) {
     submitLabel: text.submit,
   }
   return (
-    <AuthScreen text={text} form={form}>
+    <AuthScreen text={text} form={form} lead={<TripReminder next={next} />}>
       <p className="text-callout text-label-2">
-        {text.haveAccount} <AuthLink href="/auth">{text.signIn}</AuthLink>
+        {text.haveAccount}{' '}
+        <AuthLink href={next ? `/auth?next=${encodeURIComponent(next)}` : '/auth'}>
+          {text.signIn}
+        </AuthLink>
       </p>
       <p className="text-callout text-label-2">
         {copy.auth.signIn.forCompanies}{' '}

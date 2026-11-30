@@ -19,6 +19,7 @@
     "dup": "jscpd",
     "test": "npm run test --workspaces --if-present",
     "test:db": "npm run test:db -w @carvo/api",
+    "test:e2e": "npm run test:e2e -w @carvo/web",
     "check": "npm run lint && npm run format && npm run dup && npm test",
     "db:start": "supabase start",
     "db:reset": "supabase db reset"

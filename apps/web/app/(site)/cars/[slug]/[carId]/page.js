@@ -1,16 +1,19 @@
 import { notFound } from 'next/navigation'
+import { TrackEvent } from '@/components/AnalyticsProvider'
 import Breadcrumbs from '@/components/Breadcrumbs'
-import CarBookingCard, { BOOK_ID } from '@/components/CarBookingCard'
+import CarBookingCard from '@/components/CarBookingCard'
 import CarGallery from '@/components/CarGallery'
 import CarSpecs from '@/components/CarSpecs'
+import JsonLd from '@/components/JsonLd'
 import LoadError from '@/components/LoadError'
-import StickySearchCta from '@/components/StickySearchCta'
+import CarStickyBook from '@/components/CarStickyBook'
 import { copy } from '@/copy/en'
 import { carName } from '@/lib/car-facts'
 import { getVehicle } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'
 import { pageMetadata } from '@/lib/seo'
-import { stayRequest } from '@/lib/stay-query'
+import { currentQuery, stayRequest } from '@/lib/stay-query'
+import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data'
 
 const text = copy.liveCars.page
 
@@ -35,9 +38,32 @@ const trailFor = (car) => [
   { name: fullName(car), path: carPath(car) },
 ]
 
+// What search engines and the funnel figures are told about this car.
+function CarSignals({ car }) {
+  const name = fullName(car)
+  return (
+    <>
+      <TrackEvent
+        key={car.id}
+        name="vehicle_viewed"
+        properties={{ vehicle_id: car.id, class_id: car.class.id }}
+      />
+      <JsonLd data={breadcrumbJsonLd(trailFor(car))} />
+      <JsonLd
+        data={productJsonLd({
+          name,
+          description: car.description || text.description(name),
+          path: carPath(car),
+          priceKes: car.daily_rate_kes ?? null,
+        })}
+      />
+    </>
+  )
+}
+
 export default async function CarPage({ params, searchParams }) {
   const { slug, carId } = await params
-  const query = await searchParams
+  const query = currentQuery(await searchParams, new Date())
   const { data: car, error } = await getVehicle(carId, stayRequest(query))
   if (error === 'NOT_FOUND' || error === 'VALIDATION_FAILED') notFound()
   if (error) return <LoadError text={text} href={`/cars/${slug}/${carId}`} />
@@ -46,6 +72,7 @@ export default async function CarPage({ params, searchParams }) {
   const name = fullName(car)
   return (
     <div className="flex animate-rise flex-col gap-6">
+      <CarSignals car={car} />
       <Breadcrumbs trail={trailFor(car)} />
       {/* On a phone the price comes right after the photos; on a wide screen it sits beside everything. */}
       <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:grid-rows-[auto_1fr]">
@@ -60,7 +87,7 @@ export default async function CarPage({ params, searchParams }) {
           <CarSpecs car={car} />
         </div>
       </div>
-      <StickySearchCta targetId={BOOK_ID} label={copy.booking.stay.book} />
+      <CarStickyBook car={car} query={query} />
     </div>
   )
 }

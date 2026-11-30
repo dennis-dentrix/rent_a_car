@@ -33,12 +33,12 @@ export const customerTabs = (who, hasHint) => [
   accountTab(who, hasHint),
 ]
 
-// Only pages that exist: the three service pages and the full list of cars.
+// Only pages that exist. The cars come first and stand out (owner, 30 November 2026): everything else leads there.
 export const topLinks = [
+  { href: '/cars', label: copy.nav.cars, isMain: true },
   { href: '/car-hire', label: copy.nav.carHire },
   { href: '/transfers', label: copy.nav.transfers },
   { href: '/events', label: copy.nav.events },
-  { href: '/cars', label: copy.nav.allCars },
 ]
 
 // Operator console: four tabs on phones, a side rail from tablet up. Admin gets its own list when built.

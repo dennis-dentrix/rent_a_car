@@ -1,30 +1,4 @@
-// Whether a car can be hired the way the renter chose. A car whose company said nothing is taken as self-drive.
-const offersDriver = (car, service) => {
-  if (service === 'chauffeur_driven') return ['chauffeur', 'both'].includes(car.chauffeur_option)
-  return service !== 'self_drive' || car.chauffeur_option !== 'chauffeur'
-}
-
-const matchesWords = (car, words) =>
-  [car.make, car.model, car.class?.name]
-    .join(' ')
-    .toLowerCase()
-    .includes(words.trim().toLowerCase())
-
-/**
- * The cars that match the search: the chosen type or types (a class's address word), gearbox, kind of driver, highest
- * daily price, and typed words. An empty choice matches everything.
- */
-export function filterCars(cars, { type, types, gear, service, max, q }) {
-  const wanted = [type, ...(types ? types.split(',') : [])].filter(Boolean)
-  return cars.filter(
-    (car) =>
-      (!wanted.length || wanted.includes(car.class?.slug)) &&
-      (!gear || car.transmission === gear) &&
-      offersDriver(car, service) &&
-      (!Number(max) || car.daily_rate_kes <= Number(max)) &&
-      (!q || matchesWords(car, q)),
-  )
-}
+import { vehicleFilterFields } from '@carvo/shared'
 
 /** The cars of one car type. */
 export const carsOfType = (cars, slug) => cars.filter((car) => car.class?.slug === slug)
@@ -54,26 +28,26 @@ export const shownTypes = (types, cars = []) => withCarPhotos(listedTypes(types)
 /** The address of one car's own page. A car whose type is not public has none. */
 export const carPath = (car) => (car.class ? `/cars/${car.class.slug}/${car.id}` : null)
 
-const priceOf = (car) => car.total_kes ?? car.daily_rate_kes
+const PAGE_SIZE = 24
 
-// A car without a price goes last whichever way the prices run.
-const byPrice = (direction) => (a, b) => {
-  const [first, second] = [priceOf(a), priceOf(b)]
-  if (first === undefined || second === undefined)
-    return (first === undefined) - (second === undefined)
-  return (first - second) * direction
+/**
+ * What the API is asked for the choices in a page's address. Each choice is checked on its own, so one mistyped value
+ * is ignored instead of failing the search. Lowest price comes first unless asked otherwise.
+ */
+export function searchRequest({ type, types, service, ...query }) {
+  const asked = {
+    ...query,
+    types: [type, types].filter(Boolean).join(',') || undefined,
+    driver: service,
+    sort: query.sort ?? 'price_low',
+  }
+  const checked = Object.entries(vehicleFilterFields).flatMap(([name, field]) => {
+    const { success } = field.safeParse(asked[name])
+    return success && asked[name] ? [[name, asked[name]]] : []
+  })
+  const sort = vehicleFilterFields.sort.safeParse(asked.sort).success ? asked.sort : 'price_low'
+  return { ...Object.fromEntries(checked), sort, cursor: query.cursor, limit: PAGE_SIZE }
 }
-
-const ORDERS = {
-  price_low: byPrice(1),
-  price_high: byPrice(-1),
-  newest: (a, b) => String(b.created_at).localeCompare(String(a.created_at)),
-}
-
-export const SORTS = Object.keys(ORDERS)
-
-/** The results in the chosen order: lowest price first unless asked otherwise. */
-export const sortCars = (cars, sort) => [...cars].sort(ORDERS[sort] ?? ORDERS.price_low)
 
 /** The "types" choice after ticking or unticking one car type. */
 export function toggledTypes(types, slug) {

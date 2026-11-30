@@ -33,8 +33,8 @@
 | `sticky_bar_cta_clicked`  | Get quote tapped on phone                   | `page_path`                                                                          | Product |
 | `quote_started`           | Quote builder first interaction             | `class_id`, `handover_type`                                                          | Product |
 | `quote_completed`         | Quote created on the server                 | `quote_id`, `class_id`, `total_kes`, `deposit_kes`, `handover_type`, `duration_days` | Server  |
-| `booking_details_started` | Customer details step opened                | `quote_id`                                                                           | Product |
-| `booking_created`         | Booking row created                         | `booking_id`, `class_id`, `total_kes`, `handover_type`                               | Server  |
+| `booking_details_started` | Customer details step opened                | `vehicle_id`, `class_id`                                                             | Product |
+| `booking_created`         | Booking page, once the server has booked    | `booking_id`, `class_id`, `total_kes`, `handover_type`                               | Product |
 | `payment_started`         | Tingg checkout opened                       | `booking_id`, `amount_kes`, `method_selected` (if known)                             | Server  |
 | `deposit_paid`            | Payment confirmed by webhook                | `booking_id`, `amount_kes`, `method`                                                 | Server  |
 | `documents_uploaded`      | Each document uploaded                      | `document_type`                                                                      | Server  |

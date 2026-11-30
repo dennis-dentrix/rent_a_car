@@ -9,7 +9,7 @@ export default function IconButton({ label, className, children, href, ...rest }
       {...(href ? { href } : { type: 'button' })}
       aria-label={label}
       className={cx(
-        'state-layer inline-flex h-compact min-w-compact items-center justify-center rounded-pill bg-fill text-label',
+        'state-layer inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill bg-fill text-label',
         'transition-transform duration-fast active:scale-[0.95]',
         className,
       )}

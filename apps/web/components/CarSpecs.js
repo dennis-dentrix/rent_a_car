@@ -1,21 +1,12 @@
-import { Briefcase, Check, Cog, Fuel, Gauge, Palette, Route, Users } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { copy } from '@/copy/en'
 import { carFactList } from '@/lib/car-facts'
+import { CAR_ICONS } from '@/lib/car-icons'
 
 const text = copy.liveCars.page
 
-const ICONS = {
-  seats: Users,
-  luggage_capacity: Briefcase,
-  transmission: Cog,
-  fuel_type: Fuel,
-  drive_type: Route,
-  engine_cc: Gauge,
-  colour: Palette,
-}
-
 function Spec({ fact }) {
-  const Icon = ICONS[fact.key]
+  const Icon = CAR_ICONS[fact.key]
   return (
     <li className="flex items-center gap-3 rounded-card border border-separator bg-surface p-3">
       <Icon size={20} className="shrink-0 text-primary" aria-hidden="true" />

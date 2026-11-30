@@ -15,11 +15,16 @@ const failure = (body) => ({
   details: body.error?.details,
 })
 
+const success = ({ data, meta }, schema) => {
+  if (schema && !schema.safeParse(data).success) return { error: 'BAD_RESPONSE' }
+  return { data, meta }
+}
+
 /**
  * One call to the API. Resolves to { data } or { error, message, details }, and never throws, so a page can show a
  * plain message when the API is slow or down.
  */
-async function request(method, path, { query, token, body, cache }) {
+async function request(method, path, { query, token, body, cache, schema }) {
   try {
     const response = await fetch(toUrl(path, query), {
       method,
@@ -32,7 +37,7 @@ async function request(method, path, { query, token, body, cache }) {
       ...cache,
     })
     const json = await response.json()
-    return response.ok ? { data: json.data, meta: json.meta } : failure(json)
+    return response.ok ? success(json, schema) : failure(json)
   } catch {
     return { error: 'UNREACHABLE' }
   }
@@ -40,14 +45,15 @@ async function request(method, path, { query, token, body, cache }) {
 
 /**
  * GET from the API. `revalidate` is in seconds; 0 means never cache (live availability). With a `token` the call is made
- * as that signed-in person, and what a signed-in person sees is never kept for anyone else.
+ * as that signed-in person, and what a signed-in person sees is never kept for anyone else. With a `schema`, an
+ * answer that does not match it is a failure.
  */
-export function apiGet(path, { query = {}, revalidate = 60, token } = {}) {
+export function apiGet(path, { query = {}, revalidate = 60, token, schema } = {}) {
   const isPrivate = revalidate === 0 || Boolean(token)
   const cache = isPrivate ? { cache: 'no-store' } : { next: { revalidate } }
-  return request('GET', path, { query, token, cache })
+  return request('GET', path, { query, token, cache, schema })
 }
 
 /** POST, PATCH, PUT, or DELETE as a signed-in person. Never cached. */
-export const apiSend = (method, path, { token, body } = {}) =>
-  request(method, path, { token, body, cache: { cache: 'no-store' } })
+export const apiSend = (method, path, { token, body, schema } = {}) =>
+  request(method, path, { token, body, schema, cache: { cache: 'no-store' } })

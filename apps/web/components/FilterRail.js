@@ -1,8 +1,9 @@
 import LinkPending from '@/components/LinkPending'
 import Link from 'next/link'
-import { Check, SlidersHorizontal } from 'lucide-react'
-import { TRANSMISSIONS } from '@carvo/shared'
+import { Check, ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
+import { FUEL_TYPES, TRANSMISSIONS } from '@carvo/shared'
 import AskButton from '@/components/AskButton'
+import HiddenFields from '@/components/HiddenFields'
 import PriceSlider from '@/components/PriceSlider'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
@@ -19,20 +20,31 @@ const GEARBOXES = [
   { value: '', label: text.either },
   ...TRANSMISSIONS.map((value) => ({ value, label: copy.carFacts.transmission[value] })),
 ]
+const FUELS = [
+  { value: '', label: text.either },
+  ...FUEL_TYPES.map((value) => ({ value, label: copy.carFacts.fuel_type[value] })),
+]
 
 function Group({ title, children }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-caption uppercase text-label-2">{title}</h3>
-      {children}
-    </section>
+    <details open className="group/filter border-b border-separator pb-4 last:border-b-0">
+      <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-2">
+        <h3 className="text-caption uppercase text-label-2">{title}</h3>
+        <ChevronDown
+          size={16}
+          className="text-primary transition-transform group-open/filter:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="flex flex-col gap-3 pt-2">{children}</div>
+    </details>
   )
 }
 
 // A row of choices where exactly one is on.
 function Segments({ name, params, options }) {
   return (
-    <ul className="flex gap-1 rounded-control bg-fill p-1">
+    <ul className="flex flex-wrap gap-1 rounded-control bg-fill p-1">
       {options.map((option) => {
         const isOn = (params[name] ?? '') === option.value
         return (
@@ -69,17 +81,11 @@ function Tick({ isOn }) {
 }
 
 // Each car type with how many cars it has; any number may be ticked.
-function Types({ cars, params }) {
-  const counts = new Map()
-  cars.forEach((car) => {
-    if (!car.class) return
-    const entry = counts.get(car.class.slug) ?? { name: car.class.name, count: 0 }
-    counts.set(car.class.slug, { ...entry, count: entry.count + 1 })
-  })
+function Types({ facets, params }) {
   const chosen = (params.types ?? '').split(',')
   return (
     <ul className="flex flex-col">
-      {[...counts].map(([slug, { name, count }]) => {
+      {facets.map(({ class: { slug, name }, cars: count }) => {
         const isOn = chosen.includes(slug)
         const types = toggledTypes(params.types, slug)
         return (
@@ -104,28 +110,53 @@ function Types({ cars, params }) {
   )
 }
 
-function RailBody({ cars, params }) {
-  const prices = cars.map((car) => car.daily_rate_kes).filter(Boolean)
+// Searches by make, model, or type, keeping the other choices. A plain form, so it works before scripts load.
+function WordSearch({ params: { q, ...kept } }) {
+  const chosen = Object.fromEntries(Object.entries(kept).filter(([, value]) => value))
   return (
-    <div className="flex flex-col gap-6 p-5">
+    <form action="/cars" role="search" className="relative">
+      <HiddenFields values={chosen} />
+      <Search
+        size={18}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-label-2"
+        aria-hidden="true"
+      />
+      <input
+        key={q ?? ''}
+        type="search"
+        name="q"
+        defaultValue={q}
+        maxLength={80}
+        aria-label={text.search}
+        placeholder={text.search}
+        className="min-h-touch w-full rounded-control bg-fill pl-10 pr-3 text-input md:text-callout"
+      />
+    </form>
+  )
+}
+
+function RailBody({ facets, params }) {
+  const lowest = Math.min(...facets.map((facet) => facet.lowest_kes))
+  const highest = Math.max(...facets.map((facet) => facet.highest_kes))
+  return (
+    <div className="flex flex-col gap-4 p-4">
+      <WordSearch params={params} />
       <Group title={text.driver}>
         <Segments name="service" params={params} options={DRIVERS} />
       </Group>
-      {new Set(prices).size > 1 && (
+      {highest > lowest && (
         <Group title={text.price}>
-          <PriceSlider
-            key={params.max ?? ''}
-            lowest={Math.min(...prices)}
-            highest={Math.max(...prices)}
-            params={params}
-          />
+          <PriceSlider key={params.max ?? ''} lowest={lowest} highest={highest} params={params} />
         </Group>
       )}
       <Group title={text.type}>
-        <Types cars={cars} params={params} />
+        <Types facets={facets} params={params} />
       </Group>
       <Group title={text.gearbox}>
         <Segments name="gear" params={params} options={GEARBOXES} />
+      </Group>
+      <Group title={text.fuel}>
+        <Segments name="fuel" params={params} options={FUELS} />
       </Group>
     </div>
   )
@@ -136,7 +167,7 @@ const cleared = ({ start, end, startTime, endTime, pickup }) =>
   withParams('/cars', { start, end, startTime, endTime, pickup })
 
 /** The filter rail: beside the results on a wide screen, folded behind one button on a phone. */
-export default function FilterRail({ cars, params }) {
+export default function FilterRail({ facets, params: { cursor, ...params } }) {
   return (
     <aside aria-label={text.title} className="flex flex-col gap-4">
       <details className="group overflow-hidden rounded-panel border border-separator bg-surface shadow-1 lg:hidden">
@@ -144,7 +175,7 @@ export default function FilterRail({ cars, params }) {
           <SlidersHorizontal size={18} aria-hidden="true" />
           {text.title}
         </summary>
-        <RailBody cars={cars} params={params} />
+        <RailBody facets={facets} params={params} />
       </details>
       <div className="hidden overflow-hidden rounded-panel border border-separator bg-surface shadow-1 lg:block">
         <div className="flex items-center justify-between bg-bg-grouped px-5 py-3">
@@ -156,7 +187,7 @@ export default function FilterRail({ cars, params }) {
             {text.reset}
           </Link>
         </div>
-        <RailBody cars={cars} params={params} />
+        <RailBody facets={facets} params={params} />
       </div>
       <div className="hidden rounded-panel bg-bg-grouped p-5 lg:block">
         <h2 className="text-headline">{text.helpTitle}</h2>

@@ -2,13 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { SIGNED_IN_HINT } from '@/lib/auth/cookies'
-import {
-  cleanEvent,
-  commonProperties,
-  isTrackablePath,
-  prepareEvent,
-  sourceFor,
-} from '@/lib/analytics'
+import { cleanEvent, commonProperties, isTrackable, prepareEvent, sourceFor } from '@/lib/analytics'
 import { clearedConsentCookie, consentCookie, readConsentCookie } from '@/lib/consent'
 import { readCurrencyCookie, DEFAULT_CURRENCY } from '@/lib/currency'
 
@@ -137,7 +131,7 @@ export function AnalyticsProvider({ children }) {
   const track = useCallback(
     (name, properties) => {
       const event = cleanEvent(name, properties)
-      if (!client || !event || !isTrackablePath(window.location.pathname)) return false
+      if (!client || !event || !isTrackable(name, window.location.pathname)) return false
       client.capture(event.name, { ...commonProperties(describeVisit()), ...event.properties })
       return true
     },

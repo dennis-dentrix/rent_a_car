@@ -103,7 +103,7 @@ export const privacy = {
       heading: 'Analytics',
       paragraphs: [
         'When you press Accept on the cookie notice, we count how the site is used so that we can improve it. We use PostHog for this, and it stores the counts in the United States.',
-        'We count only a short list of actions: which car types are viewed, how many days a search covers, and whether the find a car button is used. With each one we add the kind of device, the page, and where the visit came from. We never record your name, contact details, or what you type, and we cut page addresses off before the question mark, so a search never travels with them. Nothing is counted inside your account or in staff areas.',
+        'We count only a short list of actions: which cars and car types are viewed, how many days a search covers, whether the find a car button is used, and when a booking is started and made. With each one we add the kind of device, the page, and where the visit came from. We never record your name, contact details, or what you type, and we cut page addresses off before the question mark, so a search never travels with them. Nothing is counted inside your account or in staff areas.',
         'You can turn analytics off at any time with the Turn off analytics link at the bottom of any page. That also removes what it stored on your device.',
       ],
     },

@@ -19,6 +19,8 @@ export const createBookingSchema = z.strictObject({
 
 export const listBookingsQuerySchema = z.strictObject({
   status: z.enum(BOOKING_STATUSES).optional(),
+  // `upcoming` is not over and not yet ended; `past` is every other booking.
+  when: z.enum(['upcoming', 'past']).optional(),
   ...pageFields,
 })
 

@@ -9,14 +9,14 @@ import { carName } from '@/lib/car-facts'
 import { getVehicle } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'
 import { withParams } from '@/lib/query'
-import { carriedChoices, stayRequest } from '@/lib/stay-query'
+import { carriedChoices, currentQuery, stayRequest } from '@/lib/stay-query'
 
 export const metadata = { title: copy.messages.title, robots: { index: false, follow: false } }
 
 // A chat about a car that has no messages yet. A renter who has asked about this car before goes to that chat. A
 // visitor signs in first and returns here with the same car and dates.
 export default async function NewMessagePage({ searchParams }) {
-  const query = await searchParams
+  const query = currentQuery(await searchParams, new Date())
   const { token } = await requireRole(null, withParams('/account/messages/new', query))
   const [{ data: car }, all] = await Promise.all([
     getVehicle(query.car ?? ''),

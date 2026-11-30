@@ -28,7 +28,7 @@ export default function Header({ suggestions }) {
         </Link>
         <nav aria-label={copy.nav.main} className="hidden shrink-0 items-center gap-1 lg:flex">
           {topLinks.map((link) => (
-            <NavLink key={link.href} href={link.href}>
+            <NavLink key={link.href} href={link.href} variant={link.isMain ? 'main' : 'top'}>
               {link.label}
             </NavLink>
           ))}

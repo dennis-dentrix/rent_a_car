@@ -125,6 +125,14 @@ describe('GET /bookings', () => {
     expect((await listBookings({ status: 'pending_payment' })).body.data).toHaveLength(1)
   })
 
+  it('splits upcoming bookings from past ones', async () => {
+    const { body } = await bookNewQuote()
+    const ids = async (when) => (await listBookings({ when })).body.data.map((entry) => entry.id)
+    expect([await ids('upcoming'), await ids('past')]).toEqual([[body.data.id], []])
+    await db.query("select transition_booking($1, 'expired', null, 'Test')", [body.data.id])
+    expect([await ids('upcoming'), await ids('past')]).toEqual([[], [body.data.id]])
+  })
+
   it('pages with an opaque cursor', async () => {
     await bookNewQuote()
     await bookNewQuote()

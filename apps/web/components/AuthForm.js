@@ -39,7 +39,7 @@ function FieldList({ fields, state, initial }) {
 /** What follows each answer: focus on the first thing to fix, and the caller told once when something was saved. */
 function useAnswerEffects(state, formRef, onSaved) {
   // Runs once per answer, however often the caller draws the form again with a new function.
-  const handleSaved = useEffectEvent(() => onSaved?.())
+  const handleSaved = useEffectEvent(() => onSaved?.(state))
   useEffect(() => {
     if (state?.status === 'saved') handleSaved()
   }, [state])
@@ -55,7 +55,7 @@ function useAnswerEffects(state, formRef, onSaved) {
  * with { error } for the whole form, { errors } for single fields, { values } to put back what was typed (never a
  * password), { status: 'sent' }, which swaps the form for `sent` (a message about an email on its way), or
  * { status: 'saved' }, which keeps the form and shows `saved` under it. `initial` is what the fields start with;
- * `onSaved` runs after a save.
+ * `onSaved` runs after a save, with the answer.
  */
 export default function AuthForm({
   action,
@@ -66,6 +66,7 @@ export default function AuthForm({
   initial = {},
   saved,
   onSaved,
+  isBlocked = false,
   children,
 }) {
   const [state, run] = useFormAction(action, null)
@@ -84,7 +85,7 @@ export default function AuthForm({
       {state?.error && <Alert tone="error" title={state.error} />}
       <FieldList fields={fields} state={state} initial={initial} />
       {children}
-      <SubmitButton>{submitLabel}</SubmitButton>
+      <SubmitButton disabled={isBlocked}>{submitLabel}</SubmitButton>
       {saved && state?.status === 'saved' && (
         <p role="status" className="text-callout text-success">
           {saved}

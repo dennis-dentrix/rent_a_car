@@ -4,7 +4,8 @@
 export const brand = {
   name: 'Carvo',
   legalName: 'Dirant Technologies',
-  supportPhone: '+254700000000',
+  // Empty until there is a real number: the site and the emails then leave calling out.
+  supportPhone: '',
   accent: '#0A5CC8',
   accentDark: '#4C9AFF',
   // The deeper blue of buttons, prices, and eyebrow labels (Stitch "primary").

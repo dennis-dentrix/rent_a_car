@@ -57,7 +57,6 @@ export const journey = {
     back: 'My bookings',
     dates: 'Dates',
     total: 'Total',
-    handover: 'Handover',
   },
   outcomes: {
     title: 'Cancellations and no-shows',

@@ -1,3 +1,4 @@
+import * as shared from '@carvo/shared'
 import { describe, expect, it } from 'vitest'
 import {
   DATES,
@@ -59,6 +60,70 @@ describe('changing the dates of a booked car', () => {
   })
 })
 
+describe('the answers the web app depends on', () => {
+  it('match the shared response schemas', async () => {
+    const car = await pricedCar()
+    const quote = await quoteCar(car)
+    const booked = await createCarBooking(quote.body.data.id)
+    const answers = [
+      [shared.carListResponseSchema, await get('/vehicles')],
+      [shared.carResponseSchema, await get(`/vehicles/${car}`)],
+      [shared.carFacetsResponseSchema, await get('/vehicles/facets')],
+      [shared.classListResponseSchema, await get('/classes')],
+      [shared.classResponseSchema, await get(`/classes/${IDS.SEDAN}`)],
+      [shared.ratesResponseSchema, await get('/exchange-rates')],
+      [shared.locationListResponseSchema, await get('/locations')],
+      [shared.quoteResponseSchema, quote],
+      [shared.bookingResponseSchema, booked],
+      [shared.bookingListResponseSchema, await asCustomer('GET', '/bookings')],
+      [shared.tripResponseSchema, await asCustomer('GET', `/bookings/${booked.body.data.id}`)],
+    ]
+    for (const [schema, answer] of answers) {
+      expect(schema.safeParse(answer.body.data).error).toBeUndefined()
+    }
+  })
+})
+
+describe('searching the car list', () => {
+  const idsFor = async (params) => (await get(`/vehicles${query(params)}`)).body
+
+  it('narrows and pages by price across more than one page', async () => {
+    const dear = await pricedCar(6000, 'API-CAR2')
+    const cheap = await pricedCar(4000)
+    const first = await idsFor({ sort: 'price_low', max: 6000, limit: 1, q: 'API' })
+    expect(first.data).toEqual([])
+    const page = await idsFor({ sort: 'price_low', max: 6000, limit: 1 })
+    const next = await idsFor({
+      sort: 'price_low',
+      max: 6000,
+      limit: 1,
+      cursor: page.meta.next_cursor,
+    })
+    expect([page.data[0].id, next.data[0].id]).toEqual([cheap, dear])
+    expect((await idsFor({ max: 5000 })).data.map((car) => car.id)).toEqual([cheap])
+    expect((await idsFor({ fuel: 'electric' })).data).toEqual([])
+  })
+
+  it('says how many cars each type has and what they cost', async () => {
+    await pricedCar(6000, 'API-CAR2')
+    await pricedCar(4000)
+    const [sedan] = (await get('/vehicles/facets')).body.data.filter(
+      (entry) => entry.class.slug === 'executive-sedan',
+    )
+    expect(sedan).toMatchObject({ cars: 2, lowest_kes: 4000, highest_kes: 6000 })
+  })
+})
+
+describe('a search for a time that has gone', () => {
+  it('gives no price for a pickup that has passed', async () => {
+    const past = query({ from: '2020-01-01T08:00:00+03:00', to: '2020-01-02T08:00:00+03:00' })
+    const car = await pricedCar()
+    for (const path of [`/vehicles${past}`, `/vehicles/${car}${past}`]) {
+      expect(errorOf(await get(path))).toEqual([400, 'VALIDATION_FAILED'])
+    }
+  })
+})
+
 describe('hiring a car with a chauffeur', () => {
   const offered = async () => {
     const car = await pricedCar()
@@ -107,6 +172,14 @@ describe('booking a particular car', () => {
     const { body } = await asCustomer('GET', `/bookings/${booked.body.data.id}`)
     expect(body.data.car).toMatchObject({ registration: 'API-CAR1' })
     expect(body.data.company).toEqual({ name: 'Seed Fleet', phone: '+254700000005' })
+  })
+
+  it.each(['instant', 'request'])('is made once when sent twice (%s)', async (mode) => {
+    const car = await pricedCar()
+    await db.query('update vehicles set booking_mode = $2 where id = $1', [car, mode])
+    const send = async () => createCarBooking((await quoteCar(car)).body.data.id)
+    const [first, second] = [await send(), await send()]
+    expect(second.body.data.id).toBe(first.body.data.id)
   })
 
   it('needs a date of birth', async () => {
@@ -187,5 +260,15 @@ describe('news of a booking', () => {
     expect((await asCustomer('GET', '/bookings')).body.data[0]).toMatchObject({ has_news: true })
     expect((await asCustomer('POST', `/bookings/${id}/seen`)).status).toBe(200)
     expect(await alerts()).toBe(0)
+  })
+})
+
+describe('the renter’s list of bookings', () => {
+  it('names the car and the company of each, without its number plate', async () => {
+    await createCarBooking((await quoteCar(await pricedCar())).body.data.id)
+    const [listed] = (await asCustomer('GET', '/bookings')).body.data
+    expect(listed.company).toEqual({ name: 'Seed Fleet' })
+    expect(listed.car).toHaveProperty('photo_paths')
+    expect(listed.car).not.toHaveProperty('registration')
   })
 })

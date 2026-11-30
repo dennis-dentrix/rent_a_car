@@ -1,5 +1,6 @@
 import { MessageSquare } from 'lucide-react'
 import Avatar from '@/components/Avatar'
+import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'
 import InsetList from '@/components/InsetList'
 import { copy } from '@/copy/en'
@@ -35,7 +36,8 @@ const toRow = (conversation, { side, activeId }) => {
 export default function ConversationList({ conversations, side, activeId }) {
   if (!conversations.length) {
     const message = side === 'company' ? text.companyEmpty : text.renterEmpty
-    return <EmptyState icon={MessageSquare} title={text.empty} message={message} />
+    const browse = side === 'renter' && <Button href="/cars">{copy.trip.hireAnother}</Button>
+    return <EmptyState icon={MessageSquare} title={text.empty} message={message} action={browse} />
   }
   const items = latestFirst(conversations).map((entry) => toRow(entry, { side, activeId }))
   return <InsetList items={items} />

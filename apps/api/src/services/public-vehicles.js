@@ -1,7 +1,9 @@
+import { assertStartNotInPast } from '../domain/stay-start.js'
 import { listPage } from '../lib/pagination.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
 import { calculateStay } from './pricing.js'
 import { findOne } from './records.js'
+import { VEHICLE_ORDERS, narrowCars } from './vehicle-search.js'
 
 const COLUMNS =
   'id, class_id, make, model, year, seats, luggage_capacity, transmission, fuel_type, drive_type, engine_cc, ' +
@@ -39,12 +41,16 @@ async function withStayTotals(cars, { from, to, with_chauffeur: withChauffeur })
   return cars.map((car) => ({ ...car, ...calculateStay(car, stay) }))
 }
 
-/** The cars renters may see, newest first. With dates, only the free ones, each with its total for the stay. */
-export async function listPublicVehicles(db, { limit, cursor, ...stay }) {
-  const cars = stay.from
-    ? db.rpc('free_cars', { p_start: stay.from, p_end: stay.to }).select(COLUMNS)
+/** The cars renters may see, newest first or by price. With dates, only the free ones, each with its total. */
+export async function listPublicVehicles(db, { limit, cursor, sort = 'newest', ...search }) {
+  const { from, to, with_chauffeur: withChauffeur, ...filters } = search
+  const stay = { from, to, with_chauffeur: withChauffeur }
+  if (from) assertStartNotInPast('from', from)
+  const cars = from
+    ? db.rpc('free_cars', { p_start: from, p_end: to }).select(COLUMNS)
     : db.from('public_vehicles').select(COLUMNS)
-  const page = await listPage(cars, { limit, cursor })
+  const { query } = await narrowCars(db, cars, filters)
+  const page = await listPage(query, { limit, cursor, order: VEHICLE_ORDERS[sort] })
   const shown = await withClasses(db, page.data)
   return { ...page, data: stay.from ? await withStayTotals(shown, stay) : shown }
 }
@@ -54,6 +60,7 @@ const isFree = async (db, id, { from, to }) =>
 
 /** One car renters may see, with its stay when dates are given. A car that is not listed is not found. */
 export async function getPublicVehicle(db, id, stay) {
+  if (stay.from) assertStartNotInPast('from', stay.from)
   const [car] = await withClasses(db, [await findOne(db, 'public_vehicles', COLUMNS, id)])
   if (!stay.from) return car
   const [[priced], free] = await Promise.all([withStayTotals([car], stay), isFree(db, id, stay)])

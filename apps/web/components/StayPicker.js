@@ -6,7 +6,7 @@ import DateRangePicker from '@/components/DateRangePicker'
 import Select from '@/components/Select'
 import { copy } from '@/copy/en'
 import { fromTomorrow, weekend } from '@/lib/stay-presets'
-import { pickupTimeChange } from '@/lib/stay-range'
+import { earliestDay, openTimes, pickupTimeChange, stayFromNow } from '@/lib/stay-range'
 import { TIME_OPTIONS } from '@/lib/stay-times'
 
 const sameRange = (a, b) => a.start === b.start && a.end === b.end
@@ -34,13 +34,15 @@ function Presets({ today, value, onPick }) {
   )
 }
 
-function Times({ value, onChange }) {
+function Times({ value, now, onChange }) {
+  const open = value.start && openTimes(value.start, now)
+  const pickups = open ? TIME_OPTIONS.filter((option) => open.includes(option.value)) : TIME_OPTIONS
   return (
     <div className="mt-4 grid grid-cols-2 gap-3">
       <Select
         label={copy.search.pickupTime}
         value={value.startTime}
-        options={TIME_OPTIONS}
+        options={pickups}
         onChange={(event) => onChange(pickupTimeChange(value, event.target.value))}
       />
       <Select
@@ -53,14 +55,23 @@ function Times({ value, onChange }) {
   )
 }
 
-/** Shortcuts, a calendar, and pick-up and return times, all in one sheet. `value` is the whole stay. */
+/**
+ * Shortcuts, a calendar, and pick-up and return times, all in one sheet. `value` is the whole stay. Nothing in the
+ * past can be chosen: a choice that would start before now moves to the next open time.
+ */
 export default function StayPicker({ value, onChange }) {
-  const today = nairobiDate(new Date())
+  const now = new Date()
+  const change = (part) => onChange(stayFromNow({ ...value, ...part }, now))
   return (
     <div>
-      <Presets today={today} value={value} onPick={onChange} />
-      <DateRangePicker start={value.start} end={value.end} minDate={today} onChange={onChange} />
-      <Times value={value} onChange={onChange} />
+      <Presets today={nairobiDate(now)} value={value} onPick={change} />
+      <DateRangePicker
+        start={value.start}
+        end={value.end}
+        minDate={earliestDay(now)}
+        onChange={change}
+      />
+      <Times value={value} now={now} onChange={change} />
     </div>
   )
 }

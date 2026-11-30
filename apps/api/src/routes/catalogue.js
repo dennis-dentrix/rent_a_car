@@ -6,6 +6,7 @@ import {
   placeQuerySchema,
   quoteBodySchema,
   reportFingerprintSchema,
+  vehicleFacetsQuerySchema,
   vehicleQuerySchema,
   vehiclesQuerySchema,
 } from '@carvo/shared'
@@ -26,6 +27,7 @@ import { getPublicVehicle, listPublicVehicles } from '../services/public-vehicle
 import { verifySealedReport } from '../services/inspection-lists.js'
 import { createQuote } from '../services/quotes.js'
 import { listServices } from '../services/services.js'
+import { listCarFacets } from '../services/vehicle-search.js'
 
 // Public routes: no sign-in needed.
 export const catalogueRouter = Router()
@@ -38,6 +40,13 @@ const hasDates = (req) => Boolean(req.query.from || req.query.to)
 catalogueRouter.get(
   '/vehicles',
   handle((req) => listPublicVehicles(createAnonClient(), vehiclesQuerySchema.parse(req.query))),
+)
+
+catalogueRouter.get(
+  '/vehicles/facets',
+  handle(async (req) => ({
+    data: await listCarFacets(createAnonClient(), vehicleFacetsQuerySchema.parse(req.query)),
+  })),
 )
 
 catalogueRouter.get(

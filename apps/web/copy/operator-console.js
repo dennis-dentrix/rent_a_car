@@ -47,6 +47,19 @@ export const operatorConsole = {
       `${n} ${n === 1 ? 'car has' : 'cars have'} no daily price. Renters can book a car only once it has one.`,
     setUpTitle: 'Get ready to rent',
     setUpHint: 'A few steps, and renters can find your cars.',
+    tipsTitle: 'Win more bookings',
+    tips: {
+      photos: {
+        title: (n) => `Add photos to ${n} ${n === 1 ? 'car' : 'cars'}`,
+        hint: 'Renters choose a car they can see.',
+        href: '/console/fleet',
+      },
+      handover: {
+        title: 'Offer drop-off or pick-up',
+        hint: 'Let renters ask you to bring the car to them or collect it.',
+        href: '/console/company',
+      },
+    },
     steps: {
       company: {
         title: 'Complete your company details',

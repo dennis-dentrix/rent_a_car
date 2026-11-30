@@ -16,8 +16,8 @@ import CarPhoto from '@/components/CarPhoto'
 import NoPhoto from '@/components/NoPhoto'
 import { copy } from '@/copy/en'
 import TypeCars from '@/components/TypeCars'
-import { getClassBySlug, getListedClasses, getVehicles } from '@/lib/catalogue'
-import { carsOfType, withCarPhotos, listedTypes } from '@/lib/live-cars'
+import { getClassBySlug, getVehicles } from '@/lib/catalogue'
+import { withCarPhotos, listedTypes } from '@/lib/live-cars'
 import { classPhoto } from '@/lib/photos'
 import { pageMetadata } from '@/lib/seo'
 import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data'
@@ -32,12 +32,6 @@ const trailFor = (name, slug) => [
   { name: copy.cars.title, path: '/cars' },
   { name, path: pathFor(slug) },
 ]
-
-// Known car types are built ahead of time; a new one is built the first time it is asked for.
-export async function generateStaticParams() {
-  const list = await getListedClasses()
-  return (list.data ?? []).map((item) => ({ slug: item.slug }))
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params
@@ -92,9 +86,13 @@ function Similar({ items }) {
   )
 }
 
+// The type, the cars that lend photos to other types, and the cars of this type.
+const loadClass = (slug) =>
+  Promise.all([getClassBySlug(slug), getVehicles(), getVehicles({ types: slug })])
+
 export default async function ClassPage({ params }) {
   const { slug } = await params
-  const [result, vehicles] = await Promise.all([getClassBySlug(slug), getVehicles()])
+  const [result, vehicles, ofType] = await loadClass(slug)
   if (result.isMissing) notFound()
   if (result.error) return <LoadError text={text} href={pathFor(slug)} />
   // A type with no car to hire has nothing to show: the renter is sent to the cars there are.
@@ -125,7 +123,7 @@ export default async function ClassPage({ params }) {
           <ClassPriceCard item={item} />
         </div>
       </section>
-      <TypeCars name={item.name} cars={carsOfType(cars, slug)} />
+      <TypeCars name={item.name} cars={ofType.data ?? []} />
       <GoodToKnow />
       <PriceExplainer />
       <Similar items={others.slice(0, SIMILAR_COUNT)} />

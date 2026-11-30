@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { CalendarDays } from 'lucide-react'
-import { nairobiDate } from '@carvo/shared'
 import Button from '@/components/Button'
 import DateRangePicker from '@/components/DateRangePicker'
 import CellButton from '@/components/CellButton'
@@ -10,25 +9,34 @@ import SearchCell from '@/components/SearchCell'
 import Select from '@/components/Select'
 import Sheet from '@/components/Sheet'
 import { copy } from '@/copy/en'
-import { formatStayRange } from '@/lib/stay-range'
+import { earliestDay, formatStayRange, openTimes } from '@/lib/stay-range'
 import { TIME_OPTIONS, formatTimeLabel } from '@/lib/stay-times'
 
+// The chosen day with a time that is still to come on it.
+const onDay = (value, date, now) => {
+  const open = openTimes(date, now)
+  return { ...value, date, time: open.includes(value.time) ? value.time : open[0] }
+}
+
 function DaySheet({ isOpen, onClose, value, onChange }) {
+  const now = new Date()
+  const open = value.date && openTimes(value.date, now)
+  const times = open ? TIME_OPTIONS.filter((option) => open.includes(option.value)) : TIME_OPTIONS
   return (
     <Sheet isOpen={isOpen} onClose={onClose} title={copy.search.dayTitle}>
       <DateRangePicker
         key={value.date || 'none'}
         start={value.date || null}
         end={value.date || null}
-        minDate={nairobiDate(new Date())}
+        minDate={earliestDay(now)}
         isSingle
-        onChange={({ start }) => onChange({ ...value, date: start })}
+        onChange={({ start }) => onChange(onDay(value, start, now))}
       />
       <div className="mt-4">
         <Select
           label={copy.search.time}
           value={value.time}
-          options={TIME_OPTIONS}
+          options={times}
           onChange={(event) => onChange({ ...value, time: event.target.value })}
         />
       </div>

@@ -1,3 +1,4 @@
+import { assertStartNotInPast } from '../domain/stay-start.js'
 import { AppError, fieldError } from '../lib/errors.js'
 import { withServiceRole, unwrap } from '../lib/supabase.js'
 import { convertFromKes, nairobiDate } from '@carvo/shared'
@@ -53,10 +54,6 @@ const toExtraInput = (extra) => ({
   priceKes: extra.price_kes,
   pricingType: extra.pricing_type,
 })
-
-function assertStartNotInPast(startAt, now) {
-  if (new Date(startAt) < now) throw fieldError('start_at', 'The start time is in the past.')
-}
 
 async function loadInputs(db, input) {
   const offer = await findOffer(db, input)
@@ -138,7 +135,7 @@ async function storeQuote(db, input, data, quote, now) {
 
 /** Create and store a quote. Price, deposit, and expiry are all calculated on the server. */
 export async function createQuote(input, now = new Date()) {
-  assertStartNotInPast(input.start_at, now)
+  assertStartNotInPast('start_at', input.start_at, now)
   return withServiceRole('create_quote', async (db) => {
     const data = await loadInputs(db, input)
     const quote = calculateQuote({

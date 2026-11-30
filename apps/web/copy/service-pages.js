@@ -177,7 +177,7 @@ export const servicePages = {
       },
       {
         q: 'Can I change my plans?',
-        a: 'You can cancel from your account, and change the date once, up to 24 hours before pickup.',
+        a: 'Send the rental company a message in the app, from your booking.',
       },
       {
         q: 'How do I pay?',
@@ -275,7 +275,7 @@ export const servicePages = {
       },
       {
         q: 'Can I change or cancel?',
-        a: 'You can cancel from your account, and change the date once, up to 24 hours before pickup.',
+        a: 'Send the rental company a message in the app, from your booking.',
       },
     ]),
   },

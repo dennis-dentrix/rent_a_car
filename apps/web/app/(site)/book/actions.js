@@ -1,8 +1,10 @@
 'use server'
 
+import { bookingResponseSchema, quoteResponseSchema } from '@carvo/shared'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { copy } from '@/copy/en'
 import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
 import { getCurrentUser } from '@/lib/auth/session'
@@ -10,34 +12,43 @@ import {
   bookingBody,
   bookingErrors,
   quoteBody,
+  refusal,
   refusalText,
   typedValues,
 } from '@/lib/booking-request'
 
 // The price is worked out again by the server. If it differs from the one shown, nothing is booked.
 async function freshQuote(formData) {
-  const { data, error } = await apiSend('POST', '/quotes', { body: quoteBody(formData) })
-  if (error) return { error: refusalText(error) }
-  if (data.total_kes === Number(formData.get('total'))) return { quoteId: data.id }
+  const result = await apiSend('POST', '/quotes', {
+    body: quoteBody(formData),
+    schema: quoteResponseSchema,
+  })
+  if (result.error) return { refused: refusal(result) }
+  if (result.data.total_kes === Number(formData.get('total'))) return { quoteId: result.data.id }
   revalidatePath(`/book/${formData.get('car_id')}`)
-  return { error: refusalText('priceChanged') }
+  return { refused: { error: refusalText('priceChanged') } }
 }
 
-/** Books the car and goes to the new trip's page, or answers with what to fix. */
+/** Books the car and answers with the booking, or with what to fix. */
 export async function bookCarAction(_state, formData) {
   const user = await getCurrentUser()
   if (!user) redirect('/auth')
   const values = typedValues(formData)
   const { email } = user.profile
   const errors = bookingErrors(values, email)
-  if (errors) return { errors, values }
+  if (errors) return { errors, error: errors.email ?? copy.booking.errors.checkFields, values }
   const quote = await freshQuote(formData)
-  if (quote.error) return { error: quote.error, values }
+  if (quote.refused) return { ...quote.refused, values }
   const token = readTokens(await cookies()).accessToken
   const body = bookingBody({ values, email, quoteId: quote.quoteId })
-  const { data, error } = await apiSend('POST', '/bookings', { token, body })
-  if (error) return { error: refusalText(error), values }
-  redirect(`/account/bookings/${data.id}`)
+  const result = await apiSend('POST', '/bookings', {
+    token,
+    body,
+    schema: bookingResponseSchema,
+  })
+  if (result.error) return { ...refusal(result), values }
+  const { id, class_id, total_kes, handover_type } = result.data
+  return { status: 'saved', booking: { booking_id: id, class_id, total_kes, handover_type } }
 }
 
 /** Tells the server the renter has seen this booking, so its news is cleared. */

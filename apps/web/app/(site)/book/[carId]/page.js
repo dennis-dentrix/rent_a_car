@@ -1,46 +1,21 @@
-import BackLink from '@/components/BackLink'
 import { redirect } from 'next/navigation'
-import { bookCarAction } from '@/app/(site)/book/actions'
-import AuthForm from '@/components/AuthForm'
-import HandoverChoices from '@/components/HandoverChoices'
-import InsetList from '@/components/InsetList'
+import BackLink from '@/components/BackLink'
+import BookingForm from '@/components/BookingForm'
+import BookingSummary from '@/components/BookingSummary'
 import LargeTitle from '@/components/LargeTitle'
-import Price from '@/components/Price'
+import LoadError from '@/components/LoadError'
 import { copy } from '@/copy/en'
 import { requireRole } from '@/lib/auth/session'
-import { carName } from '@/lib/car-facts'
+import { bookingBlocker } from '@/lib/booking-request'
 import { getVehicle } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'
 import { withParams } from '@/lib/query'
-import { carriedChoices, readStay, stayRequest, wantsChauffeur } from '@/lib/stay-query'
-import { formatStayRange } from '@/lib/stay-range'
+import { hasPassed } from '@/lib/stay-range'
+import { carriedChoices, currentQuery, stayRequest } from '@/lib/stay-query'
 
 const text = copy.booking.confirm
 
 export const metadata = { title: text.title, robots: { index: false, follow: false } }
-
-const field = (name, extra) => ({ name, label: text.fields[name], ...extra })
-
-const FIELDS = [
-  field('full_name', { autoComplete: 'name' }),
-  field('phone', { type: 'tel', autoComplete: 'tel' }),
-  field('date_of_birth', { type: 'date', autoComplete: 'bday', helper: text.ageHelper }),
-  field('pickup_place'),
-  field('destination'),
-]
-
-const summary = (car, stay) => [
-  { id: 'car', title: text.car, detail: [carName(car, car.class?.name), car.year].join(' · ') },
-  { id: 'company', title: text.company, detail: car.operator_name },
-  {
-    id: 'dates',
-    title: text.dates,
-    detail: [formatStayRange(stay), car.withChauffeur && text.withChauffeur]
-      .filter(Boolean)
-      .join(' · '),
-  },
-  { id: 'total', title: text.total, detail: <Price kes={car.total_kes} /> },
-]
 
 const hidden = (car, request) => ({
   car_id: car.id,
@@ -50,41 +25,49 @@ const hidden = (car, request) => ({
   total: car.total_kes,
 })
 
-// One short step: the stay and its price, then the few details a hire needs. A visitor signs in first and returns
-// here. A car that can no longer be booked this way sends the renter back to its page, which says why.
+// What the account and the search already know, so the renter types as little as possible.
+const knownDetails = (profile, query) => ({
+  full_name: profile.full_name,
+  phone: profile.phone,
+  date_of_birth: profile.date_of_birth,
+  pickup_place: query.pickup,
+  destination: query.dropoff,
+})
+
+// One page for the whole booking: the stay and the renter's details on one side, the car and its price on the other.
+// A visitor signs in first and returns here.
 export default async function BookCarPage({ params, searchParams }) {
   const { carId } = await params
-  const query = await searchParams
+  const query = currentQuery(await searchParams, new Date())
   const { profile } = await requireRole(null, `/book/${carId}`)
   const request = stayRequest(query)
-  const { data: car } = await getVehicle(carId, request)
-  if (!car) redirect('/cars')
+  const { data: car, error } = await getVehicle(carId, request)
+  // A car that is gone sends the renter to the others; a failure to ask keeps them here to try again.
+  if (error === 'NOT_FOUND' || error === 'VALIDATION_FAILED') redirect('/cars')
+  if (error) {
+    const retry = withParams(`/book/${carId}`, carriedChoices(query))
+    return <LoadError text={copy.trip.loadFailed} href={retry} />
+  }
   const back = withParams(carPath(car) ?? '/cars', carriedChoices(query))
-  if (!car.is_free || car.total_kes === undefined) redirect(back)
-  const shown = { ...car, withChauffeur: wantsChauffeur(query) }
   const isRequest = car.booking_mode === 'request'
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-5">
+    <div className="flex flex-col gap-5">
       <BackLink href={back}>← {text.back}</BackLink>
-      <LargeTitle subtitle={isRequest ? text.requestNote : undefined}>
+      <LargeTitle subtitle={isRequest ? text.requestNote : text.subtitle}>
         {isRequest ? text.requestTitle : text.title}
       </LargeTitle>
-      <InsetList items={summary(shown, readStay(query))} />
-      <AuthForm
-        action={bookCarAction}
-        fields={FIELDS}
-        hidden={hidden(car, request)}
-        initial={{
-          full_name: profile.full_name,
-          phone: profile.phone,
-          pickup_place: query.pickup,
-          destination: query.dropoff,
-        }}
-        submitLabel={isRequest ? text.requestSubmit : text.submit}
-      >
-        <HandoverChoices car={car} />
-      </AuthForm>
-      <p className="text-footnote text-label-2">{copy.booking.stay.payLater}</p>
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
+        <div className="lg:sticky lg:top-28 lg:order-last">
+          <BookingSummary car={car} query={query} />
+        </div>
+        <BookingForm
+          car={car}
+          query={query}
+          hidden={hidden(car, request)}
+          blocker={bookingBlocker(car, { isPassed: hasPassed(query, new Date()) })}
+          saved={knownDetails(profile, query)}
+        />
+      </div>
     </div>
   )
 }

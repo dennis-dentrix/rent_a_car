@@ -39,6 +39,17 @@ export function bookingErrors(values, email) {
   return fields.length ? Object.fromEntries(fields.map((name) => [name, text[name]])) : null
 }
 
+/**
+ * Why this car cannot be booked as chosen, in words, or null when it can. `isPassed` says the pickup time is gone.
+ */
+export function bookingBlocker(car, { isPassed }) {
+  const why = copy.booking.stay
+  if (car.is_free === undefined) return why.needDates
+  if (isPassed) return why.passed
+  if (!car.is_free) return why.taken
+  return car.total_kes === undefined ? why.notOffered : null
+}
+
 /** The quote for the car and stay the confirm page showed. */
 export const quoteBody = (formData) => ({
   vehicle_id: formData.get('car_id'),
@@ -48,5 +59,27 @@ export const quoteBody = (formData) => ({
   handover: { type: 'office' },
 })
 
-/** The plain words for a refusal from the API. */
+// The API names a field as it appears in what was sent, such as "customer.phone"; the form knows it as "phone".
+const boxErrors = (details) =>
+  Object.fromEntries(
+    Object.entries(details)
+      .map(([name, message]) => [name.replace(/^customer\./, ''), message])
+      .filter(([name]) => TYPED.includes(name)),
+  )
+
+const underFields = (errors) => ({ errors, error: text.checkFields })
+
+/** The plain words for a refusal that is not about any one box. */
 export const refusalText = (code) => text[code] ?? text.generic
+
+/**
+ * What the confirm page shows for a refusal from the API: `errors` under the boxes they are about, and `error`, the
+ * sentence at the top. A reason with no box of its own (a start time already past) is said as the API worded it.
+ */
+export function refusal({ error: code, details = {} }) {
+  if (code === 'UNDER_MINIMUM_AGE') return underFields({ date_of_birth: text.UNDER_MINIMUM_AGE })
+  const errors = boxErrors(details)
+  if (Object.keys(errors).length) return underFields(errors)
+  const [stated] = Object.values(details)
+  return { error: typeof stated === 'string' ? stated : refusalText(code) }
+}

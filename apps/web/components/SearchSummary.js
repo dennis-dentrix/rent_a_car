@@ -1,5 +1,6 @@
 import { Pencil } from 'lucide-react'
 import CarSearchBar from '@/components/CarSearchBar'
+import FoldedSearch from '@/components/FoldedSearch'
 import { copy } from '@/copy/en'
 import { hireDays, formatStayRange } from '@/lib/stay-range'
 import { DEFAULT_PICKUP_TIME } from '@/lib/stay-times'
@@ -17,7 +18,13 @@ const days = ({ start, end, startTime = DEFAULT_PICKUP_TIME, endTime = startTime
  * that the whole search bar is shown.
  */
 export default function SearchSummary({ params, places }) {
-  if (!params.start) return <CarSearchBar params={params} places={places} />
+  if (!params.start) {
+    return (
+      <FoldedSearch>
+        <CarSearchBar params={params} places={places} />
+      </FoldedSearch>
+    )
+  }
   const route = [params.pickup, params.dropoff].filter(Boolean).join(' → ')
   const parts = [route, formatStayRange(params), driverText(params.service)]
   return (
