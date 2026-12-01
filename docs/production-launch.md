@@ -1,6 +1,6 @@
 # Production Launch
 
-**Date:** 1 December 2026. Settings detail stays in `hosted-setup.md`; this page owns the order of work and what blocks launch. Findings about screens and the booking flow stay in `qa-analysis.md`.
+**Date:** 1 December 2026. Settings detail stays in `hosted-setup.md`; this page owns the order of work and what blocks launch.
 
 ## 1. Shape (owner's ruling, 1 December 2026)
 
@@ -23,7 +23,7 @@ Cost: Cloudflare Workers Paid (required: the web Worker is about 3.1 MiB compres
 | --- | --- | --- |
 | O1 | `carvo-api` has an invalid Supabase key, so data requests answer 500 | Step 3 |
 | O2 | No `carvo-web` Worker yet | Step 4 |
-| O3 | The `carvo-web-cache` bucket does not exist | Step 2 |
+| O3 | `carvo-private` has no upload rule yet; `carvo-web-cache` exists | Step 2 |
 | O4 | Booking emails are queued and never sent (12 on 1 December); `staff_alert_email` is empty; no DMARC record | Steps 3 and 5 |
 | O5 | The project holds test accounts, bookings, and queued emails to test addresses | Step 6 |
 | O6 | Privacy policy and rental agreement are drafts; retention periods and Data Protection Commissioner registration are open | Owner, lawyer |
@@ -31,7 +31,7 @@ Cost: Cloudflare Workers Paid (required: the web Worker is about 3.1 MiB compres
 | O8 | Two tests in `admin-data.test.js` failed once and passed on rerun | Code |
 | O9 | No error tracking or uptime check; no restore practised | Step 7 |
 
-Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there is no USD rate while the currency switch is on; `vat_percent` is 0 (confirm with the accountant); leaked-password protection is a Pro feature; 3 moderate audit warnings in the Cloudflare adapter; `technical-architecture.md` and `deployment.md` still describe an Oracle VM.
+Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there is no USD rate while the currency switch is on; `vat_percent` is 0 (confirm with the accountant); leaked-password protection is a Pro feature; 3 moderate audit warnings in the Cloudflare adapter; `technical-architecture.md` and the root `CLAUDE.md` still describe an Oracle VM (the root file also points at the deleted `docs/deployment.md`).
 
 ## 3. Steps
 
@@ -43,7 +43,7 @@ Run `npm run check` and `npm run test:db`, commit, push `staging`, and confirm C
 
 1. Upgrade to Workers Paid.
 2. R2: create the bucket `carvo-web-cache`.
-3. R2: check the private and public file buckets, their token, CORS for `https://carvo.co.ke` and `https://www.carvo.co.ke`, and which bucket `media.carvo.co.ke` serves (`hosted-setup.md` section 2).
+3. R2 files, 2 December: `carvo-private` (documents, no public address) and `media` (public, served at `media.carvo.co.ke`). Create a new token with read and write on both. Add the upload rule to `carvo-private`: allowed origins `https://carvo.co.ke`, `https://www.carvo.co.ke`, `http://localhost:3000`; methods `PUT`, `GET`, `HEAD`; headers `Content-Type`, `Content-Length`; max age 3600. Add `https://www.carvo.co.ke` to the `media` rule. Uploads from the browser fail without these.
 
 ### Step 3: API values
 
@@ -77,7 +77,8 @@ List the test accounts, companies, cars, bookings, documents, and queued emails;
 
 ### Step 7: protect, watch, and test
 
-1. WAF, Bot Fight Mode, and rate limits (`deployment.md`, Security at launch).
+1. In Cloudflare, for `carvo.co.ke`, `www`, and `api`: proxy on, the free managed WAF rules, and Bot Fight Mode. Rate-limit rules per visitor address (the free plan allows one rule, so start with the first): `POST` to `/auth` and below, 5 a minute; `/api/v1/quotes` and `/api/v1/enquiries`, 20 a minute; everything under `/api/`, 120 a minute. Under Attack mode is the switch to use during a flood.
+   Sign-in, sign-up, and password reset have no CAPTCHA yet (it needs a Turnstile key and a code change), so Supabase counts every sign-in against the web server's one address, and the first rule is what stops one visitor using up everyone's allowance.
 2. An uptime check on the home page and `/api/v1/health`.
 3. Go-live test with real inboxes: sign up and reset the password; search, request a booking, accept it, and see both emails; upload an ID and licence and open one as staff; sign the agreement and a pickup report; cancel a second booking; try two requests for the same car and dates; accept analytics and see events in PostHog.
 4. Delete the `-staging` Workers and `stage.` records.
