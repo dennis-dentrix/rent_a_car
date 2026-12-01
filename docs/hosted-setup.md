@@ -1,11 +1,11 @@
 # Hosted Setup Checklist: Supabase and Cloudflare R2
 
-What to set up before running the API against real services. Everything so far has been tested only against the local stack (local Supabase, with its storage standing in for R2). Do the proper tests on a staging project first, never production.
+What to set up before running the API against real services. Everything so far has been tested only against the local stack (local Supabase, with its storage standing in for R2). There is one hosted environment, production (`docs/production-launch.md`); proper tests run on the local stack.
 
 ## 1. Supabase project
 
-1. Create the project (staging first, then production). Pick the region closest to Johannesburg that offers what we need, and record the decision (open item in `docs/CLAUDE.md`). Production needs the Pro plan for daily backups.
-2. Apply the schema from the repository, not by hand:
+1. One project serves production: `exbyqsrapbsnnmsbdaru`. The free plan has no backups; move to Pro when the first real customer books.
+2. The schema comes from the repository, not by hand: the Supabase GitHub integration applies `supabase/migrations/` on a push to `main`. To do it from this computer instead:
 
    ```bash
    npx supabase link --project-ref <your-project-ref>
@@ -45,7 +45,7 @@ What to set up before running the API against real services. Everything so far h
 
 ## 3. Environment values for the API
 
-Set these on the Oracle VM (or in `apps/api/.env.local` while testing). The template is `apps/api/.env.example`.
+Set these in the Cloudflare dashboard, `carvo-api` → Settings → Variables and Secrets, as type Secret. For local work use `apps/api/.env.local`. The template is `apps/api/.env.example`.
 
 | Value | Where it comes from |
 | --- | --- |
@@ -57,19 +57,13 @@ Set these on the Oracle VM (or in `apps/api/.env.local` while testing). The temp
 
 Leave `R2_ENDPOINT` and `R2_REGION` out: they are only for the local stand-in. The API then uses `https://<account>.r2.cloudflarestorage.com`.
 
-## 4. Testing against hosted services
+## 4. Testing
 
-The automated tests (`npm run test:db`) empty tables and create fake accounts. They refuse to run against anything but the local stack. For a **throwaway staging** project only, set `ALLOW_REMOTE_TESTS=true`. They also expect the seeded test accounts, so they cannot run against a project with real data. Use Postman for manual checks against staging: point `base_url`, `supabase_url`, and `supabase_anon_key` in the environment file at it, and create the test accounts by signing up.
-
-A short first test on staging:
-
-1. `GET /api/v1/health`, then `GET /api/v1/classes` (needs real data from step 1.6).
-2. Sign up, `GET /me`, then upload a document: start, PUT to the signed link, confirm. If the PUT fails in a browser but works in Postman, the bucket's CORS rule (step 2.3) is the cause.
-3. Sign in as the admin with the second factor, invite a staff member, and open a document as staff.
+The automated tests (`npm run test:db`) empty tables and create fake accounts, so they run only against the local stack. Never set `ALLOW_REMOTE_TESTS` against the hosted project. Check the live site by hand with the go-live test in `docs/production-launch.md`.
 
 ## 5. Not covered by this checklist
 
-Tingg payments and SMS are still to be built. The Caddy and Compose files for the Oracle VM are in `deploy/` (see `docs/deployment.md`). Cloudflare cron triggers must be created by you, each a `POST` with the header `x-job-secret`: `/api/v1/internal/jobs/expire-holds` every 5 minutes and `/api/v1/internal/jobs/send-notifications` every minute or two. Also not built: an automatic exchange-rate refresh.
+Tingg payments and SMS are still to be built. The two jobs (releasing unpaid holds and sending queued email) run from the cron trigger in `apps/api/wrangler.toml`. Not built: an automatic exchange-rate refresh.
 
 ## 5. Supabase Auth on the hosted project
 
@@ -82,17 +76,14 @@ Local values are looser (`supabase/config.toml`). On the hosted project, set the
 5. Rate limits for sign-in and reset emails are set in the dashboard and at Cloudflare (`docs/deployment.md`, Security at launch).
 6. Password safety: turn on "Require current password" and, on the Pro plan, leaked-password protection.
 
-## 6. Web app on Cloudflare Workers (staging)
+## 6. Web app on Cloudflare Workers
 
-The web app runs as its own Worker, `carvo-web-staging`, built by `@opennextjs/cloudflare` from `apps/web`. The API stays its own Worker. The browser calls `/api/...` on the site's own address; the web Worker passes those calls to the API (`next.config.mjs`), so there is no cross-site call and no CORS rule to add.
+The web app is the Worker `carvo-web`, built by `@opennextjs/cloudflare` from `apps/web`. The API is its own Worker. The browser calls `/api/...` on the site's own address; the web Worker passes those calls to the API (`next.config.mjs`), so there is no cross-site call and no CORS rule to add.
 
-1. The API Worker must already answer at `https://stage.api.carvo.co.ke`. Sign in to Cloudflare once with `npx wrangler login`.
-2. Copy `apps/web/.env.example` to `apps/web/.env.production.local` and fill in the hosted values: `NEXT_PUBLIC_SITE_URL=https://stage.carvo.co.ke`, the hosted Supabase URL and anon key, the media base address, the Maps and PostHog keys, and `API_URL=https://stage.api.carvo.co.ke`. Every value here is public. If the web app later needs a server-side secret, set it with `npx wrangler secret put NAME --env staging` (run in `apps/web`).
-3. Try it locally first: `npm run preview -w @carvo/web` serves the built Worker on http://localhost:8787.
-4. The page cache (once, before the first deploy that has it): in the Cloudflare dashboard turn on R2, then from `apps/web` run `npx wrangler r2 bucket create carvo-web-cache-staging`. Production uses `carvo-web-cache`.
-5. Deploy: `npm run deploy:staging -w @carvo/web`. It also fills the cache with the pages built at that moment. The first deploy creates the custom domain `stage.carvo.co.ke`, which needs the domain's DNS to be on Cloudflare. Change the name in `apps/web/wrangler.toml` if you use another address.
-6. In Supabase Auth (section 5), set the Site URL to `https://stage.carvo.co.ke` and add `https://stage.carvo.co.ke/**` as a redirect URL. In the R2 CORS rules (section 2), allow the same address.
-7. Check: the home page, `https://stage.carvo.co.ke/api/v1/health`, a car photo (served through Cloudflare Images), sign in and out, and an enquiry. Request a content page such as `/privacy` twice: the second answer carries `x-opennext-cache: HIT`.
+Deploying is a push to `main`; the build settings and build variables are in `docs/production-launch.md`, step 4.
 
-Good to know: the Worker is about 3.1 MiB compressed, and both that size and these pages need the paid plan (the free plan allows 10 ms of processor time a request). Pages and public answers that ask to `revalidate` are kept in R2 and refreshed in the background (`apps/web/open-next.config.js`); the home page, car search, and everything signed in are still built on each visit. The adapter calls Node middleware (`proxy.js`) experimental, so test sign-in and the currency cookie again after upgrading Next.js or the adapter. Production needs its own `[env.production]` block and domain.
+- Before the first deploy, create the R2 bucket `carvo-web-cache` (the page cache). The first deploy creates the custom domains, which needs the domain's DNS on Cloudflare.
+- To try the built Worker on this computer: `npm run preview -w @carvo/web` serves it on http://localhost:8787. It calls the production API unless `apps/web/.dev.vars` sets `API_URL=http://localhost:4000`.
+- After a deploy, check the home page, `/api/v1/health`, a car photo (served through Cloudflare Images), sign in and out, and an enquiry. Request `/privacy` twice: the second answer carries `x-opennext-cache: HIT`.
 
+Good to know: the Worker is about 3.1 MiB compressed, and both that size and these pages need the paid plan (the free plan allows 10 ms of processor time a request). Pages and public answers that ask to `revalidate` are kept in R2 and refreshed in the background (`apps/web/open-next.config.js`); the home page, car search, and everything signed in are still built on each visit. The adapter calls Node middleware (`proxy.js`) experimental, so test sign-in and the currency cookie again after upgrading Next.js or the adapter.

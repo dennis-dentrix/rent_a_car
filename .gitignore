@@ -14,6 +14,7 @@
 service-account*.json
 supabase/.temp/
 supabase/.env*
+supabase/.branches
 
 # Dependencies and build output
 node_modules/
@@ -33,3 +34,5 @@ scratch/
 .DS_Store
 .vscode/
 .idea/
+
+

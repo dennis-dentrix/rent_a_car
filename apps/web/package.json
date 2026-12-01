@@ -15,10 +15,10 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "preview": "opennextjs-cloudflare build --openNextConfigPath open-next.config.js && opennextjs-cloudflare preview",
-    "build:staging": "opennextjs-cloudflare build --env staging --openNextConfigPath open-next.config.js",
-    "release:staging": "opennextjs-cloudflare deploy --env staging",
-    "deploy:staging": "npm run build:staging && npm run release:staging"
+    "preview": "npm run build:production && opennextjs-cloudflare preview",
+    "build:production": "opennextjs-cloudflare build --openNextConfigPath open-next.config.js",
+    "release:production": "opennextjs-cloudflare deploy",
+    "deploy:production": "npm run build:production && npm run release:production"
   },
   "dependencies": {
     "@carvo/shared": "0.1.0",

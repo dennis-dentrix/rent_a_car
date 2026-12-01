@@ -70,6 +70,7 @@ Do not edit the docs to resolve a conflict without the owner's say-so. Report it
 - Bookings are always in the navigation, signed in or not (owner, 30 November 2026).
 - Services are not navigation (owner, 30 November 2026). Car hire, transfers, and events are reasons to hire: they are tabs in the search and a section on the home page, and their pages stay for search engines.
 - Car list order (owner, 30 November 2026). The public car list may also be ordered by daily price; every other list stays newest first.
+- One hosted environment on Cloudflare (owner, 1 December 2026). Web and API are Cloudflare Workers, deployed by a push to `main`; the Supabase GitHub integration applies migrations from `main`; one Supabase project is production, and testing is local and in CI. Values are set in the Cloudflare dashboard. This replaces the Oracle VM hosting ruling and the separate staging environment. `docs/production-launch.md`.
 - Chats stay in the app (owner, 23 November 2026). No WhatsApp links. Visitors send a question from the site, which saves an enquiry. A full in-app conversation (signed-in renter and rental company or staff) is still to build.
 - No default pick-up or drop-off places (owner, 23 November 2026). The renter types a location; it is used as typed, or matched through a maps service when one is connected. Not built yet.
 - Car hire lets a renter choose the vehicle class (SUV, executive, small, and so on) and a specific car (owner, 23 November 2026). Not built yet; a specific car needs a public vehicles listing.
