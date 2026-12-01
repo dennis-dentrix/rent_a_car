@@ -1,0 +1,4 @@
+# Read by Cloudflare for files it serves without the Worker. A built file's name changes when its content does, so a
+# browser may keep it for a year.
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable

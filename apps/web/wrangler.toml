@@ -20,6 +20,25 @@ binding = "IMAGES"
 [observability]
 enabled = true
 
+# The page cache (open-next.config.js): where pages are kept, the queue that refreshes them, and the Worker's own
+# name, which the queue calls. Create each bucket once with `npx wrangler r2 bucket create NAME`.
+[[r2_buckets]]
+binding = "NEXT_INC_CACHE_R2_BUCKET"
+bucket_name = "carvo-web-cache"
+
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "carvo-web"
+
+[[durable_objects.bindings]]
+name = "NEXT_CACHE_DO_QUEUE"
+class_name = "DOQueueHandler"
+
+# Environments inherit migrations, so this is written once.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DOQueueHandler"]
+
 # Staging: its own Worker and domain, deployed with `--env staging`. Wrangler does not copy every top-level setting
 # into an environment, so what staging needs is written out below.
 [env.staging]
@@ -33,6 +52,18 @@ binding = "ASSETS"
 
 [env.staging.images]
 binding = "IMAGES"
+
+[[env.staging.r2_buckets]]
+binding = "NEXT_INC_CACHE_R2_BUCKET"
+bucket_name = "carvo-web-cache-staging"
+
+[[env.staging.services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "carvo-web-staging"
+
+[[env.staging.durable_objects.bindings]]
+name = "NEXT_CACHE_DO_QUEUE"
+class_name = "DOQueueHandler"
 
 # Not secret, so it may sit here. The web server calls the API on this address, and the browser's /api calls are
 # passed on to it (see next.config.mjs).

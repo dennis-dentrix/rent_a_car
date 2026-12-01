@@ -21,15 +21,15 @@ Checked at commit `1e80706`, with uncommitted edits arriving in the working tree
 
 | # | Finding | Where |
 | --- | --- | --- |
-| B1 | **Anyone with the public key can write to `public_operators` and `public_car_reviews`.** Both are updatable views that skip Row Level Security, and `anon` holds insert, update, and delete. Seen in the grants; not exploited. Migration `20261201000003_security_hardening` closes it and is **not applied** | Hosted database |
-| B2 | The hosted database is two migrations behind: `20261201000003` (security) and `20261201000004` (signed pickup, car rules) | Hosted database |
+| B1 | **Closed, 1 December.** `public_operators` and `public_car_reviews` could be written with the public key. All 61 migrations are now applied, and no view is writable by a visitor or a signed-in person | Hosted database |
+| B2 | **Closed, 1 December.** The two pending migrations are applied | Hosted database |
 | B3 | **The staff second factor can be switched off in production.** `isSecondFactorPaused` blocks the pause only when `NODE_ENV` is `production`, and a Worker reads it as empty (confirmed in a local Worker). Only a stray `PAUSE_SECOND_FACTOR=true` triggers it; none is set today | `apps/api/wrangler.toml` |
 | B4 | **The production API is broken.** `api.carvo.co.ke` answers health, but data requests answer 500 `Invalid API key` | `carvo-api` secrets |
 | B5 | **A push to `staging` appears to deploy the production API.** `carvo-api` and `carvo-api-staging` were deployed a minute apart, twice, after commits | Cloudflare Builds |
 | B6 | There is no production web app: no `carvo-web` Worker, no DNS record for `carvo.co.ke`, and no production block or script in the web config | Cloudflare, `apps/web` |
 | B7 | At the committed `HEAD`, formatting fails on `apps/web/e2e/company.e2e.js`, so CI would fail. The uncommitted work fixes it: commit it | Repository |
 | B8 | Staging answered 503 and 500 on 5 of 9 pages just after a deploy. The Worker uses 66 ms of CPU a request at the median (428 ms peak), far over the free plan's 10 ms. Likely cause, not proven | Cloudflare plan |
-| B9 | No email can be relied on: staging has no ZeptoMail secrets, `staff_alert_email` is empty, and no MX or DMARC record was found for the domain | ZeptoMail, DNS, settings |
+| B9 | Booking emails are not going out: 12 are queued on the hosted database with no attempt, and none has been sent. `carvo-api-staging` has no ZeptoMail secrets (`carvo-api` has them, but cannot read the database, see B4). `staff_alert_email` is empty, and the domain has no DMARC record. Sign-up emails are Supabase's and were sent; whether through ZeptoMail was not checked | Worker secrets, settings, DNS |
 | B10 | Legal: the privacy policy and rental agreement are drafts; retention periods and Data Protection Commissioner registration are open | Owner, lawyer |
 
 ### Should fix
@@ -52,27 +52,20 @@ Checked at commit `1e80706`, with uncommitted edits arriving in the working tree
 | R2 | staging buckets | new private and public buckets, own token, own media host |
 | PostHog | own project | own project |
 
-Release order, always: **database, then API, then web.**
+A push deploys the database, the API, and the web app for that branch.
 
 ## 3. Steps
 
-### Step 0: close the open holes (today)
+### Step 0: connect automatic migrations and separate the APIs
 
-1. See what will run, then apply it to the staging database:
+Owner's choice, 1 December 2026: the Supabase GitHub integration applies migrations on push. It needs no secrets of ours.
 
-   ```bash
-   npx supabase link --project-ref exbyqsrapbsnnmsbdaru
-   ```
-
-   ```bash
-   npx supabase db push --dry-run
-   ```
-
-   ```bash
-   npx supabase db push
-   ```
-
+1. Supabase, staging project → Project Settings → Integrations → GitHub: authorise, choose the repository, working directory `.`, production branch `staging`, **Deploy to production** on, automatic branching off.
 2. In Cloudflare, `carvo-api` → Settings → Builds: disconnect it from the `staging` branch.
+
+It deploys migrations, and the storage buckets listed in `supabase/config.toml` (unused on hosted, since files are in R2). Sign-in settings are not deployed. It does not wait for tests, so check CI before pushing anything with a migration.
+
+**Before the next web deploy:** create the R2 buckets `carvo-web-cache-staging` and `carvo-web-cache`, which `apps/web/wrangler.toml` names.
 
 ### Step 1: code changes
 
@@ -90,7 +83,7 @@ Release order, always: **database, then API, then web.**
 
 ### Step 3: Supabase production
 
-1. Link and push migrations (as in step 0, with the new project reference). **Never run `supabase/seed.sql`.**
+1. Connect the integration as in step 0, with production branch `main`. The first push to `main` applies every migration. **Never run `supabase/seed.sql`.**
 2. Apply every Auth setting in `hosted-setup.md` section 5, with Site URL `https://carvo.co.ke` and redirect `https://carvo.co.ke/**`.
 3. Run the security advisor. No view may be writable by `anon`.
 4. Note the project URL, the anon key, and the service role key.
@@ -101,7 +94,7 @@ Create both buckets, the token, the CORS rules for `https://carvo.co.ke` and `ht
 
 ### Step 5: API
 
-1. Set each secret, from `apps/api`: `npx wrangler secret put NAME`. Names: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET`, `INTERNAL_JOB_SECRET` (new, long, random), `APP_URL` (`https://carvo.co.ke`), `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`, `GOOGLE_PLACES_API_KEY`. Never set `PAUSE_SECOND_FACTOR`, and never upload a local env file in bulk.
+1. Set each one in the dashboard, `carvo-api` → Settings → Variables and Secrets, with type **Secret** (a plain-text variable is removed by the next deploy). `npx wrangler secret put NAME` does the same. Neither writes to Git. Names: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET`, `INTERNAL_JOB_SECRET` (new, long, random), `APP_URL` (`https://carvo.co.ke`), `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`, `GOOGLE_PLACES_API_KEY`. Never set `PAUSE_SECOND_FACTOR`, and never upload a local env file in bulk.
 2. Delete the unused `SENTRY_DSN` until Sentry is built.
 3. Deploy: `npm run deploy -w @carvo/api`.
 4. Check: `/api/v1/health` and `/api/v1/classes` both answer 200.
@@ -140,10 +133,8 @@ Any price, availability, payment, or document-access defect blocks release.
 
 ## 4. Every release after launch
 
-1. Merge to `staging`; CI is green.
-2. `db push` to staging, then check the site.
-3. `db push` to production.
-4. Merge to `main`. The API deploys first; confirm health before the web build finishes.
-5. Run the search-to-booking check.
+1. Push to `staging`: the database, the API, and the web app deploy. Check CI and the site.
+2. Merge to `main`: the same three deploy to production.
+3. Run the search-to-booking check.
 
-A database change cannot be rolled back with the code, so each migration must work with the version already live.
+The three deploy side by side, in no fixed order, and a database change cannot be rolled back with the code. So each migration must work with the version already live, and code that needs a new column goes out after the migration does.

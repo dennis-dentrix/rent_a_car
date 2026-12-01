@@ -66,6 +66,7 @@ Do not edit the docs to resolve a conflict without the owner's say-so. Report it
 - Only an approved company writes (owner, 1 December 2026). A company awaiting review may sign in and edit its own details, nothing else. This replaces setting up the fleet before approval.
 - Renters are verified before pickup, not before a request (owner, 1 December 2026). A request needs no ID; the booking cannot become `ready`, and so the car cannot leave, until the ID, licence, and agreement are accepted.
 - Search engines (owner, 1 December 2026). A testing copy of the site (a `stage.` host) and every API answer are sent with `X-Robots-Tag: noindex, nofollow`. The real site is indexed.
+- Web hosting (owner, 1 December 2026). Cloudflare Workers on the paid plan, with the OpenNext page cache: R2 for kept pages, a Durable Object queue to refresh them, cache interception on. The Oracle VM remains documented but is not the current staging host.
 - Bookings are always in the navigation, signed in or not (owner, 30 November 2026).
 - Services are not navigation (owner, 30 November 2026). Car hire, transfers, and events are reasons to hire: they are tabs in the search and a section on the home page, and their pages stay for search engines.
 - Car list order (owner, 30 November 2026). The public car list may also be ordered by daily price; every other list stays newest first.
