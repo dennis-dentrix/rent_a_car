@@ -20,6 +20,8 @@ const nunitoSans = Nunito_Sans({
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
+  // Google Search Console proves ownership with this tag; nothing is added until the code is set.
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined },
   title: { default: brand.name, template: `%s | ${brand.name}` },
   description:
     'Hire a car in Kenya from vetted rental companies, for a day, a month, or longer. With or without a driver.',

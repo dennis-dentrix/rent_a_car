@@ -1,5 +1,7 @@
 import { fileURLToPath } from 'node:url'
+import { httpsRedirects } from './lib/https-redirect.js'
 import { remoteImagePatterns } from './lib/media.js'
+import { searchHeaders } from './lib/search-visibility.js'
 
 // Sent with every page. The page's own scripts and styles are left open (Next.js writes inline ones), so the policy
 // closes what can be closed without them: no framing by other sites (clickjacking), no plug-ins, no other base
@@ -38,9 +40,15 @@ const nextConfig = {
     remotePatterns: remoteImagePatterns(process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
   },
+  async redirects() {
+    return httpsRedirects(process.env.NEXT_PUBLIC_SITE_URL)
+  },
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders },
+      {
+        source: '/:path*',
+        headers: [...securityHeaders, ...searchHeaders(process.env.NEXT_PUBLIC_SITE_URL)],
+      },
       { source: '/auth/:path*', headers: noStore },
       { source: '/account', headers: noStore },
       { source: '/settings', headers: noStore },

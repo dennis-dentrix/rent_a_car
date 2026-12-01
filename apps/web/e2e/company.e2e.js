@@ -28,8 +28,7 @@ async function pinTheCompany(page) {
   await expect(page.getByRole('link', { name: 'Open in Google Maps' })).toBeVisible()
   await expect(search).toHaveCount(0)
   await expect(change).toBeVisible()
-  await page.screenshot({
-  })
+  await page.screenshot({})
 }
 
 test('a company adds a car, its photos and mileage, and pins where it is', async ({ page }) => {

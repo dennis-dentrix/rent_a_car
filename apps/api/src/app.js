@@ -10,6 +10,11 @@ export function createApp() {
   // The app sits behind Cloudflare and Caddy, so the client address is in the forwarded header.
   app.set('trust proxy', true)
   app.use(helmet())
+  // Nothing the API answers belongs in a search result, in any environment.
+  app.use((_req, res, next) => {
+    res.set('X-Robots-Tag', 'noindex, nofollow')
+    next()
+  })
   // What is asked for with a sign-in is about one person, so no browser, proxy, or edge may keep it. Public routes that
   // are meant to be cached (publicCache) are sent without a sign-in and set their own header.
   app.use((req, res, next) => {

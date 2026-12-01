@@ -27,7 +27,7 @@ export default async function BlogPage() {
         <p className="mt-3 text-body text-label-2">{text.subtitle}</p>
       </header>
       {posts.length > 0 ? (
-        <GuideCards posts={posts} />
+        <GuideCards posts={posts} titleAs="h2" />
       ) : (
         <p className="text-body text-label-2">{text.empty}</p>
       )}

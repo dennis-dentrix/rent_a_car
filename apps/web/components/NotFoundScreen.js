@@ -10,6 +10,7 @@ export default function NotFoundScreen() {
     <main className="flex min-h-[50dvh] flex-col items-center justify-center">
       <EmptyState
         icon={SearchX}
+        titleAs="h1"
         title={text.title}
         message={text.text}
         action={<Button href="/cars">{text.cars}</Button>}

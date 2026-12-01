@@ -3,6 +3,9 @@ import { brand } from '@carvo/shared/brand'
 
 // schema.org markup (JSON-LD). Every value is something visible on the page or in the brand file; no
 // ratings, review counts, prices, or phone numbers are invented.
+
+// Ratings are marked up only from this many (docs/growth-seo.md section 7).
+const MIN_RATINGS = 5
 const CONTEXT = 'https://schema.org'
 
 export const organizationJsonLd = () => ({
@@ -48,14 +51,26 @@ export const serviceJsonLd = ({ name, description, path }) => ({
   provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
 })
 
-/** A car type with its daily rate, as one offer priced per day. No rating or review count: none exist yet. */
-export const productJsonLd = ({ name, description, path, priceKes }) => ({
+const ratingJsonLd = (rating) =>
+  rating?.count >= MIN_RATINGS
+    ? {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: Number(rating.average.toFixed(1)),
+          reviewCount: rating.count,
+        },
+      }
+    : {}
+
+/** A car or car type with its daily rate, as one offer priced per day, and its renters' rating when there is one. */
+export const productJsonLd = ({ name, description, path, priceKes, rating }) => ({
   '@context': CONTEXT,
   '@type': 'Product',
   name,
   description,
   category: 'Car rental',
   url: absoluteUrl(path),
+  ...ratingJsonLd(rating),
   ...(priceKes === null
     ? {}
     : {

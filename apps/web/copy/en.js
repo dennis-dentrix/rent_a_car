@@ -9,6 +9,7 @@ import { adminSetup } from './admin-setup.js'
 import { uploads } from './uploads.js'
 import { location } from './location.js'
 import { reviews } from './reviews.js'
+import { llms } from './llms.js'
 import { cancellation } from './cancellation.js'
 import { auth } from './auth.js'
 import { consoleUi } from './console-ui.js'
@@ -47,6 +48,7 @@ export const copy = {
   uploads,
   location,
   reviews,
+  llms,
   cancellation,
   adminFleet,
   operatorConsole,
@@ -217,7 +219,7 @@ export const copy = {
     meta: {
       title: 'Car hire prices in Kenya by car type',
       description:
-        'Cars from approved rental companies in Kenya, with their daily price. Add your dates to see which are free.',
+        'Car hire prices in Kenya from approved rental companies, with each car’s daily price. Add your dates to see which are free and the total before you book.',
     },
     crumbs: { home: 'Home' },
     title: 'Cars',

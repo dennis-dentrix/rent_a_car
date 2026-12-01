@@ -81,7 +81,8 @@ export const liveCars = {
   ofType: (name) => `${name} cars ready to hire`,
   page: {
     title: (car, company) => `${car} for hire from ${company}`,
-    description: (car) => `See photos and details of this ${car}, and ask to hire it.`,
+    description: (car, company) =>
+      `See photos, features and the daily price of the ${car} from ${company} in Kenya. Choose your dates to see the full total before you book.`,
     about: 'About this car',
     specs: 'Specifications',
     features: 'What is in the car',

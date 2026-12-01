@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { httpsRedirects } from './https-redirect.js'
+import { llmsText } from './llms.js'
+import { searchHeaders } from './search-visibility.js'
 import { pageMetadata } from './seo.js'
 import {
   breadcrumbJsonLd,
@@ -88,5 +91,46 @@ describe('product and service markup', () => {
     expect(data.dateModified).toBe('2026-11-23')
     expect(data.author['@type']).toBe('Organization')
     expect(data.mainEntityOfPage).toMatch(/\/blog\/t$/)
+  })
+})
+
+describe('a rating in a car’s markup', () => {
+  const car = { name: 'Axio', description: 'A car', path: '/cars/a/b', priceKes: 4000 }
+
+  it('appears only once five renters have rated it', () => {
+    const rated = (count) => productJsonLd({ ...car, rating: { average: 4.6667, count } })
+    expect(rated(4).aggregateRating).toBeUndefined()
+    expect(rated(5).aggregateRating).toMatchObject({ ratingValue: 4.7, reviewCount: 5 })
+  })
+})
+
+describe('plain HTTP', () => {
+  it('is sent to HTTPS on the public host, and left alone in development', () => {
+    expect(httpsRedirects('https://example.co.ke')[0]).toMatchObject({
+      destination: 'https://example.co.ke/:path*',
+      permanent: true,
+    })
+    expect(httpsRedirects('http://localhost:3000')).toEqual([])
+    expect(httpsRedirects(undefined)).toEqual([])
+  })
+})
+
+describe('llms.txt', () => {
+  it('names the site and links its public pages and guides by full address', () => {
+    const body = llmsText([{ title: 'A guide', slug: 'a-guide', description: 'About hiring' }])
+    expect(body).toMatch(/^# /)
+    expect(body).toMatch(/\[Cars to hire\]\(https?:\/\/[^)]+\/cars\)/)
+    expect(body).toContain('/blog/a-guide): About hiring')
+  })
+})
+
+describe('a testing copy of the site', () => {
+  it('is kept out of search results, and the real site is not', () => {
+    expect(searchHeaders('https://stage.example.co.ke')).toEqual([
+      { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+    ])
+    for (const real of ['https://example.co.ke', 'https://www.example.co.ke', undefined]) {
+      expect(searchHeaders(real)).toEqual([])
+    }
   })
 })

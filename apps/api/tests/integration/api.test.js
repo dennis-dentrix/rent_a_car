@@ -43,6 +43,14 @@ describe('GET /classes', () => {
   })
 })
 
+describe('search engines', () => {
+  it('are told to leave every API answer out of their results, found or not', async () => {
+    for (const path of ['/health', '/classes', '/nothing-here']) {
+      expect((await get(path)).headers['x-robots-tag']).toBe('noindex, nofollow')
+    }
+  })
+})
+
 describe('GET /exchange-rates', () => {
   it('lists the display rate for each non-KES currency', async () => {
     const { status, body } = await get('/exchange-rates')

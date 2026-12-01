@@ -11,7 +11,7 @@ export const servicePages = {
     meta: {
       title: 'Car hire in Kenya: self-drive or with a driver',
       description:
-        'Car hire in Kenya, self-drive or with a driver. See the total for your dates before you book. No deposit is taken.',
+        'Car hire in Kenya, self-drive or with a driver, by the day, week or month. Compare cars and see the total for your dates before you book. No deposit is taken.',
     },
     hero: {
       badge: 'Car hire',
@@ -112,7 +112,7 @@ export const servicePages = {
     meta: {
       title: 'Airport and corporate transfers in Kenya',
       description:
-        'Airport pickups and company transfers in Kenya, with a driver from an approved rental company.',
+        'Airport pickups and company transfers in Kenya, with a driver from an approved rental company. Tell us your trip and see the price before you book it.',
     },
     hero: {
       badge: 'Transfers',
@@ -194,7 +194,7 @@ export const servicePages = {
     meta: {
       title: 'Wedding cars, video shoots and event transport in Kenya',
       description:
-        'Hire cars in Kenya for weddings, video shoots, convoys and company events from approved rental companies.',
+        'Hire cars in Kenya for weddings, video shoots, convoys and company events from approved rental companies. Tell us the day, the place and how many cars.',
     },
     hero: {
       badge: 'Events',

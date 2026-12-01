@@ -7,7 +7,7 @@ export const operators = {
   meta: {
     title: 'List your rental fleet in Kenya',
     description:
-      'List your rental company’s cars in Kenya. Free while we launch. We review your company before your cars appear.',
+      'List your rental company’s cars in Kenya and take bookings online. Free while we launch. We review your company before your cars appear to renters.',
   },
   hero: {
     badge: 'For rental companies',

@@ -4,7 +4,7 @@ export const home = {
   meta: {
     title: 'Car hire in Kenya: car rental by the day, week or month',
     description:
-      'Hire a car in Kenya from approved rental companies, with or without a driver. See the total for your dates before you book.',
+      'Hire a car in Kenya from approved rental companies, by the day, week or month, with or without a driver. See the total for your dates before you book.',
   },
   seoIntro: {
     title: 'Car rental in Kenya from approved companies',

@@ -8,7 +8,7 @@ export const classPage = {
   meta: {
     title: (name) => `${name} hire in Kenya`,
     description: (name, seats, rate) =>
-      `Hire a ${name} in Kenya. Seats ${seats}${rate ? `, from ${rate} a day` : ''}. See each car’s daily price before you book.`,
+      `Hire a ${name} in Kenya from approved rental companies. Seats ${seats}${rate ? `, from ${rate} a day` : ''}. Compare daily prices and see the total before you book.`,
   },
   facts: { seats: 'Seats', luggage: 'Luggage', bestFor: 'Best for' },
   from: 'From',

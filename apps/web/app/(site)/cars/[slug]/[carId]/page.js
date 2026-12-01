@@ -14,6 +14,7 @@ import { copy } from '@/copy/en'
 import { carName } from '@/lib/car-facts'
 import { getCarReviews, getVehicle } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'
+import { mediaUrl } from '@/lib/media'
 import { pageMetadata } from '@/lib/seo'
 import { currentQuery, stayRequest } from '@/lib/stay-query'
 import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data'
@@ -29,9 +30,16 @@ export async function generateMetadata({ params }) {
   const name = fullName(car)
   return pageMetadata({
     title: text.title(name, car.operator_name),
-    description: text.description(name),
+    description: text.description(name, car.operator_name),
     path: carPath(car),
+    image: sharePhoto(car),
   })
+}
+
+// The car's own cover when it has one; otherwise the brand picture (left out, so the default applies).
+function sharePhoto(car) {
+  const url = mediaUrl(car.photo_paths[0], process.env.NEXT_PUBLIC_MEDIA_BASE_URL)
+  return url ? { url } : undefined
 }
 
 const trailFor = (car) => [
@@ -55,9 +63,10 @@ function CarSignals({ car }) {
       <JsonLd
         data={productJsonLd({
           name,
-          description: car.description || text.description(name),
+          description: car.description || text.description(name, car.operator_name),
           path: carPath(car),
           priceKes: car.daily_rate_kes ?? null,
+          rating: car.rating,
         })}
       />
     </>
@@ -91,7 +100,7 @@ export default async function CarPage({ params, searchParams }) {
         </div>
         <div className="flex min-w-0 flex-col gap-8">
           <CarSpecs car={car} />
-          <CarRules title={copy.policies.before} rules={car.rules} />
+          <CarRules titleAs="h2" title={copy.policies.before} rules={car.rules} />
           {car.pin && <CompanyMap pin={car.pin} name={car.operator_name} />}
           {car.rating && <CarReviews reviews={reviews.data ?? []} />}
         </div>
