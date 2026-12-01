@@ -1,10 +1,12 @@
 import { Router } from 'express'
 import {
   milestoneSchema,
+  placeIdSchema,
   setOperatorServicesSchema,
   setPlaceServedSchema,
   updateCompanySchema,
 } from '@carvo/shared'
+import { findPlacePoint } from '../lib/places.js'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { getJourney, markNoShow, recordMilestone } from '../services/booking-journey.js'
@@ -30,6 +32,14 @@ operatorRouter.use(requireRoles('operator'))
 operatorRouter.param('id', idParam)
 
 const data = (handler) => handle(async (req) => ({ data: await handler(req) }))
+
+// Where a suggested place is, so a company can pin itself by name. Signed-in companies only: each call is paid for.
+operatorRouter.get(
+  '/map-places/:placeId',
+  handle(async (req) => ({
+    data: await findPlacePoint(placeIdSchema.parse(req.params.placeId)),
+  })),
+)
 
 operatorRouter.get(
   '/overview',

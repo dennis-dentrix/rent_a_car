@@ -115,7 +115,7 @@ describe('sending the queue', () => {
   it('shows the refund that was recorded when a booking is cancelled', async () => {
     const id = await bookingId()
     await changeStatus(id, 'confirmed', 'M-PESA ABC123')
-    await asCustomer('POST', `/bookings/${id}/cancel`, {})
+    await asCustomer('POST', `/bookings/${id}/cancel`, { reason_code: 'plans_changed' })
     const sender = send()
     await sendQueuedNotifications({ send: sender })
     const cancelled = sender.mock.calls

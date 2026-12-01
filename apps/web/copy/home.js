@@ -70,7 +70,7 @@ export const home = {
       title: 'Changes and cancellation',
       items: [
         'No deposit is taken when you book.',
-        'Need to change your plans? Message the rental company from your booking.',
+        'Cancel from your booking any time before pickup. For new dates, message the company.',
       ],
     },
   },
@@ -103,7 +103,7 @@ export const home = {
       },
       {
         q: 'Can I cancel or change my booking?',
-        a: 'Send the rental company a message in the app, from your booking.',
+        a: 'Yes. Cancel from your booking any time before pickup; close to pickup it is marked as late. For a change of dates, message the company.',
       },
     ],
   },

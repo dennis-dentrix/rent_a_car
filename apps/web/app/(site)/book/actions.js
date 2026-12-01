@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation'
 import { copy } from '@/copy/en'
 import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
+import { cancelRequest } from '@/lib/cancel-request'
 import { getCurrentUser } from '@/lib/auth/session'
 import {
   bookingBody,
@@ -69,6 +70,21 @@ export async function reviewAction(_state, formData) {
   const path = `/bookings/${encodeURIComponent(id)}/review`
   const result = await apiSend('POST', path, { token, body: input.data })
   if (result.error) return { error: result.message ?? refusalText(result.error), values }
+  revalidatePath(`/account/bookings/${id}`)
+  return { status: 'saved' }
+}
+
+/** Cancels the renter's booking with their reason. The page is drawn again with what happened. */
+export async function cancelBookingAction(_state, formData) {
+  const request = cancelRequest(formData)
+  if (request.error) return request
+  const id = String(formData.get('booking_id') ?? '')
+  const token = readTokens(await cookies()).accessToken
+  const path = `/bookings/${encodeURIComponent(id)}/cancel`
+  const result = await apiSend('POST', path, { token, body: request.body })
+  if (result.error) {
+    return { error: result.message ?? refusalText(result.error), values: request.body }
+  }
   revalidatePath(`/account/bookings/${id}`)
   return { status: 'saved' }
 }

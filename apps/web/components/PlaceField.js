@@ -36,7 +36,7 @@ function Suggestion({ place, isActive, onPick }) {
       role="option"
       aria-selected={isActive}
       onMouseDown={(event) => event.preventDefault()}
-      onClick={() => onPick(place.isKnown ? place.label : placeText(place))}
+      onClick={() => onPick(place)}
       className={cx(
         'flex min-h-touch cursor-pointer items-center gap-3 rounded-control px-2 text-body',
         isActive && 'bg-accent-subtle',
@@ -61,14 +61,14 @@ function useListKeys({ isShowing, suggestions, active, setActive, pick, close })
     } else if (event.key === 'Enter') {
       event.preventDefault()
       const place = suggestions[active]
-      if (place) pick(place.isKnown ? place.label : placeText(place))
+      if (place) pick(place)
       else close()
     }
   }
 }
 
 // The open state, the highlighted suggestion, and the suggestions themselves for one place box.
-function usePlaceField({ known, value, onChange }) {
+function usePlaceField({ known, value, onChange, onPick }) {
   const [isOpen, setIsOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const cell = useRef(null)
@@ -79,8 +79,9 @@ function usePlaceField({ known, value, onChange }) {
   const anchor = useCallback((input) => {
     cell.current = input?.closest('[data-search-cell]') ?? null
   }, [])
-  const pick = (text) => {
-    onChange(text)
+  const pick = (place) => {
+    onChange(place.isKnown ? place.label : placeText(place))
+    onPick?.(place)
     setIsOpen(false)
   }
   const close = () => setIsOpen(false)
@@ -105,7 +106,7 @@ function usePlaceField({ known, value, onChange }) {
   }
 }
 
-function PlaceList({ field }) {
+function PlaceList({ field, hint }) {
   return (
     <>
       <ul role="listbox" aria-label={copy.places.suggestions}>
@@ -118,19 +119,27 @@ function PlaceList({ field }) {
           />
         ))}
       </ul>
-      {field.typed && (
-        <p className="px-2 py-2 text-footnote text-label-2">{copy.places.typedHint}</p>
-      )}
+      {field.typed && <p className="px-2 py-2 text-footnote text-label-2">{hint}</p>}
     </>
   )
 }
 
 /**
  * A place the renter types. The text in the box is the final location as typed; a dropdown under it offers matches
- * from our own places and, when a map service is connected, from the map. Choosing one replaces the text.
+ * from our own places and, when a map service is connected, from the map. Choosing one replaces the text. `onPick`
+ * is told which place was chosen, and `hint` says what typing without choosing does.
  */
-export default function PlaceField({ icon, label, placeholder, known, value, onChange }) {
-  const field = usePlaceField({ known, value, onChange })
+export default function PlaceField({
+  icon,
+  label,
+  placeholder,
+  known,
+  value,
+  onChange,
+  onPick,
+  hint = copy.places.typedHint,
+}) {
+  const field = usePlaceField({ known, value, onChange, onPick })
   return (
     <>
       <SearchCell icon={icon} label={label} onClear={value ? () => onChange('') : undefined}>
@@ -152,7 +161,7 @@ export default function PlaceField({ icon, label, placeholder, known, value, onC
         )}
       </SearchCell>
       <Dropdown isOpen={field.isShowing} onClose={field.close} anchorRef={field.cell}>
-        <PlaceList field={field} />
+        <PlaceList field={field} hint={hint} />
       </Dropdown>
     </>
   )

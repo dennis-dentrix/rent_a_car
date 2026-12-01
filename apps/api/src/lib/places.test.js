@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { autocompletePlaces } from './places.js'
+import { autocompletePlaces, findPlacePoint } from './places.js'
 
 const answer = (body, ok = true) =>
   vi.fn().mockResolvedValue({ ok, status: ok ? 200 : 500, json: async () => body })
@@ -53,5 +53,29 @@ describe('autocompletePlaces when Google fails', () => {
     vi.stubEnv('GOOGLE_PLACES_API_KEY', 'key')
     vi.stubGlobal('fetch', answer({}, false))
     expect(await autocompletePlaces('Wes')).toEqual([])
+  })
+})
+
+describe('findPlacePoint', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  it('answers with the coordinates of a chosen place, asking for nothing else', async () => {
+    vi.stubEnv('GOOGLE_PLACES_API_KEY', 'key')
+    const fetchMock = answer({ location: { latitude: -1.267, longitude: 36.81 } })
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await findPlacePoint('ChIJp1p1p1p1')).toEqual({ latitude: -1.267, longitude: 36.81 })
+    expect(fetchMock.mock.calls[0][1].headers['X-Goog-FieldMask']).toBe('location')
+  })
+
+  it.each([
+    ['no key is set', '', {}],
+    ['the place has no point', 'key', {}],
+  ])('says it was not found when %s', async (_name, key, body) => {
+    vi.stubEnv('GOOGLE_PLACES_API_KEY', key)
+    vi.stubGlobal('fetch', answer(body))
+    await expect(findPlacePoint('ChIJp1p1p1p1')).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 })

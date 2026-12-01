@@ -73,7 +73,7 @@ Endpoints in the collection:
 | Staff: confirm by hand, try ready, assign, cancel | Status changes with their rules: a note to confirm by hand, verified documents before ready, an inspection before active and returned |
 | Sign up (a brand new customer), Me | Sign-up goes to Supabase Auth, which creates the profile automatically; `/me` shows and updates your own profile |
 | Admin: invite, list, switch off a team member | Team accounts are managed by an admin; the role cannot be set by the person themselves |
-| Cancel and change a booking | See the refund before confirming (24-hour rule), one date change that re-prices from the rate table, cancel, and the refusals |
+| Cancel and change a booking | See the refund before confirming (24-hour rule), one date change that re-prices from the rate table, cancel with a reason (a request not yet answered can be withdrawn), and the refusals |
 | Documents | Start an upload, send the file to the signed link, confirm it, then staff review, open (with a logged reason), and verify |
 | Agreement | Read the terms, get the PDF, sign (typed name, tick, optional drawing), see the refusals, and staff see who signed and from where |
 | Admin data | An admin adds a class, its daily rate, a discount, an extra, a delivery zone; changes a setting; sets the USD rate. Overlapping rates and bad values are refused |

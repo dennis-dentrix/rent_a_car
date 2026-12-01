@@ -13,7 +13,9 @@ test.beforeAll(async () => {
 })
 test.afterAll(() => unlistCar(car))
 
-test('a visitor finds a car, signs in, and books it', async ({ page }) => {
+test('a visitor finds a car, signs in, books it, and can withdraw the request', async ({
+  page,
+}) => {
   await page.goto(`/cars?${stay}`)
   await page.locator(`a[href^="/book/${car}"]`).filter({ visible: true }).click()
 
@@ -32,6 +34,12 @@ test('a visitor finds a car, signs in, and books it', async ({ page }) => {
   // The first booking on a freshly started server takes longer than most steps.
   await expect(page).toHaveURL(/\/account\/bookings\/[0-9a-f-]{36}/, { timeout: 20_000 })
   await expect(page.getByRole('heading', { name: /^BK-/ })).toBeVisible()
+
+  await page.getByRole('button', { name: /^(Withdraw this request|Cancel this booking)$/ }).click()
+  await page.getByLabel('I chose the wrong dates').check()
+  await page.getByRole('button', { name: 'Cancel booking' }).click()
+  await expect(page.getByText('Cancelled', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cancel booking' })).toHaveCount(0)
 })
 
 test('an old link asks for dates again instead of pricing a day that has gone', async ({

@@ -1,95 +1,81 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { LocateFixed } from 'lucide-react'
 import { setPinAction } from '@/app/console/actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import CompanyMap from '@/components/CompanyMap'
-import TextField from '@/components/Field'
 import Panel from '@/components/Panel'
+import PinFinder from '@/components/PinFinder'
 import { copy } from '@/copy/en'
 import { attempt } from '@/lib/attempt'
-import { parsePin } from '@/lib/pin'
-import { askPosition } from '@/lib/use-position'
 
 const text = copy.location.pin
 
-// Saves a pin (or null to remove it) and says what happened.
-function usePinSave() {
+// The point found but not yet saved, and saving or removing it.
+function usePinDraft() {
+  const [draft, setDraft] = useState(null)
   const [note, setNote] = useState(null)
   const [isSaving, start] = useTransition()
-  const save = (find) =>
+  const found = (pin) => {
+    setNote(null)
+    setDraft(pin)
+  }
+  const problem = (title) => setNote({ tone: 'error', title })
+  const save = (pin) =>
     start(async () => {
-      const pin = await Promise.resolve(find()).catch(() => undefined)
-      if (pin === undefined) return setNote({ tone: 'error', title: text.unavailable })
       const result = await attempt(() => setPinAction(pin))
-      setNote(
-        result.error
-          ? { tone: 'error', title: result.error }
-          : { tone: 'success', title: text.saved },
-      )
+      if (result.error) return problem(result.error)
+      setDraft(null)
+      setNote({ tone: 'success', title: text.saved })
     })
-  return { note, setNote, isSaving, save }
+  return { draft, note, isSaving, found, problem, save, cancel: () => setDraft(null) }
 }
 
-function PasteForm({ onPin, onUnreadable, isSaving }) {
-  const [typed, setTyped] = useState('')
-  const submit = (event) => {
-    event.preventDefault()
-    const pin = parsePin(typed)
-    return pin ? onPin(pin) : onUnreadable()
-  }
+// A found point is shown on the map first, so a wrong place is never published unseen.
+function Draft({ pin, name, isSaving, onSave, onCancel }) {
   return (
-    <form onSubmit={submit} className="flex flex-col items-start gap-2">
-      <div className="w-full">
-        <TextField
-          label={text.paste}
-          name="pin"
-          placeholder={text.example}
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          required
-        />
+    <section aria-live="polite" className="flex flex-col gap-2 rounded-card bg-bg-grouped p-3">
+      <h3 className="text-cell font-bold">{text.check}</h3>
+      <CompanyMap pin={pin} name={name} />
+      <div className="flex flex-wrap gap-2">
+        <Button size="compact" onClick={onSave} isLoading={isSaving}>
+          {text.save}
+        </Button>
+        <Button size="compact" variant="plain" onClick={onCancel} disabled={isSaving}>
+          {text.cancel}
+        </Button>
       </div>
-      <Button type="submit" variant="tonal" size="compact" disabled={isSaving}>
-        {text.save}
-      </Button>
-    </form>
+    </section>
   )
 }
 
-/** The company pins where it is: from this device's location, or a pasted Google Maps address. */
+const savedPin = ({ latitude, longitude }) =>
+  latitude === null ? null : { latitude: Number(latitude), longitude: Number(longitude) }
+
+/** The company pins where it is: it finds the place, checks it on the map, and saves it. */
 export default function CompanyPin({ company }) {
-  const { note, setNote, isSaving, save } = usePinSave()
-  const { latitude, longitude } = company
-  const pin =
-    latitude === null ? null : { latitude: Number(latitude), longitude: Number(longitude) }
+  const { draft, note, isSaving, found, problem, save, cancel } = usePinDraft()
+  const pin = savedPin(company)
+  const name = company.business_name
   return (
     <Panel title={text.title} hint={text.hint}>
       <div className="flex flex-col gap-3">
-        {pin ? (
-          <CompanyMap pin={pin} name={company.business_name} />
-        ) : (
-          <p className="text-cell text-label-2">{text.none}</p>
-        )}
+        {pin && !draft && <CompanyMap pin={pin} name={name} />}
+        {!pin && !draft && <p className="text-cell text-label-2">{text.none}</p>}
         {note && <Alert tone={note.tone} title={note.title} />}
-        <Button className="self-start" onClick={() => save(askPosition)} isLoading={isSaving}>
-          <LocateFixed size={18} aria-hidden="true" />
-          {text.here}
-        </Button>
-        <PasteForm
-          isSaving={isSaving}
-          onPin={(found) => save(() => found)}
-          onUnreadable={() => setNote({ tone: 'error', title: text.unreadable })}
-        />
+        {draft && (
+          <Draft
+            pin={draft}
+            name={name}
+            isSaving={isSaving}
+            onSave={() => save(draft)}
+            onCancel={cancel}
+          />
+        )}
+        <PinFinder onFound={found} onProblem={problem} />
         {pin && (
-          <Button
-            variant="plain"
-            size="compact"
-            className="self-start"
-            onClick={() => save(() => null)}
-          >
+          <Button variant="plain" size="compact" className="self-start" onClick={() => save(null)}>
             {text.remove}
           </Button>
         )}

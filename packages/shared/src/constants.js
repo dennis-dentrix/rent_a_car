@@ -23,6 +23,17 @@ export const DRIVER_CHOICES = ['self_drive', 'chauffeur_driven']
 // How many cars a visitor can keep saved on a device, and so ask for by id at once.
 export const MAX_SAVED_CARS = 40
 
+// Why a renter cancels, in the words the renter picks and the company reads.
+export const CANCEL_REASONS = {
+  plans_changed: 'My plans changed',
+  found_another: 'I found another car',
+  wrong_dates: 'I chose the wrong dates',
+  company_asked: 'The company asked me to cancel',
+  other: 'Another reason',
+}
+// A booking its renter may still cancel: nothing past the car being collected.
+export const CANCELLABLE_STATUSES = ['pending_payment', 'requested', 'confirmed', 'ready']
+
 // Cursor pagination (docs/api-spec.md section 1).
 export const DEFAULT_LIMIT = 20
 export const MAX_LIMIT = 100

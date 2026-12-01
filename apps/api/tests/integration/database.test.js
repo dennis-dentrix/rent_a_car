@@ -84,6 +84,20 @@ describe('booking status', () => {
   })
 })
 
+describe('withdrawing a request', () => {
+  const withdraw = () => attempt(client, 'select withdraw_request($1, $2)', [ids.bookingA, 'No'])
+
+  it('is open only to the renter, and only while the request is unanswered', async () => {
+    await client.query("select set_config('app.via_transition', 'on', true)")
+    await client.query("update bookings set status = 'requested' where id = $1", [ids.bookingA])
+    await actAs(client, ids.custB)
+    expect((await withdraw()).error?.message).toContain('NOT_FOUND')
+    await actAs(client, ids.custA)
+    expect((await withdraw()).error).toBeNull()
+    expect((await withdraw()).error?.message).toContain('NOT_FOUND')
+  })
+})
+
 describe('rates', () => {
   it('rejects overlapping rate periods for a class', async () => {
     await client.query(

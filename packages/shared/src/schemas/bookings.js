@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BOOKING_STATUSES } from '../constants.js'
+import { BOOKING_STATUSES, CANCEL_REASONS } from '../constants.js'
 import { customerFields, isoDateTime, pageFields } from './common.js'
 
 export const createBookingSchema = z.strictObject({
@@ -24,11 +24,20 @@ export const listBookingsQuerySchema = z.strictObject({
   ...pageFields,
 })
 
-/** Cancel a booking. Inside the no-refund window the customer must acknowledge that no refund is due. */
-export const cancelBookingSchema = z.strictObject({
-  reason: z.string().trim().min(1).max(500).optional(),
-  acknowledged_no_refund: z.boolean().optional(),
-})
+/**
+ * Cancel a booking: a reason picked from the list, with room for the renter's own words, which "another reason" needs.
+ * A late cancellation (close to pickup, no refund) must be acknowledged.
+ */
+export const cancelBookingSchema = z
+  .strictObject({
+    reason_code: z.enum(Object.keys(CANCEL_REASONS)),
+    note: z.string().trim().max(400).optional(),
+    acknowledged_no_refund: z.boolean().optional(),
+  })
+  .refine((input) => input.reason_code !== 'other' || Boolean(input.note), {
+    message: 'Say what the reason is.',
+    path: ['note'],
+  })
 
 /** Move a booking to new dates. The price is worked out again from the rate table. */
 export const changeDatesSchema = z

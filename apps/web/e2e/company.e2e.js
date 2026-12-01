@@ -43,11 +43,14 @@ test('a company adds a car, its photos and mileage, and pins where it is', async
   await expect(page.getByText('Reading added.')).toBeVisible()
 
   await page.goto('/console/company')
+  await page.getByText('Other ways to pin').filter({ visible: true }).click()
   await page
-    .getByLabel('Or paste a Google Maps address, or coordinates')
+    .getByLabel('Coordinates or Google Maps address')
     .filter({ visible: true })
     .fill('-1.267, 36.81')
-  await page.getByRole('button', { name: 'Pin this place' }).click()
+  await page.getByRole('button', { name: 'Show it on the map' }).click()
+  await expect(page.getByRole('heading', { name: 'Is this the right spot?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save this location' }).click()
   await expect(page.getByText('Location saved.')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Open in Google Maps' })).toBeVisible()
 })

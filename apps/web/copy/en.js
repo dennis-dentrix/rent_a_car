@@ -9,6 +9,7 @@ import { adminSetup } from './admin-setup.js'
 import { uploads } from './uploads.js'
 import { location } from './location.js'
 import { reviews } from './reviews.js'
+import { cancellation } from './cancellation.js'
 import { auth } from './auth.js'
 import { consoleUi } from './console-ui.js'
 import { operatorConsole } from './operator-console.js'
@@ -46,6 +47,7 @@ export const copy = {
   uploads,
   location,
   reviews,
+  cancellation,
   adminFleet,
   operatorConsole,
   policies,

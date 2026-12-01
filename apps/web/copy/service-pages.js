@@ -177,7 +177,7 @@ export const servicePages = {
       },
       {
         q: 'Can I change my plans?',
-        a: 'Send the rental company a message in the app, from your booking.',
+        a: 'Yes. Cancel from your booking any time before pickup; close to pickup it is marked as late. For a change of dates, message the company.',
       },
       {
         q: 'How do I pay?',
@@ -275,7 +275,7 @@ export const servicePages = {
       },
       {
         q: 'Can I change or cancel?',
-        a: 'Send the rental company a message in the app, from your booking.',
+        a: 'Yes. Cancel from your booking any time before pickup; close to pickup it is marked as late. For a change of dates, message the company.',
       },
     ]),
   },

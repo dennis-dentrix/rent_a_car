@@ -1,27 +1,39 @@
+import { cancellationNote } from '../domain/cancellation.js'
 import { AppError, fieldError } from '../lib/errors.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
 import { toSummary } from './bookings.js'
 import { createQuote } from './quotes.js'
 import { findOne } from './records.js'
 
-/** What cancelling would do right now: the refund, and whether the no-refund window has started. */
-export const previewCancellation = ({ db }, id) =>
-  db.rpc('cancellation_preview', { p_booking_id: id }).then(unwrap)
+/** What cancelling would do right now: whether it can be done, the refund, and whether it would be late. */
+export async function previewCancellation({ db }, id) {
+  const preview = unwrap(await db.rpc('cancellation_preview', { p_booking_id: id }))
+  // A request the company has not answered can be withdrawn.
+  return preview.status === 'requested' ? { ...preview, can_cancel: true } : preview
+}
+
+const withdrawRequest = async (db, id, reason) => {
+  unwrap(await db.rpc('withdraw_request', { p_booking_id: id, p_reason: reason }))
+  return { status: 'cancelled', refund_kes: 0, policy_window: 'nothing_paid' }
+}
 
 /** Cancel the caller's own booking. The database applies the 24-hour policy and records the refund owed. */
-export async function cancelBooking({ db }, id, { reason, acknowledged_no_refund }) {
+export async function cancelBooking({ db }, id, input) {
   const preview = await previewCancellation({ db }, id)
-  if (preview.policy_window === 'no_refund' && !acknowledged_no_refund) {
+  const isLate = preview.policy_window === 'no_refund'
+  if (isLate && !input.acknowledged_no_refund) {
     throw fieldError(
       'acknowledged_no_refund',
-      'Pickup is too close for a refund. Confirm that you understand no refund is due.',
+      'Pickup is close. Confirm that you understand this counts as a late cancellation.',
     )
   }
+  const reason = cancellationNote(input, isLate)
+  if (preview.status === 'requested') return withdrawRequest(db, id, reason)
   return unwrap(
     await db.rpc('cancel_booking', {
       p_booking_id: id,
-      p_reason: reason ?? null,
-      p_acknowledged: acknowledged_no_refund ?? false,
+      p_reason: reason,
+      p_acknowledged: input.acknowledged_no_refund ?? false,
     }),
   )
 }

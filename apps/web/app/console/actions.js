@@ -53,3 +53,8 @@ export async function setPinAction(pin) {
   if (!result.error) revalidatePath('/console/company')
   return result
 }
+
+/** Where a suggested place is: { data: { latitude, longitude } } or { error }. */
+export async function findPlaceAction(placeId) {
+  return adminSend('GET', `/operator/map-places/${encodeURIComponent(placeId)}`)
+}

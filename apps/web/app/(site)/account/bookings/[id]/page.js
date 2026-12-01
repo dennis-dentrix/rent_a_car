@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import Alert from '@/components/Alert'
 import BackLink from '@/components/BackLink'
 import BookingJourney from '@/components/BookingJourney'
+import CancelBooking from '@/components/CancelBooking'
 import LivePoll from '@/components/LivePoll'
 import LoadError from '@/components/LoadError'
 import MarkBookingSeen from '@/components/MarkBookingSeen'
@@ -25,13 +26,14 @@ export const metadata = { title: text.listTitle, robots: { index: false, follow:
 // Everything about the trip that the renter needs, and the agreement and reports that belong to it.
 async function loadTrip(id, token) {
   const path = `/bookings/${encodeURIComponent(id)}`
-  const [trip, agreement, reports] = await Promise.all([
+  const [trip, agreement, reports, cancellation] = await Promise.all([
     apiGet(path, { token, schema: tripResponseSchema }),
     apiGet(`${path}/agreement`, { token }),
     apiGet('/renter/inspections', { token }),
+    apiGet(`${path}/cancellation`, { token }),
   ])
   const own = (reports.data ?? []).filter((report) => report.reference === trip.data?.reference)
-  return { ...trip, agreement: agreement.data, reports: own }
+  return { ...trip, agreement: agreement.data, reports: own, cancellation: cancellation.data }
 }
 
 function Heading({ booking }) {
@@ -49,7 +51,7 @@ function Heading({ booking }) {
 }
 
 // What there is to do and how far the booking has got.
-function Progress({ booking, agreement, reports }) {
+function Progress({ booking, agreement, reports, cancellation }) {
   const isPreparing = isBeforePickup(booking.status)
   return (
     <div className="flex min-w-0 flex-col gap-6">
@@ -63,6 +65,7 @@ function Progress({ booking, agreement, reports }) {
       {isPreparing && <PickupChecklist />}
       <TripRating booking={booking} />
       {reports.length > 0 && <MyInspections reports={reports} />}
+      <CancelBooking bookingId={booking.id} preview={cancellation} />
     </div>
   )
 }
@@ -70,7 +73,7 @@ function Progress({ booking, agreement, reports }) {
 export default async function MyBookingPage({ params }) {
   const { id } = await params
   const { token } = await requireRole(null, `/account/bookings/${id}`)
-  const { data: booking, error, agreement, reports } = await loadTrip(id, token)
+  const { data: booking, error, ...rest } = await loadTrip(id, token)
   if (error === 'NOT_FOUND') notFound()
   if (error) return <LoadError text={copy.trip.loadFailed} href={`/account/bookings/${id}`} />
   return (
@@ -80,7 +83,7 @@ export default async function MyBookingPage({ params }) {
       <Heading booking={booking} />
       {/* On a phone the things to do come first; on a wide screen the car and the facts sit beside them. */}
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
-        <Progress booking={booking} agreement={agreement} reports={reports} />
+        <Progress booking={booking} {...rest} />
         <TripOverview booking={booking} />
       </div>
       <LivePoll />

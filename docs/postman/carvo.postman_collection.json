@@ -1137,7 +1137,7 @@
             "url": "{{base_url}}/bookings/{{cancel_booking_id}}/cancel",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reason\": \"Postman test\"\n}"
+              "raw": "{\n  \"reason_code\": \"other\",\n  \"note\": \"Postman test\"\n}"
             }
           },
           "event": [
@@ -1175,7 +1175,7 @@
             "url": "{{base_url}}/bookings/{{cancel_booking_id}}/cancel",
             "body": {
               "mode": "raw",
-              "raw": "{}"
+              "raw": "{\n  \"reason_code\": \"plans_changed\"\n}"
             }
           },
           "event": [

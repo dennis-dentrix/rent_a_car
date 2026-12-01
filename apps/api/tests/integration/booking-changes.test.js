@@ -32,6 +32,8 @@ const startsInHours = (id, hours) =>
     [id, hours],
   )
 
+const REASON = { reason_code: 'plans_changed' }
+
 describe('cancelling more than 24 hours before pickup', () => {
   it('shows the refund before the customer confirms', async () => {
     const { id } = await confirmedBooking()
@@ -45,9 +47,7 @@ describe('cancelling more than 24 hours before pickup', () => {
 
   it('refunds the deposit in full and records what is owed', async () => {
     const { id } = await confirmedBooking()
-    const { status, body } = await asCustomer('POST', `/bookings/${id}/cancel`, {
-      reason: 'Plans changed',
-    })
+    const { status, body } = await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
     const { rows } = await db.query(
       'select refund_due_kes, cancelled_at from bookings where id = $1',
       [id],
@@ -61,7 +61,7 @@ describe('cancelling more than 24 hours before pickup', () => {
 
   it('refunds nothing when the deposit was never received', async () => {
     const { id } = await bookingOf()
-    const { body } = await asCustomer('POST', `/bookings/${id}/cancel`, {})
+    const { body } = await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
     expect(body.data).toEqual({ status: 'cancelled', refund_kes: 0, policy_window: 'nothing_paid' })
   })
 })
@@ -70,7 +70,7 @@ describe('cancelling inside the 24-hour window', () => {
   it('refuses until the customer acknowledges that no refund is due', async () => {
     const { id } = await confirmedBooking()
     await startsInHours(id, 5)
-    const refused = await asCustomer('POST', `/bookings/${id}/cancel`, {})
+    const refused = await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
     expect([refused.status, refused.body.error.details]).toEqual([
       400,
       { acknowledged_no_refund: expect.any(String) },
@@ -82,6 +82,7 @@ describe('cancelling inside the 24-hour window', () => {
     await startsInHours(id, 5)
     const preview = await asCustomer('GET', `/bookings/${id}/cancellation`)
     const done = await asCustomer('POST', `/bookings/${id}/cancel`, {
+      ...REASON,
       acknowledged_no_refund: true,
     })
     expect([preview.body.data.policy_window, preview.body.data.refund_kes]).toEqual([
@@ -96,14 +97,39 @@ describe('cancelling inside the 24-hour window', () => {
   })
 })
 
+describe('the reason for cancelling', () => {
+  it('is needed, in the renter’s own words for another reason, and is kept for the company', async () => {
+    const { id } = await bookingOf()
+    const cancel = (body) => asCustomer('POST', `/bookings/${id}/cancel`, body)
+    expect((await cancel({})).status).toBe(400)
+    expect((await cancel({ reason_code: 'other' })).status).toBe(400)
+    expect((await cancel({ reason_code: 'other', note: 'Flight moved' })).status).toBe(200)
+    const { rows } = await db.query(
+      "select note from booking_status_events where booking_id = $1 and to_status = 'cancelled'",
+      [id],
+    )
+    expect(rows[0].note).toBe('Another reason: Flight moved')
+  })
+
+  it('lets a renter withdraw a request not yet answered', async () => {
+    const { id } = await bookingOf()
+    await db.query('set session_replication_role = replica')
+    await db.query("update bookings set status = 'requested' where id = $1", [id])
+    await db.query('set session_replication_role = origin')
+    const preview = await asCustomer('GET', `/bookings/${id}/cancellation`)
+    expect(preview.body.data.can_cancel).toBe(true)
+    expect((await asCustomer('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(200)
+  })
+})
+
 describe('who can cancel', () => {
   it("hides another customer's booking and refuses a second cancellation", async () => {
     const { id } = await bookingOf()
-    expect((await asCustomer('POST', `/bookings/${id}/cancel`, {}, accounts.other)).status).toBe(
-      404,
-    )
-    await asCustomer('POST', `/bookings/${id}/cancel`, {})
-    expect((await asCustomer('POST', `/bookings/${id}/cancel`, {})).status).toBe(422)
+    expect(
+      (await asCustomer('POST', `/bookings/${id}/cancel`, REASON, accounts.other)).status,
+    ).toBe(404)
+    await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
+    expect((await asCustomer('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(422)
   })
 
   it('records the refund owed when staff cancel too', async () => {
