@@ -10,21 +10,21 @@ const clientWith = (key, extra = {}) =>
   })
 
 /** Client for public reads. Subject to Row Level Security as a guest. */
-export const createAnonClient = () => clientWith(process.env.SUPABASE_ANON_KEY)
+export const createAnonClient = () => clientWith(process.env.SUPABASE_PUBLISHABLE_KEY)
 
 /** Client that acts as the signed-in user. Row Level Security applies to every query. */
 export const createUserClient = (accessToken) =>
-  clientWith(process.env.SUPABASE_ANON_KEY, {
+  clientWith(process.env.SUPABASE_PUBLISHABLE_KEY, {
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
   })
 
 /**
- * Run work with the service role, which bypasses RLS. Server code only.
+ * Run work with the secret key (the Postgres service_role), which bypasses RLS. Server code only.
  * Every use is logged with its purpose.
  */
 export async function withServiceRole(purpose, work) {
   logger.info('service_role_used', { purpose })
-  return work(clientWith(process.env.SUPABASE_SERVICE_ROLE_KEY))
+  return work(clientWith(process.env.SUPABASE_SECRET_KEY))
 }
 
 // Postgres errors a caller can fix, shown as the matching API error instead of a server error.

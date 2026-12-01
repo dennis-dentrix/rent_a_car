@@ -7,7 +7,7 @@ const clientOptions = { auth: { persistSession: false, autoRefreshToken: false }
 export const anonAuthClient = () =>
   createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     clientOptions,
   )
 

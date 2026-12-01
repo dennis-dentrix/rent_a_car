@@ -62,7 +62,8 @@ export const get = (path, options) => call('GET', path, options)
 
 export const postQuote = (body) => call('POST', '/quotes', { body })
 
-const anonClient = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY)
+const anonClient = () =>
+  createClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY)
 
 /** Sign in a seeded account and return its access token. */
 export async function signIn(email) {
@@ -140,7 +141,7 @@ let signUpCount = 0
 
 /** The service-role client, for set-up steps no customer can do for themselves (confirming an email). Local stack only. */
 const serviceClient = () =>
-  createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+  createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
     auth: { persistSession: false },
   })
 

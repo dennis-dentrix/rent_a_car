@@ -15,7 +15,11 @@ async function call(url, { method = 'GET', headers = {}, body } = {}) {
 async function companyHeaders() {
   const { access_token: token } = await call(
     `${process.env.E2E_SUPABASE_URL}/auth/v1/token?grant_type=password`,
-    { method: 'POST', headers: { apikey: process.env.E2E_SUPABASE_ANON_KEY }, body: COMPANY },
+    {
+      method: 'POST',
+      headers: { apikey: process.env.E2E_SUPABASE_PUBLISHABLE_KEY },
+      body: COMPANY,
+    },
   )
   return { authorization: `Bearer ${token}` }
 }

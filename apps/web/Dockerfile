@@ -10,7 +10,7 @@ COPY packages/shared packages/shared
 COPY apps/web apps/web
 # Next.js writes the NEXT_PUBLIC_ values into the browser code at build time, so they are build arguments.
 ARG NEXT_PUBLIC_SUPABASE_URL
-ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY
 ARG NEXT_PUBLIC_POSTHOG_KEY
 RUN npm run build -w @carvo/web

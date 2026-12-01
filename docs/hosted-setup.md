@@ -20,7 +20,7 @@ What to set up before running the API against real services. Everything so far h
    - Multi-factor: enable the authenticator app (TOTP). Staff and admin cannot use the API without it.
    - SMTP: set the sender to ZeptoMail so sign-in, invitation, and password-reset emails are delivered.
    - Site URL and redirect URLs: the web app's address.
-4. Keys (Dashboard, Settings, API): the project URL, the `anon` key (public), and the `service_role` key (secret: server only, never in the web app or the repository).
+4. Keys (Dashboard, Settings, API Keys): the project URL, the **publishable** key (`sb_publishable_...`, public), and the **secret** key (`sb_secret_...`: server only, never in the web app or the repository). If the page offers "Create new API keys", do that first. The legacy `anon` and `service_role` keys stop working at the end of 2026, so nothing here uses them.
 5. The first admin. Every new account is a customer, and only an admin can make staff. For the very first admin: sign up normally, then in the SQL editor run:
 
    ```sql
@@ -49,7 +49,7 @@ Set these in the Cloudflare dashboard, `carvo-api` → Settings → Variables an
 
 | Value | Where it comes from |
 | --- | --- |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Supabase, Settings, API |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase, Settings, API |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET` | Cloudflare R2: the private bucket, and the public one for guide images |
 | `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM` | ZeptoMail: the Send Mail token, and a sender address on a verified domain. Without them emails stay queued. |
 | `INTERNAL_JOB_SECRET` | A long random string. The cron call must send it as `x-job-secret`. |

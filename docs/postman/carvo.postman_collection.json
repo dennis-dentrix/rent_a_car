@@ -95,7 +95,7 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               }
             ],
             "url": "{{supabase_url}}/auth/v1/token?grant_type=password",
@@ -131,7 +131,7 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               }
             ],
             "url": "{{supabase_url}}/auth/v1/token?grant_type=password",
@@ -167,7 +167,7 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               }
             ],
             "url": "{{supabase_url}}/auth/v1/token?grant_type=password",
@@ -203,7 +203,7 @@
               },
               {
                 "key": "apikey",
-                "value": "{{supabase_anon_key}}"
+                "value": "{{supabase_publishable_key}}"
               }
             ],
             "url": "{{supabase_url}}/auth/v1/signup",

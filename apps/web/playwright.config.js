@@ -14,7 +14,7 @@ const WEB = 'http://localhost:3100'
 Object.assign(process.env, {
   E2E_API_URL: API,
   E2E_SUPABASE_URL: local.SUPABASE_URL,
-  E2E_SUPABASE_ANON_KEY: local.SUPABASE_ANON_KEY,
+  E2E_SUPABASE_PUBLISHABLE_KEY: local.SUPABASE_PUBLISHABLE_KEY,
 })
 
 export default defineConfig({
@@ -47,7 +47,7 @@ export default defineConfig({
         API_URL: API,
         NEXT_PUBLIC_SITE_URL: WEB,
         NEXT_PUBLIC_SUPABASE_URL: local.SUPABASE_URL,
-        NEXT_PUBLIC_SUPABASE_ANON_KEY: local.SUPABASE_ANON_KEY,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: local.SUPABASE_PUBLISHABLE_KEY,
         NEXT_PUBLIC_MEDIA_BASE_URL: `${local.SUPABASE_URL}/storage/v1/object/public/${local.R2_PUBLIC_BUCKET}`,
         NEXT_PUBLIC_POSTHOG_KEY: '',
         NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY: '',

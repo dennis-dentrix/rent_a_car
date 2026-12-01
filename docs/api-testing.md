@@ -25,7 +25,7 @@ Create the API's environment file from the template, then fill in the Supabase v
 cp apps/api/.env.example apps/api/.env.local
 ```
 
-Needed for the API so far: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `INTERNAL_JOB_SECRET`.
+Needed for the API so far: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `INTERNAL_JOB_SECRET`.
 
 The seed also creates five local test accounts, all with the password `Passw0rd!local`: `customer@example.test`, `customer2@example.test`, `staff@example.test`, `admin@example.test`, and `operator@example.test` (the person of an approved company, "Seed Fleet"). They exist only in the local database. Staff, admin, and an approved company's person set up an authenticator app the first time they sign in on the website.
 
@@ -43,7 +43,7 @@ The API is at `http://localhost:4000/api/v1`. Check it with `http://localhost:40
    - `carvo.postman_collection.json`
    - `local.postman_environment.json`
 2. Pick the environment **Car Rental: local** (top right).
-3. In the environment, set `supabase_anon_key` to the `ANON_KEY` printed by `npx supabase status`. Everything else is already filled in.
+3. In the environment, set `supabase_publishable_key` to the `PUBLISHABLE_KEY` printed by `npx supabase status`. Everything else is already filled in.
 4. Open the collection and press **Run** to send everything, or send requests one at a time. Run **Auth > Sign in** first when you want the booking requests; it saves the access token, which the collection sends as a bearer token on every request.
 
 Each request has checks (the **Tests** tab). A green result means the response was what we expect. The folder **Errors** holds requests that must fail, and they pass when they do. Dates are generated automatically, 30 days ahead, so quotes never expire in the past.
@@ -102,7 +102,7 @@ Endpoints in the collection:
 - A walk-in customer gets an account with no password. They can claim it later with a password reset, once sign-in is built.
 - Moving a booking to `ready` needs the customer's ID and driving licence verified and the booking's agreement verified. Customers upload their ID and licence, staff verify them, and the customer signs the agreement online, so a booking can reach `ready` through the API.
 - `POST /enquiries` takes no `source` (it is always `form`), and `INSPECTION_REQUIRED` (422) is a new error code. Both are additions to the API spec.
-- Sign-up and sign-in are done against Supabase Auth, not the API: the browser (and Postman) call `{{supabase_url}}/auth/v1/...` with the anon key, then send the access token to the API. Every account gets a customer profile automatically; only an admin can give a staff or admin role.
+- Sign-up and sign-in are done against Supabase Auth, not the API: the browser (and Postman) call `{{supabase_url}}/auth/v1/...` with the publishable key, then send the access token to the API. Every account gets a customer profile automatically; only an admin can give a staff or admin role.
 - Staff and admin must sign in with an authenticator app (second factor) on the API. For local development `apps/api/.env.local` sets `REQUIRE_STAFF_MFA=false`, because the seeded staff have no authenticator. Everywhere else it is true. The automated tests turn it on and use a real authenticator flow.
 - Team invitations are emailed through the local Supabase mail catcher at `http://127.0.0.1:54324`.
 - **Storage.** Files never pass through the API. The API gives a signed link (ten minutes, exact size and type), the browser uploads to the private bucket, then asks the API to confirm it. Locally the bucket is Supabase Storage (an S3-compatible stand-in for Cloudflare R2); `supabase/config.toml` creates it, and `npm run db:reset` makes sure it exists. Put the S3 URL and keys from `npx supabase status` in `apps/api/.env.local` as `R2_ENDPOINT`, `R2_REGION`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`.

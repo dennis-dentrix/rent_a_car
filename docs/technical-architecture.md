@@ -88,7 +88,7 @@ Each job is idempotent and logs its result. A failing job alerts through Sentry.
 ## 8. Security
 
 - Row Level Security on every table; policies follow the access control matrix.
-- `service_role` key used only in server code and scheduled jobs; each use logged.
+- The secret key (`SUPABASE_SECRET_KEY`, the old `service_role`) used only in server code and scheduled jobs; each use logged.
 - Security headers: Content Security Policy, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, and frame restrictions.
 - Rate limits on login, OTP, quote, and booking endpoints at Cloudflare and in the app.
 - Document files in a private bucket; access by short-lived signed URL (10 minutes).
