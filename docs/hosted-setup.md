@@ -77,9 +77,10 @@ Local values are looser (`supabase/config.toml`). On the hosted project, set the
 
 1. Site URL: the web app's address. Redirect URLs: the same address with `/**`.
 2. Require email confirmation, a minimum password length of 8, and authenticator-app multi-factor.
-3. Email templates: paste `supabase/templates/recovery.html` into "Reset password" and `supabase/templates/confirmation.html` into "Confirm signup". The reset email links to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`, a page that uses the link only when the person presses its button. The sign-up email carries a six-digit code (`{{ .Token }}`) that the person types on `/auth/verify-email`; keep the code length at 6.
+3. Email templates: paste `supabase/templates/recovery.html` into "Reset password", `supabase/templates/confirmation.html` into "Confirm signup", and `supabase/templates/password_changed.html` into the "Password changed" notification, then switch that notification on. The reset email links to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`, a page that uses the link only when the person presses its button. The sign-up email carries an eight-digit code (`{{ .Token }}`) that the person types on `/auth/verify-email`. Set the code length to 8 and the code and link expiry to 1800 seconds.
 4. Sending: SMTP through ZeptoMail, or reset and confirmation emails will not arrive at any volume.
-5. Rate limits for sign-in and reset emails are set in the dashboard and at Cloudflare.
+5. Rate limits for sign-in and reset emails are set in the dashboard and at Cloudflare (`docs/deployment.md`, Security at launch).
+6. Password safety: turn on "Require current password" and, on the Pro plan, leaked-password protection.
 
 ## 6. Web app on Cloudflare Workers (staging)
 

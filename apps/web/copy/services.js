@@ -4,19 +4,19 @@ export const services = {
     car_hire: {
       label: 'Car hire',
       title: 'Car hire',
-      text: 'Drive yourself, or have a driver at the wheel. Hire by the day, week, or month, in town or upcountry.',
+      text: 'Drive yourself or take a driver, for as many days as you need.',
       action: 'Explore car hire',
     },
     transfers: {
       label: 'Transfers',
       title: 'Airport and corporate transfers',
-      text: 'Airport pickups and drop-offs, and transfers for guests and staff, with a professional driver.',
+      text: 'A driver takes you, your guests or your staff to and from the airport.',
       action: 'Explore transfers',
     },
     events: {
       label: 'Events',
       title: 'Weddings, shoots and events',
-      text: 'Wedding cars, vehicles for video shoots, convoys, and corporate transport for the day.',
+      text: 'Cars for a wedding, a shoot, a convoy or a company event.',
       action: 'Explore event cars',
     },
   },

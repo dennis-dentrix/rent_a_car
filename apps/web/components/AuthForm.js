@@ -9,25 +9,24 @@ import TextField from '@/components/Field'
 import PasswordField from '@/components/PasswordField'
 import SubmitButton from '@/components/SubmitButton'
 
-// The six-digit code: large and spaced out, sent by itself when the last digit goes in.
-const CODE_LENGTH = 6
-const codeProps = {
+// A code: large and spaced out, sent by itself when the last digit goes in.
+const codeProps = (length) => ({
   autoFocus: true,
   className: 'text-center text-title-2 tracking-[0.4em]',
   onChange: (event) => {
     const { form, value } = event.target
-    if (value.replace(/\s/g, '').length === CODE_LENGTH) form.requestSubmit()
+    if (value.replace(/\s/g, '').length === length) form.requestSubmit()
   },
-}
+})
 
 function FieldList({ fields, state, initial }) {
-  return fields.map(({ type, isCode, ...field }) => {
+  return fields.map(({ type, codeLength, ...field }) => {
     const Field = type === 'password' ? PasswordField : TextField
     return (
       <Field
         key={field.name}
         {...(type === 'password' ? {} : { type })}
-        {...(isCode ? codeProps : {})}
+        {...(codeLength ? codeProps(codeLength) : {})}
         defaultValue={state?.values?.[field.name] ?? initial[field.name]}
         error={state?.errors?.[field.name]}
         required

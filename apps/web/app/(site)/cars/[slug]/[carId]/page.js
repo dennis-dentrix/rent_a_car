@@ -9,6 +9,7 @@ import LoadError from '@/components/LoadError'
 import CarStickyBook from '@/components/CarStickyBook'
 import CompanyMap from '@/components/CompanyMap'
 import CarReviews from '@/components/CarReviews'
+import CarRules from '@/components/CarRules'
 import { copy } from '@/copy/en'
 import { carName } from '@/lib/car-facts'
 import { getCarReviews, getVehicle } from '@/lib/catalogue'
@@ -90,6 +91,7 @@ export default async function CarPage({ params, searchParams }) {
         </div>
         <div className="flex min-w-0 flex-col gap-8">
           <CarSpecs car={car} />
+          <CarRules title={copy.policies.before} rules={car.rules} />
           {car.pin && <CompanyMap pin={car.pin} name={car.operator_name} />}
           {car.rating && <CarReviews reviews={reviews.data ?? []} />}
         </div>

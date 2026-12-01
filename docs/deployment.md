@@ -57,8 +57,23 @@ Logs rotate at 10 MB, five files each.
 
 - Containers run as a non-root user, with a read-only filesystem, no extra Linux capabilities, and no privilege escalation. The web app gets a small temporary area for its cache.
 - Caddy trusts the visitor address only from Cloudflare's ranges, and sends the apps that address, so a visitor cannot write a false one into a header. This matters because the agreement signature records the signer's address.
-- The Cloudflare ranges in the `Caddyfile` are a copy. Refresh them from the link above now and then.
+- The Cloudflare ranges in `compose.yaml` are a copy. Refresh them from the link above now and then.
+- Caddy drops any request that does not come from Cloudflare (or the VM's private network), drops slow requests, and keeps the one-time `token_hash` of email links out of its log. The host name must therefore be proxied by Cloudflare.
 - `/api/v1/internal/*` is reachable from the internet, because Cloudflare Cron calls it. The `x-job-secret` header is the guard, so keep `INTERNAL_JOB_SECRET` long and random.
+
+## Security at launch
+
+The code cannot stop a flood by itself. Set these in the Cloudflare dashboard, for staging and production:
+
+1. **Proxy** on for every public host name, including the Workers domains. Turn on the free managed WAF rules and Bot Fight Mode.
+2. **Rate limiting rules**, per visitor address (api-spec section 9; the free plan allows one rule, so start with the first):
+   - `POST` to `/auth` and every path under it: 5 per minute.
+   - `/api/v1/quotes` and `/api/v1/enquiries`: 20 per minute.
+   - Everything under `/api/`: 120 per minute. Leave out the web server's own address, which calls the API for every visitor.
+3. **CAPTCHA** on sign-in, sign-up, and password reset needs a Turnstile key and a code change. Until then, Supabase counts every sign-in against the web server's one address, so the rules in step 2 are what stop one visitor using up everyone's allowance.
+4. **Under Attack mode** is the switch to use during a flood.
+
+In Supabase, set the items in `docs/hosted-setup.md` section 5 and read the security advisor after each migration.
 
 ## Not covered
 

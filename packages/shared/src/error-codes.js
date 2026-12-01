@@ -22,6 +22,10 @@ export const ERROR_CODES = {
   },
   DOCUMENTS_NOT_VERIFIED: { status: 422, message: 'Documents must be verified first.' },
   INSPECTION_REQUIRED: { status: 422, message: 'An inspection report is needed first.' },
+  INSPECTION_UNSIGNED: {
+    status: 422,
+    message: 'The company and the renter must both sign the pickup report first.',
+  },
   PAYMENT_FAILED: { status: 422, message: 'The payment was not completed.' },
   APPROVAL_REQUIRED: { status: 422, message: 'This amount needs approval first.' },
   RATE_LIMITED: { status: 429, message: 'Too many requests. Please try again shortly.' },

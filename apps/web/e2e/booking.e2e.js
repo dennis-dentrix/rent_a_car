@@ -24,6 +24,7 @@ test('a visitor finds a car, signs in, books it, and can withdraw the request', 
   await page.getByRole('button', { name: 'Sign in' }).click()
 
   await expect(page).toHaveURL(new RegExp(`/book/${car}`))
+  await expect(page.getByRole('heading', { name: 'Before you book' })).toBeVisible()
   await page.getByLabel('Full name, as on your ID').fill('Test Renter')
   await page.getByLabel('Phone, with country code').fill('+254700000001')
   await page.getByLabel('Date of birth').fill('1990-05-04')
@@ -34,6 +35,7 @@ test('a visitor finds a car, signs in, books it, and can withdraw the request', 
   // The first booking on a freshly started server takes longer than most steps.
   await expect(page).toHaveURL(/\/account\/bookings\/[0-9a-f-]{36}/, { timeout: 20_000 })
   await expect(page.getByRole('heading', { name: /^BK-/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'What you agreed to' })).toBeVisible()
 
   const open = page.getByRole('button', { name: /^(Withdraw this request|Cancel this booking)$/ })
   const confirm = page.getByRole('button', { name: /^Yes, (withdraw request|cancel booking)$/ })

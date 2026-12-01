@@ -4,6 +4,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import {
   authCodeSchema,
+  emailCodeSchema,
   forgotPasswordSchema,
   operatorSignUpSchema,
   registerOperatorSchema,
@@ -26,7 +27,7 @@ import { findVerifiedFactor, startEnrol, verifyCode } from '@/lib/auth/mfa'
 import { homeFor, landingFor } from '@/lib/auth/roles'
 import { nextStep } from '@/lib/auth/session'
 import { anonAuthClient, currentSession, signedInClient } from '@/lib/auth/supabase'
-import { safeNext } from '@/lib/auth/token'
+import { isFromRecentEmailLink, readClaims, safeNext } from '@/lib/auth/token'
 
 const text = copy.auth
 const LINK_EXPIRED = '/auth?notice=link-expired'
@@ -96,7 +97,7 @@ async function finishSignUp(session, user, next) {
 /**
  * Creates an account from a sign-up form. `names` are the fields to put back after a mistake, `extra` is added to what
  * Supabase keeps about the person. Where the project asks for email confirmation (production, and the local project), no
- * session comes back and the person is sent to enter the six-digit code that was emailed.
+ * session comes back and the person is sent to enter the code that was emailed.
  */
 async function submitSignUp(formData, { schema, names, extra = {} }) {
   const values = Object.fromEntries(names.map((name) => [name, field(formData, name)]))
@@ -145,9 +146,9 @@ export async function registerCompanyAction(_state, formData) {
   redirect(homeFor('operator'))
 }
 
-/** Checks the six-digit code from the sign-up email. A right code confirms the address and signs the person in. */
+/** Checks the code from the sign-up email. A right code confirms the address and signs the person in. */
 export async function verifyEmailAction(_state, formData) {
-  const input = authCodeSchema.safeParse({ code: formData.get('code') })
+  const input = emailCodeSchema.safeParse({ code: formData.get('code') })
   const store = await cookies()
   const email = readPendingEmail(store)
   if (!email) redirect('/auth/sign-up')
@@ -195,19 +196,24 @@ export async function confirmLinkAction(formData) {
   )
 }
 
-const resetMessage = (error) =>
-  ({ same_password: text.errors.sameAsOld, weak_password: text.errors.weak })[error.code] ??
-  text.errors.generic
+// Someone with an authenticator app enters its code too, then comes back: an email alone cannot change their password.
+function refusedReset(error) {
+  if (error.code === 'insufficient_aal') redirect('/auth/verify?next=/auth/reset')
+  const known = { same_password: text.errors.sameAsOld, weak_password: text.errors.weak }
+  return { error: known[error.code] ?? text.errors.generic }
+}
 
 /** Saves the new password, then ends every session of the account, so the person signs in again with it. */
 export async function resetPasswordAction(_state, formData) {
   const input = resetPasswordSchema.safeParse({ password: field(formData, 'password') })
   if (!input.success) return { errors: fieldErrors(input.error) }
   const store = await cookies()
-  const client = await signedInClient(readTokens(store))
+  const tokens = readTokens(store)
+  if (!isFromRecentEmailLink(readClaims(tokens.accessToken ?? ''))) redirect(LINK_EXPIRED)
+  const client = await signedInClient(tokens)
   if (!client) redirect(LINK_EXPIRED)
   const { error } = await client.auth.updateUser({ password: input.data.password })
-  if (error) return { error: resetMessage(error) }
+  if (error) return refusedReset(error)
   await client.auth.signOut({ scope: 'global' }).catch(() => {})
   clearSession(store)
   redirect('/auth?notice=password-changed')

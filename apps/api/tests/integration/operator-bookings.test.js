@@ -7,6 +7,7 @@ import {
   insertDocument,
   insertInspection,
   insertVerifiedDocuments,
+  signInspection,
   withSeededTransaction,
 } from './helpers.js'
 import { opIds, seedOperators } from './operators-helpers.js'
@@ -32,12 +33,17 @@ describe('a company moving its booking', () => {
     expect((await move('ready')).rows[0].status).toBe('ready')
   })
 
-  it('needs the pickup report before the hire starts', async () => {
+  it('needs the pickup report, signed by both sides, before the hire starts', async () => {
     await insertVerifiedDocuments(client, { booking: BOOKING })
     await move('ready')
     expect(await errorOf(move('active'))).toBe('INSPECTION_REQUIRED')
     await actAsOwner(client)
-    await insertInspection(client, { booking: BOOKING, vehicle: opIds.vehA })
+    const report = await insertInspection(client, { booking: BOOKING, vehicle: opIds.vehA })
+    await signInspection(client, report.rows[0].id, ['operator'])
+    await actAs(client, opIds.userA)
+    expect(await errorOf(move('active'))).toBe('INSPECTION_UNSIGNED')
+    await actAsOwner(client)
+    await signInspection(client, report.rows[0].id, ['renter'])
     expect((await move('active')).rows[0].status).toBe('active')
   })
 

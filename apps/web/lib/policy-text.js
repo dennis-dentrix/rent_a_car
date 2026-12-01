@@ -10,5 +10,6 @@ export const policyLines = (policy) =>
     policy.cross_border && text.crossBorder[policy.cross_border],
     policy.daily_km_limit && text.kmLimit(policy.daily_km_limit),
     policy.fuel_policy && text.fuel[policy.fuel_policy],
+    policy.late_cancel_hours && text.lateCancel(policy.late_cancel_hours),
     ...(policy.rules ?? []),
   ].filter(Boolean)

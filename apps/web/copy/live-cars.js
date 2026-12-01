@@ -40,6 +40,7 @@ export const liveCars = {
   },
   filters: {
     title: 'Filters',
+    show: 'Show the cars',
     by: 'Filter by:',
     reset: 'Reset all',
     driver: 'Driver',
@@ -53,7 +54,7 @@ export const liveCars = {
     fuel: 'Fuel',
     search: 'Make, model, or type',
     helpTitle: 'Need help choosing?',
-    helpText: 'Tell us the trip and we will point you to a car.',
+    helpText: 'Tell us your trip and we will suggest a car.',
     helpAction: 'Message us',
   },
   sort: {
@@ -74,7 +75,7 @@ export const liveCars = {
   forDays: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
   home: {
     title: 'Cars you can hire now',
-    text: 'Real cars from approved rental companies, newest first.',
+    text: 'The newest cars from approved rental companies.',
     seeAll: 'See all cars',
   },
   ofType: (name) => `${name} cars ready to hire`,
@@ -86,9 +87,9 @@ export const liveCars = {
     features: 'What is in the car',
     photo: (car, number) => `${car}, photo ${number}`,
     assurances: [
-      'You see the full price before you book',
+      'The total is shown before you book',
       'No deposit is taken',
-      'Questions are answered in the app',
+      'Ask the company a question here',
     ],
     errorTitle: 'We could not load this car',
     errorText: 'Check your connection and try again.',

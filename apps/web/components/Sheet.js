@@ -15,7 +15,7 @@ export default function Sheet({ isOpen, onClose, title, children }) {
           className="flex h-8 cursor-grab touch-none items-center justify-center md:hidden"
           aria-hidden="true"
         >
-          <div className="h-1 w-9 rounded-pill bg-label-3/50" />
+          <div className="h-1 w-9 rounded-pill bg-control-off" />
         </div>
         <h2 className="mb-4 text-title-2">{title}</h2>
         {children}

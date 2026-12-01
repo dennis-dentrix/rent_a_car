@@ -7,6 +7,9 @@ const text = copy.admin.overview
 
 // What needs the admin, in the order they are likely to act: people waiting on an answer first.
 const ITEMS = [
+  // Nobody hears about anything while email is stuck, so these come first. There is no page for them to open.
+  ['emails_overdue'],
+  ['emails_failed'],
   ['companies_pending', '/admin/operators'],
   ['documents_to_review', '/admin/documents'],
   ['bookings_to_confirm', '/admin/bookings?status=pending_payment'],

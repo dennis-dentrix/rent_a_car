@@ -83,7 +83,8 @@ const isFree = async (db, id, { from, to }) =>
 export async function getPublicVehicle(db, id, stay) {
   if (stay.from) assertStartNotInPast('from', stay.from)
   const [car] = await shownCars(db, [await findOne(db, 'public_vehicles', COLUMNS, id)])
-  if (!stay.from) return car
+  const rules = unwrap(await db.rpc('car_rules', { p_vehicle_id: id }))
+  if (!stay.from) return { ...car, rules }
   const [[priced], free] = await Promise.all([withStayTotals([car], stay), isFree(db, id, stay)])
-  return { ...priced, is_free: free }
+  return { ...priced, rules, is_free: free }
 }

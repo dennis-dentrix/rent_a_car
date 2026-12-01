@@ -27,7 +27,7 @@ function Inside({ car, name, label, isBusy }) {
           value={isRequest ? text.barAnswerText : text.barNowText}
         />
       </span>
-      <span className="flex w-16 shrink-0 items-center justify-center bg-on-primary/20">
+      <span className="flex w-16 shrink-0 items-center justify-center bg-primary-glass">
         {isBusy ? <Spinner /> : <ArrowRight size={22} aria-hidden="true" />}
       </span>
     </>

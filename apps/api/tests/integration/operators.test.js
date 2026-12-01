@@ -82,10 +82,10 @@ describe('operator details and handover', () => {
   })
 })
 
-describe('a suspended operator', () => {
+describe.each(['pending', 'suspended'])('a %s operator', (status) => {
   beforeEach(async () => {
     await actAsOwner(client)
-    await client.query("update operators set status = 'suspended' where id = $1", [opIds.opA])
+    await client.query('update operators set status = $2 where id = $1', [opIds.opA, status])
     await actAs(client, opIds.userA)
   })
 

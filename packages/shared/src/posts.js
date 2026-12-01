@@ -5,8 +5,8 @@ const WORDS_PER_MINUTE = 200
 // "[text](address)". The global flag is safe here because the pattern is only used with matchAll and replace.
 const LINK = /\[([^\]]+)\]\(([^)\s]*)\)/g
 
-/** An address on this site: starts with one slash, so never another site and never "//host". */
-export const isSiteAddress = (href) => /^\/(?!\/)\S*$/.test(href)
+/** An address on this site: starts with one slash, never "//host", and holds no backslash, which browsers read as a slash. */
+export const isSiteAddress = (href) => /^\/(?!\/)[^\\\s\p{Cc}]*$/u.test(href)
 
 /** An article may link to the service pages and other guides, never off the site. */
 export const hasOnlySiteLinks = (text) =>

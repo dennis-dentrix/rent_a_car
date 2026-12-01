@@ -68,6 +68,8 @@ describe('links and text', () => {
     expect(hasOnlySiteLinks('See [a](/cars) and [b](/blog/x).')).toBe(true)
     expect(hasOnlySiteLinks('See [a](https://example.com).')).toBe(false)
     expect(hasOnlySiteLinks('See [a](//example.com).')).toBe(false)
+    // Browsers read a backslash as a slash, so this one leaves the site too.
+    expect(hasOnlySiteLinks('See [a](/\\example.com).')).toBe(false)
   })
 
   it('counts links by their visible text and rounds reading time to whole minutes, never below one', () => {

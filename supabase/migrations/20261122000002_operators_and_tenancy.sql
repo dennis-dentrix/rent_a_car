@@ -59,8 +59,6 @@ language sql stable as $$ select coalesce(p_operator_id = auth_operator_id(), fa
 create function operator_can_write(p_operator_id uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select operates(p_operator_id)
-    -- TODO(human): decide which statuses may write. Today a pending operator can add vehicles, drivers, and owners
-    -- before approval. Remove 'pending' to make an operator wait for approval before it can set up its fleet.
     and exists (select 1 from operators o where o.id = p_operator_id and o.status in ('pending', 'approved'))
 $$;
 

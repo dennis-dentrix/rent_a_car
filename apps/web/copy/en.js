@@ -90,7 +90,7 @@ export const copy = {
   footer: {
     hire: 'Hire a car',
     help: 'Help and company',
-    descriptor: 'Car hire from approved rental companies across Kenya.',
+    descriptor: 'Cars from approved rental companies in Kenya.',
     nav: 'Footer',
     cars: 'All cars',
     message: 'Message us',

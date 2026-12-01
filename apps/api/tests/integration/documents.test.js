@@ -71,15 +71,13 @@ describe('what a customer may upload', () => {
     expect((await asCustomer('POST', '/documents', body)).status).toBe(400)
   })
 
-  it('refuses a booking that belongs to another customer', async () => {
+  it.each([
+    ['another customer', () => accounts.other],
+    ['someone who can see it but does not own it', () => accounts.staff],
+  ])('refuses a booking attached by %s', async (_name, token) => {
     const { id } = (await bookNewQuote()).body.data
-    const { status } = await asCustomer(
-      'POST',
-      '/documents',
-      declare({ booking_id: id }),
-      accounts.other,
-    )
-    expect(status).toBe(404)
+    const body = declare({ booking_id: id })
+    expect((await asCustomer('POST', '/documents', body, token())).status).toBe(404)
   })
 })
 
@@ -110,6 +108,9 @@ describe('a file must be what it says it is', () => {
     await asCustomer('POST', `/documents/${link.id}/complete`)
     expect((await asCustomer('GET', `/documents/${link.id}/url`)).status).toBe(200)
     await putFile(link, sampleFile('application/pdf', 2048, 'b'))
+    expect((await asCustomer('GET', `/documents/${link.id}/url`)).status).toBe(404)
+    // Confirming again must not accept the swapped file.
+    await asCustomer('POST', `/documents/${link.id}/complete`)
     expect((await asCustomer('GET', `/documents/${link.id}/url`)).status).toBe(404)
   })
 })

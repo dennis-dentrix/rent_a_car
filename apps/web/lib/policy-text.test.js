@@ -11,4 +11,8 @@ describe('a policy in words', () => {
     })
     expect(lines).toEqual(['At least 1 day', 'No travel outside Kenya', 'No smoking'])
   })
+
+  it('says when a cancellation counts as late', () => {
+    expect(policyLines({ late_cancel_hours: 24 })[0]).toContain('Within 24 hours of pickup')
+  })
 })

@@ -1,8 +1,9 @@
 import LinkPending from '@/components/LinkPending'
 import Link from 'next/link'
-import { Check, ChevronDown, Search, SlidersHorizontal } from 'lucide-react'
+import { Check, ChevronDown, Search } from 'lucide-react'
 import { FUEL_TYPES, TRANSMISSIONS } from '@carvo/shared'
 import AskButton from '@/components/AskButton'
+import FilterSheet from '@/components/FilterSheet'
 import HiddenFields from '@/components/HiddenFields'
 import PriceSlider from '@/components/PriceSlider'
 import { copy } from '@/copy/en'
@@ -63,7 +64,7 @@ const LOOKS = {
       <span
         className={cx(
           'size-5 shrink-0 rounded-pill border',
-          isOn ? 'border-[6px] border-primary' : 'border-label-3/40',
+          isOn ? 'border-[6px] border-primary' : 'border-control-off',
         )}
       />
     ),
@@ -190,25 +191,29 @@ function RailBody({ facets, params }) {
   )
 }
 
+const RESET = 'text-footnote font-semibold text-primary'
+
 // Reset keeps the search (place and dates) and clears the narrowing.
 const cleared = ({ start, end, startTime, endTime, pickup }) =>
   withParams('/cars', { start, end, startTime, endTime, pickup })
 
-/** The filter rail: beside the results on a wide screen, folded behind one button on a phone. */
+/** The filter rail: beside the results on a wide screen, in a bottom sheet on a phone. */
 export default function FilterRail({ facets, params: { cursor, ...params } }) {
   return (
     <aside aria-label={text.title} className="flex flex-col gap-4">
-      <details className="group overflow-hidden rounded-panel border border-separator bg-surface shadow-1 lg:hidden">
-        <summary className="flex min-h-touch cursor-pointer list-none items-center gap-2 px-5 text-headline">
-          <SlidersHorizontal size={18} aria-hidden="true" />
-          {text.title}
-        </summary>
+      <FilterSheet>
         <RailBody facets={facets} params={params} />
-      </details>
+        <Link
+          href={cleared(params)}
+          className={cx(RESET, 'inline-flex min-h-touch items-center px-4')}
+        >
+          {text.reset}
+        </Link>
+      </FilterSheet>
       <div className="hidden overflow-hidden rounded-panel border border-separator bg-surface lg:block">
         <div className="flex items-center justify-between px-4 pt-4">
           <h2 className="flex items-center gap-2 text-headline">{text.by}</h2>
-          <Link href={cleared(params)} className="text-footnote font-semibold text-primary">
+          <Link href={cleared(params)} className={RESET}>
             {text.reset}
           </Link>
         </div>

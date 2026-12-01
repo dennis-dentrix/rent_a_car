@@ -48,6 +48,14 @@ describe('POST /bookings', () => {
     expect(await sedansFree()).toBe(1)
   })
 
+  it('never changes the account’s email address to the one typed on the booking', async () => {
+    await bookNewQuote({ ...CUSTOMER, email: 'someone.else@example.test' })
+    const { rows } = await db.query(
+      "select 1 from profiles where email = 'someone.else@example.test'",
+    )
+    expect(rows).toEqual([])
+  })
+
   it('returns only the booking summary, not internal fields', async () => {
     const { body } = await bookNewQuote()
     expect(body.data).not.toHaveProperty('vehicle_id')

@@ -1,3 +1,4 @@
+import { EMAIL_CODE_LENGTH } from '@carvo/shared'
 import { copy } from '@/copy/en'
 
 // What each sign-in form asks for. The form component draws any of them; the server action checks the answers.
@@ -109,18 +110,22 @@ export const resetFields = [
   },
 ]
 
-// A code is typed once and sent as soon as the sixth digit is in, so it is drawn large and spaced, and focused on arrival.
-export const codeFields = [
+// A code is typed once and sent as soon as the last digit is in, so it is drawn large and spaced, and focused on arrival.
+const codeField = (digits, label) => [
   {
     name: 'code',
-    label: text.code,
+    label,
     inputMode: 'numeric',
     autoComplete: 'one-time-code',
     pattern: '[0-9 ]*',
-    maxLength: 7,
-    isCode: true,
+    // Room for one space, as apps and emails often show a code in two halves.
+    maxLength: digits + 1,
+    codeLength: digits,
   },
 ]
+
+export const codeFields = codeField(6, text.code)
+export const emailCodeFields = codeField(EMAIL_CODE_LENGTH, text.emailCode)
 
 /** The errors of a failed check, as { field: message }, for showing under each field. */
 export const fieldErrors = (zodError) =>

@@ -1,6 +1,7 @@
 import { CalendarPlus, MessageCircle } from 'lucide-react'
 import BookAgain from '@/components/BookAgain'
 import Button from '@/components/Button'
+import CarRules from '@/components/CarRules'
 import InsetList from '@/components/InsetList'
 import TripCar from '@/components/TripCar'
 import { copy } from '@/copy/en'
@@ -50,6 +51,7 @@ export default function TripOverview({ booking }) {
           <p className="text-footnote text-label-2">{text.payAtPickup}</p>
         )}
       </section>
+      <CarRules title={copy.policies.agreed} rules={booking.terms} />
     </aside>
   )
 }

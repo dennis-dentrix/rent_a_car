@@ -8,7 +8,12 @@ export const matchKnownPlaces = (known, text) => {
   const typed = text.trim().toLowerCase()
   return known
     .filter((place) => place.label.toLowerCase().includes(typed))
-    .map((place) => ({ id: `known-${place.value}`, label: place.label, detail: '', isKnown: true }))
+    .map(({ value, label, detail = '' }) => ({
+      id: `known-${value}`,
+      label,
+      detail,
+      isKnown: true,
+    }))
 }
 
 /** Our places first, then the map service's, without showing the same name twice. */

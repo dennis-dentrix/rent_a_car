@@ -8,7 +8,7 @@ const MOVING =
   'payments(amount_kes, status)'
 const ASKING =
   'id, start_at, end_at, total_kes, pickup_place, destination, hold_expires_at, ' +
-  'customer:profiles(full_name), vehicle:vehicles(make, model)'
+  'renter_name, vehicle:vehicles(make, model)'
 const SHOWN = 50
 
 const ofCompany = (db, operatorId, columns) =>
@@ -28,10 +28,11 @@ const waitingRequests = (db, operatorId) =>
     .order('id', { ascending: false })
     .limit(SHOWN)
 
-const toRequest = ({ customer, vehicle, hold_expires_at: answerBy, ...booking }) => ({
+// A request is not yet agreed, so the name is all the company has of the renter.
+const toRequest = ({ renter_name: renter, vehicle, hold_expires_at: answerBy, ...booking }) => ({
   ...booking,
   answer_by: answerBy,
-  renter: customer?.full_name ?? null,
+  renter,
   car: vehicle,
 })
 

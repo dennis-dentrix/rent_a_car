@@ -63,7 +63,7 @@ export default function PostBar(props) {
   const { post, saveState, isDirty, pendingStatus } = props.editor
   const isLive = post.status === 'published' && !pendingStatus
   return (
-    <div className="sticky top-0 z-header -mx-4 flex flex-wrap items-center gap-3 border-b border-separator bg-bg/95 px-4 py-3 backdrop-blur md:mx-0 md:rounded-card md:border">
+    <div className="sticky top-0 z-header -mx-4 flex flex-wrap items-center gap-3 border-b border-separator bg-overlay px-4 py-3 backdrop-blur md:mx-0 md:rounded-card md:border">
       <Link
         href="/admin/posts"
         className="inline-flex items-center gap-1 text-callout font-medium text-primary"

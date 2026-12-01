@@ -184,15 +184,15 @@ async function companyHandover(name) {
   const renter = await signUpCustomer('API Company Owner')
   const operator = renter.token
   await call('POST', '/me/operator', { body: { business_name: name }, token: operator })
-  const car = await asCompany(operator, 'POST', '/vehicles', {
-    registration: `API-${name.slice(-6)}`,
-    chassis_number: `API-CHASSIS-${name.slice(-6)}`,
-    class_id: IDS.SEDAN,
-  })
   const company = await asCompany(operator, 'GET', '/company')
   await call('POST', `/admin/operators/${company.body.data.id}/review`, {
     body: { to: 'approved' },
     token: accounts.admin,
+  })
+  const car = await asCompany(operator, 'POST', '/vehicles', {
+    registration: `API-${name.slice(-6)}`,
+    chassis_number: `API-CHASSIS-${name.slice(-6)}`,
+    class_id: IDS.SEDAN,
   })
   const bookingId = await newBookingId()
   await staff('POST', `/staff/bookings/${bookingId}/assign`, { vehicle_id: car.body.data.id })
@@ -279,6 +279,21 @@ describe('a handover signature is refused', () => {
     const stale = signature('0'.repeat(64))
     const refused = await asCompany(operator, 'POST', `/inspections/${id}/sign`, stale)
     expect(errorOf(refused)).toEqual([400, 'VALIDATION_FAILED'])
+  }, 30_000)
+
+  it('refuses a renter who runs another company signing as the company', async () => {
+    const { id, sha, bookingId } = await recorded('API Inspect Rival')
+    const rival = await signUpCustomer('API Company Rival')
+    await call('POST', '/me/operator', {
+      body: { business_name: 'API Rival Cars' },
+      token: rival.token,
+    })
+    await db.query(
+      'update bookings set customer_id = (select id from profiles where email = $2) where id = $1',
+      [bookingId, rival.email],
+    )
+    const forged = await asCompany(rival.token, 'POST', `/inspections/${id}/sign`, signature(sha))
+    expect(forged.status).toBe(404)
   }, 30_000)
 
   it('keeps other people out, and sends no code while email is not set up', async () => {

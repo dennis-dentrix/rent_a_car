@@ -2,11 +2,11 @@
 export const auth = {
   shell: {
     back: 'Back to site',
-    panelTitle: 'Car hire you can count on.',
+    panelTitle: 'Car hire in Kenya',
     points: [
-      'See the full price before you ask.',
-      'Rental companies are approved before they list a car.',
-      'Your documents are kept private.',
+      'See the total before you book.',
+      'We approve each rental company before it lists a car.',
+      'Every time someone opens your ID or licence, it is recorded.',
     ],
   },
   operatorSignUp: {
@@ -35,11 +35,11 @@ export const auth = {
     status: {
       pending: {
         title: 'Your company is being reviewed',
-        text: 'We check each company before it is listed. We will email you as soon as it is approved. You can sign in again at any time.',
+        text: 'We check each company before it is listed. We will email you as soon as it is approved, and then you can add your cars. You can sign in again at any time.',
       },
       approved: {
         title: 'Your company is approved',
-        text: 'Renters can now find your company. The tools to add and manage your fleet are being finished, and we will tell you when they are ready.',
+        text: 'Add your cars with a daily price, and renters can book them.',
       },
       rejected: {
         title: 'Your company was not approved',
@@ -91,7 +91,8 @@ export const auth = {
   verifyEmail: {
     meta: { title: 'Confirm your email' },
     title: 'Check your email',
-    subtitle: (email) => `We sent a six-digit code to ${email}. Enter it to confirm your address.`,
+    subtitle: (email) =>
+      `We sent an eight-digit code to ${email}. Enter it to confirm your address.`,
     submit: 'Confirm email',
     resend: 'Send a new code',
     resendIn: (seconds) => `Send a new code in ${seconds}s`,
@@ -122,7 +123,7 @@ export const auth = {
   signUp: {
     meta: { title: 'Create an account' },
     title: 'Create an account',
-    subtitle: 'Book faster and keep your bookings and documents in one place.',
+    subtitle: 'You need an account to book a car and to upload your documents.',
     fullName: 'Full name',
     confirmPassword: 'Confirm password',
     passwordHelper: 'At least 8 characters.',
@@ -138,7 +139,7 @@ export const auth = {
     back: 'Back to sign in',
     sentTitle: 'Check your email',
     sentText:
-      'If an account uses that address, a link to reset your password is on its way. It works once and expires after an hour.',
+      'If an account uses that address, a link to reset your password is on its way. It works once and expires after 30 minutes.',
   },
   reset: {
     meta: { title: 'Choose a new password' },
@@ -202,13 +203,14 @@ export const auth = {
   enrol: {
     title: 'Set up your authenticator',
     subtitle:
-      'A second step keeps accounts like yours safe. Scan the picture with an authenticator app, then enter the code it shows.',
+      'This account needs a second sign-in step. Scan the picture with an authenticator app, then enter the code it shows.',
     qrAlt: 'QR code to scan with your authenticator app',
     secretLabel: 'Cannot scan? Type this key into your app instead:',
     unavailable: 'We could not start the setup. Sign in again to try once more.',
     submit: 'Turn on and sign in',
   },
   code: 'Six-digit code',
+  emailCode: 'Eight-digit code',
   signOut: 'Sign out',
   errors: {
     credentials: 'That email and password do not match. Check them and try again.',

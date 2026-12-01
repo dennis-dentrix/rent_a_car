@@ -7,73 +7,69 @@ export const operators = {
   meta: {
     title: 'List your rental fleet in Kenya',
     description:
-      'Rent out your cars to renters across Kenya. Free while we launch, listed after a short review. Create your company account, or ask our team what is on offer.',
+      'List your rental company’s cars in Kenya. Free while we launch. We review your company before your cars appear.',
   },
   hero: {
     badge: 'For rental companies',
-    title: 'Put your fleet in front of renters.',
+    title: 'List your rental cars on Carvo',
     subtitle:
-      'Carvo connects approved rental companies with people who need a car, a driver, or a car for an occasion. It is free while we launch.',
+      'Renters see your cars and daily prices, and book them. Carvo is free while we launch.',
     apply: 'Create a company account',
     signIn: 'Sign in',
     ask: 'Talk to our team',
   },
   why: {
-    title: 'Built for companies that already run a fleet',
+    title: 'For companies that run their own fleet',
     items: [
       {
         title: 'Free while we launch',
-        text: 'There is no charge in the early stage and no commission at launch. Plans come later, with notice, and a 30-day trial before any subscription.',
+        text: 'No subscription and no commission today. We will give notice before plans start, and you get a 30-day trial first.',
       },
       {
-        title: 'Found for what you offer',
-        text: 'Renters search by car type and by service: self-drive, chauffeur-driven, transfers, and events. You choose which services you offer.',
+        title: 'Your prices',
+        text: 'You set the daily price of each car, and of a driver if you offer one.',
       },
       {
-        title: 'You stay in charge',
-        text: 'You decide which cars to list, whether a car comes with a driver and at what cost, and which bookings you accept.',
+        title: 'Your decision',
+        text: 'You choose which cars to list, and whether each is booked at once or waits for you to accept.',
       },
     ],
   },
   offer: {
-    title: 'Tools for running your fleet on Carvo',
-    note: 'Rental companies get access in stages while we finish the tools.',
+    title: 'What you can do',
+    note: 'These open once your company is approved.',
     items: [
       {
-        title: 'Your fleet, listed properly',
-        text: 'Add each car with its car type, and say whether it is your own or managed for an owner.',
+        title: 'List your cars',
+        text: 'Add photos, a daily price and the car type. Say whether you own the car or manage it for someone.',
       },
       {
         title: 'Owner details stay private',
         text: 'If you manage cars for individual owners, their details are visible to your team only. Renters see your company, never the owner.',
       },
       {
-        title: 'Services you choose',
-        text: 'Switch on car hire, transfers, and event cars one by one, and say if a car comes with a chauffeur.',
-      },
-      {
         title: 'Booking requests',
-        text: 'Review each request for your cars and accept or decline it.',
+        text: 'Accept or decline each request. You set which cars need your answer.',
       },
       {
         title: 'Handover records',
-        text: 'Record the condition of a car at pickup and return, with photos, so both sides have the same record.',
+        text: 'Photograph the car at pickup and return. You and the renter sign the report, and the hire starts only after both have signed.',
       },
       {
-        title: 'Your drivers',
-        text: 'Keep your chauffeurs on record. You are responsible for checking them, and you confirm that when you list a driver.',
+        title: 'Your rules',
+        text: 'Set minimum age, distance, fuel and travel rules. Renters read them before they book.',
       },
     ],
   },
   steps: {
     title: 'How joining works',
     items: [
-      { title: 'Apply', text: 'Tell us about your company and your fleet using the form below.' },
-      { title: 'We review', text: 'Our team looks at your documents and gets in touch.' },
-      { title: 'List your cars', text: 'Add your fleet and choose the services you offer.' },
+      { title: 'Apply', text: 'Create a company account and add your company details.' },
+      { title: 'We review', text: 'We check your details and ask for your documents.' },
+      { title: 'List your cars', text: 'Add each car with photos and a daily price.' },
       {
-        title: 'Receive requests',
-        text: 'Renters find you, and you accept the bookings you want.',
+        title: 'Take bookings',
+        text: 'We email you each booking and request.',
       },
     ],
   },
@@ -89,8 +85,8 @@ export const operators = {
     note: 'You can send these after you apply. We use them only to review your company.',
   },
   join: {
-    title: 'Start in a few minutes',
-    text: 'Create your company account, confirm your email, and we start the review. You can sign in at any time to see where it stands.',
+    title: 'Create your company account',
+    text: 'Confirm your email and we start the review. Sign in to see where it stands.',
     create: 'Create a company account',
     signIn: 'Already have one? Sign in',
     openDashboard: 'Open your dashboard',
@@ -107,11 +103,11 @@ export const operators = {
     items: [
       {
         q: 'Does it cost anything to join?',
-        a: 'Not in the early stage. There is no subscription and no commission at launch. Later there will be plans, with a 30-day trial first, and we will tell you before anything changes.',
+        a: 'No. There is no subscription or commission today. We will tell you before that changes, and you get a 30-day trial of any plan.',
       },
       {
         q: 'How do I get approved?',
-        a: 'Apply here. Our team reviews your company and your documents, and gets in touch. You are listed once the review is done.',
+        a: 'Create a company account. We review your details and documents, and list your cars once you are approved.',
       },
       {
         q: 'Can I list cars I manage for other owners?',

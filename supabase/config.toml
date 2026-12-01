@@ -246,10 +246,10 @@ secure_password_change = false
 # require_current_password = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
 max_frequency = "1s"
-# Number of characters used in the email OTP.
-otp_length = 6
-# Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Number of characters used in the email OTP. Matches EMAIL_CODE_LENGTH in packages/shared.
+otp_length = 8
+# Seconds an emailed code or link works for. Short, so an old email is worth nothing.
+otp_expiry = 1800
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
@@ -270,6 +270,12 @@ content_path = "./supabase/templates/recovery.html"
 [auth.email.template.confirmation]
 subject = "Confirm your email address"
 content_path = "./supabase/templates/confirmation.html"
+
+# Tells the owner whenever the password changes, however it was changed.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Your password was changed"
+content_path = "./supabase/templates/password_changed.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]

@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { PDFDocument } from 'pdf-lib'
-import { CODE_MINUTES, checkCode, hashCode, newCode } from '../domain/inspection-code.js'
+import {
+  CODE_MINUTES,
+  checkCode,
+  hashCode,
+  isTooSoonToResend,
+  newCode,
+} from '../domain/inspection-code.js'
 import { emailConfigured, sendEmail } from '../lib/email.js'
 import { AppError, fieldError } from '../lib/errors.js'
 import { createDownloadUrl, putObject, signatureKey } from '../lib/storage.js'
@@ -14,6 +20,13 @@ const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 // The caller may see this report: Row Level Security shows a company its own, a renter their own, staff any.
 const assertVisible = (db, recordId) => findOne(db, 'handover_records', 'id', recordId)
+
+// The company side belongs to the company that runs the booking. Seeing a report is not enough: someone who runs one
+// company also sees the reports on cars they rented from another.
+async function assertRunBy({ db, operatorId }, recordId) {
+  const report = await findOne(db, 'handover_records', 'booking:bookings(operator_id)', recordId)
+  if (report.booking?.operator_id !== operatorId) throw new AppError('NOT_FOUND')
+}
 
 // A photo or document with a link to look at it for ten minutes. Storage paths never leave the server.
 const toViewable = async ({ storage_path: path, ...file }) => ({
@@ -121,7 +134,7 @@ const save = async (auth, signing) => {
 
 /** The rental company signs. The router has already checked the caller is its person. */
 export async function signAsCompany(auth, recordId, input, evidence) {
-  await assertVisible(auth.db, recordId)
+  await assertRunBy(auth, recordId)
   const signing = { recordId, party: 'operator', signerId: auth.user.id, method: 'on_device' }
   return save(auth, { ...signing, input, evidence })
 }
@@ -141,13 +154,35 @@ export async function signAsRenter(auth, recordId, input, evidence) {
   return save(auth, { ...signing, input, evidence })
 }
 
+const findCode = async (admin, recordId) =>
+  unwrap(
+    await admin
+      .from('inspection_codes')
+      .select('*')
+      .eq('handover_record_id', recordId)
+      .maybeSingle(),
+  )
+
+// Saves a fresh code for the report, replacing any earlier one, and returns it.
+async function issueCode(admin, recordId, now) {
+  if (isTooSoonToResend(await findCode(admin, recordId), now)) {
+    throw new AppError('RATE_LIMITED', { message: 'Wait a minute before sending another code.' })
+  }
+  const code = newCode()
+  unwrap(
+    await admin.from('inspection_codes').upsert({
+      handover_record_id: recordId,
+      code_hash: hashCode(code, recordId),
+      expires_at: new Date(now.getTime() + CODE_MINUTES * 60_000).toISOString(),
+      attempts: 0,
+    }),
+  )
+  return code
+}
+
 /** Emails the renter a code to sign with on the company's screen. */
-export async function sendRenterCode(
-  { db },
-  recordId,
-  { send = sendEmail, now = new Date() } = {},
-) {
-  await assertVisible(db, recordId)
+export async function sendRenterCode(auth, recordId, { send = sendEmail, now = new Date() } = {}) {
+  await assertRunBy(auth, recordId)
   if (send === sendEmail && !emailConfigured()) {
     throw new AppError('CONFLICT', {
       message:
@@ -156,15 +191,7 @@ export async function sendRenterCode(
   }
   return withServiceRole('send_inspection_code', async (admin) => {
     const renter = await renterOf(admin, recordId)
-    const code = newCode()
-    unwrap(
-      await admin.from('inspection_codes').upsert({
-        handover_record_id: recordId,
-        code_hash: hashCode(code, recordId),
-        expires_at: new Date(now.getTime() + CODE_MINUTES * 60_000).toISOString(),
-        attempts: 0,
-      }),
-    )
+    const code = await issueCode(admin, recordId, now)
     const email = renderEmail('inspection_code', { payload: { code, minutes: CODE_MINUTES } })
     await send({ to: renter.email, ...email })
     return { sent_to: renter.email, minutes: CODE_MINUTES }
@@ -185,7 +212,7 @@ const refuseCode = (verdict) => {
 // A try is claimed before the code is judged: the update only succeeds for the first of any guesses made together.
 async function useCode(admin, recordId, code) {
   const codes = () => admin.from('inspection_codes')
-  const stored = unwrap(await codes().select('*').eq('handover_record_id', recordId).maybeSingle())
+  const stored = await findCode(admin, recordId)
   const verdict = checkCode(stored, { code, recordId, now: new Date() })
   if (verdict !== 'ok' && verdict !== 'wrong') refuseCode(verdict)
   const claimed = unwrap(
@@ -205,7 +232,7 @@ const spendCode = (recordId) =>
 
 /** The renter signs on the company's screen, proving who they are with the emailed code. */
 export async function signWithCode(auth, recordId, { code, ...input }, evidence) {
-  await assertVisible(auth.db, recordId)
+  await assertRunBy(auth, recordId)
   const renter = await withServiceRole('sign_inspection', async (admin) => {
     await useCode(admin, recordId, code)
     return renterOf(admin, recordId)

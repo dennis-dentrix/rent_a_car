@@ -9,9 +9,9 @@ What a rental company (an operator) does in its own area, `/console`, and how it
 
 ## 1. Who and what
 
-The console is for the people of one approved (or still pending) rental company. They see and change only their company's records. Carvo staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason.
+The console is for the people of one rental company. They see and change only their company's records. Carvo staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason.
 
-A pending company may set up its fleet before approval (`operator_can_write`); renters see nothing of it until an admin approves it.
+Only an approved company may add or change records (`operator_can_write`). Before that it can sign in, see where its review stands, and edit its company details.
 
 ## 2. Screens
 
@@ -72,7 +72,7 @@ Request-and-accept booking, payment recording at handover, drivers, per-vehicle 
 | --- | --- |
 | Car photos | Up to 8 per car, JPEG, PNG, or WebP, uploaded straight to the public bucket under `vehicles/{vehicle_id}/` on signed links, checked by content before they are saved. The first is the cover. Kept in `vehicles.photo_paths`. |
 | Own daily rate | `vehicles.daily_rate_kes`, optional. Saved now; **it changes no renter price until a renter can choose a particular car**. |
-| Policies | `operator_policies`: one general row per company and optionally one per class, which overrides the general row field by field. Fields: minimum hire days, minimum age, cross-border travel, daily distance limit, fuel rule, and free-text rules. Shown to the company and later printed on inspection reports; **not enforced at booking**. |
+| Policies | `operator_policies`: one general row per company and optionally one per class, which overrides the general row field by field. Fields: minimum hire days, minimum age, cross-border travel, daily distance limit, fuel rule, and free-text rules. Renters read them before booking and each booking keeps them (section 13); **only the minimum age is enforced at booking**. |
 
 ## 9. Phase B: handover inspections (built 25 November 2026)
 
@@ -89,7 +89,7 @@ Screens: `/console/inspections`, `/console/inspections/{id}`, the Inspections pa
 
 Needs, per environment: email set up (`ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`) for the on-screen code and the emailed copy (without it the renter signs from their account, and the copy waits in the queue), and CORS on the private bucket allowing `PUT` with `content-type` from the site.
 
-Not decided: whether a booking may move to `active` only once the pickup report is signed by both. The status rules are unchanged.
+A company's booking moves to `active` only once both sides have signed its latest pickup report (owner, 1 December 2026; `INSPECTION_UNSIGNED`).
 
 ## 10. Phase C: the renters' fleet page (planned, not built)
 
@@ -113,3 +113,10 @@ The owner asked for the Stitch "Executive Motorpool" screen as what renters see 
 - A price changed in place starts today: the old one ends the day before, and a second change the same day corrects it. A new class can be given its price as it is added. Each is one database function (`set_operator_class_rate`, `create_operator_class`, migration `20261125000008_operator_class_rate.sql`).
 - API: `PUT /operator/classes/{id}/rate`, and `price_kes` on `POST /operator/classes`.
 - Renter prices still read Carvo's rates only (section 3).
+
+## 13. Rules before booking (built 1 December 2026)
+
+- The car page and the booking page show the car's rules: the class's where set, otherwise the company's general ones, with the minimum age and when a cancellation counts as late (`car_rules`).
+- The booking keeps that copy (`bookings.terms`). The renter's booking page and the inspection report read it, so a later change by the company does not alter it.
+- The minimum rental days are not shown: booking does not enforce them.
+- Migration `20261201000004_signed_pickup_and_car_rules.sql`.

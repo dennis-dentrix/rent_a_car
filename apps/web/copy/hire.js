@@ -24,7 +24,7 @@ export const hire = {
     },
     needs: {
       ready: 'Needs the ID, licence and agreement checked.',
-      active: 'Needs the pickup inspection report.',
+      active: 'Needs the pickup report, signed by you and the renter.',
       returned: 'Needs the return inspection report.',
       closed: 'Close it once everything is settled.',
     },

@@ -94,10 +94,11 @@ describe('who may review', () => {
   })
 })
 
-// A pending company may set up before it is approved, so a fresh sign-up is enough to try the console.
+// Only an approved company may write, so the console is tried with one the admin has passed.
 const newOperator = async (name) => {
   const { token } = await signUpCustomer()
-  await start(token, name)
+  const { id } = (await start(token, name)).body.data
+  await admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
   return token
 }
 const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
@@ -120,7 +121,7 @@ describe('the operator console', () => {
     await mine(token, 'POST', '/vehicles', vehicle('CON-T'))
     const { body } = await mine(token, 'GET', '/overview')
     expect(body.data).toMatchObject({
-      company: { status: 'pending', is_complete: false },
+      company: { status: 'approved', is_complete: false },
       vehicles: 1,
       vehicles_total: 1,
       services: 0,
@@ -270,10 +271,6 @@ describe('the cars renters see', () => {
     expect(car.body.data).toMatchObject(details)
     const seen = async () =>
       (await get('/vehicles?limit=100')).body.data.find((item) => item.id === car.body.data.id)
-    expect(await seen()).toBeUndefined()
-    expect((await get(`/vehicles/${car.body.data.id}`)).status).toBe(404)
-    const company = (await mine(token, 'GET', '/company')).body.data
-    await admin('POST', `/admin/operators/${company.id}/review`, { to: 'approved' })
     const listed = await seen()
     expect(listed).toMatchObject({ ...details, operator_name: 'API Console Public' })
     expect(listed.class).toMatchObject({ slug: expect.any(String) })
@@ -281,7 +278,8 @@ describe('the cars renters see', () => {
     for (const secret of ['registration', 'chassis_number', 'owner_id']) {
       expect(listed).not.toHaveProperty(secret)
     }
-    expect((await get(`/vehicles/${car.body.data.id}`)).body.data).toEqual(listed)
+    const page = (await get(`/vehicles/${car.body.data.id}`)).body.data
+    expect(page).toEqual({ ...listed, rules: expect.any(Object) })
     const stay = query({ from: DATES.START, to: DATES.END_3_DAYS, limit: 100 })
     const free = (await get(`/vehicles${stay}`)).body.data
     expect(free.find((item) => item.id === listed.id)).toMatchObject({ days: 3, total_kes: 21000 })

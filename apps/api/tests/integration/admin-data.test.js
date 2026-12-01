@@ -315,6 +315,8 @@ describe('the admin overview and audit log', () => {
       enquiries_open: expect.any(Number),
       pickups_today: expect.any(Number),
       returns_today: expect.any(Number),
+      emails_overdue: expect.any(Number),
+      emails_failed: expect.any(Number),
     })
     expect((await call('GET', '/admin/overview', { token: accounts.staff })).status).toBe(403)
   })

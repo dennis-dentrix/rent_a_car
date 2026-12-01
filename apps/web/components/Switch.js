@@ -20,7 +20,7 @@ function Track({ label, isOn, isSaving, onPress }) {
         // The invisible edge above and below makes the target tall enough for a thumb.
         'relative mt-1 h-8 w-14 shrink-0 rounded-pill transition-colors duration-fast after:absolute after:inset-x-0 after:-inset-y-1.5',
         // A grey track when off, so the switch is seen on a white panel.
-        isOn ? 'bg-primary' : 'bg-label-3/50',
+        isOn ? 'bg-primary' : 'bg-control-off',
       )}
     >
       <span

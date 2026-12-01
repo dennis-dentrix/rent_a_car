@@ -28,15 +28,19 @@ export default async function ConsolePage() {
   ])
   if (error) return <Alert tone="error" title={copy.admin.loadError} />
   const waiting = data.requests.length
+  // Nothing can be added before the admin's approval, so the page does not ask for it.
+  const isApproved = data.company.status === 'approved'
   return (
     <AdminPage
       eyebrow={data.company.business_name}
       title={text.title}
       subtitle={waiting ? text.waiting(waiting) : text.quiet}
       actions={
-        <Button href="/console/fleet" variant="tonal">
-          {text.addCar}
-        </Button>
+        isApproved && (
+          <Button href="/console/fleet" variant="tonal">
+            {text.addCar}
+          </Button>
+        )
       }
     >
       <ConsoleStatus company={data.company} />
@@ -47,7 +51,7 @@ export default async function ConsolePage() {
       <TodayFigures overview={data} />
       <CompanyOutcomes figures={outcomes.data ?? null} />
       <GrowthTips token={token} />
-      <SetupChecklist overview={data} />
+      {isApproved && <SetupChecklist overview={data} />}
       <DeviceAlertsButton />
       <LivePoll />
     </AdminPage>

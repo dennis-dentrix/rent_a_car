@@ -8,11 +8,15 @@ import { findOpenEnquiry, markEnquiryConverted } from './enquiries.js'
 import { createQuote } from './quotes.js'
 import { findOne } from './records.js'
 
-const WITH_PEOPLE = `${LIST_COLUMNS}, customer:profiles(full_name, phone, email), vehicle:vehicles(id, registration, make, model)`
+const WITH_PEOPLE = `${LIST_COLUMNS}, renter_name, customer:profiles(full_name, phone, email), vehicle:vehicles(id, registration, make, model)`
 
-const toStaffSummary = ({ customer, vehicle, ...booking }) => ({
+// The database hides a renter's profile from a company until their hire is agreed; only the name is still given.
+const renterOf = ({ customer, renter_name: name }) =>
+  customer ?? { full_name: name, phone: null, email: null }
+
+const toStaffSummary = ({ vehicle, ...booking }) => ({
   ...toSummary(booking),
-  customer,
+  customer: renterOf(booking),
   vehicle,
 })
 
@@ -49,7 +53,7 @@ export async function getStaffBooking({ db }, id) {
   ])
   return {
     ...booking,
-    customer: people.customer,
+    customer: renterOf(people),
     vehicle: people.vehicle,
     driver: unwrap(delivery)[0]?.driver ?? null,
     events: unwrap(events),

@@ -7,14 +7,14 @@ import LargeTitle from '@/components/LargeTitle'
 import ResendCode from '@/components/ResendCode'
 import { copy } from '@/copy/en'
 import { readPendingEmail } from '@/lib/auth/cookies'
-import { codeFields } from '@/lib/auth/fields'
+import { emailCodeFields } from '@/lib/auth/fields'
 import { safeNext } from '@/lib/auth/token'
 
 const text = copy.auth.verifyEmail
 
 export const metadata = { title: text.meta.title }
 
-// The step after creating an account: the six-digit code that was emailed confirms the address and signs the person in.
+// The step after creating an account: the code that was emailed confirms the address and signs the person in.
 export default async function VerifyEmailPage({ searchParams }) {
   const { next } = await searchParams
   const email = readPendingEmail(await cookies())
@@ -25,7 +25,7 @@ export default async function VerifyEmailPage({ searchParams }) {
       <div className="flex flex-col gap-4">
         <AuthForm
           action={verifyEmailAction}
-          fields={codeFields}
+          fields={emailCodeFields}
           hidden={{ next: safeNext(next, '') }}
           submitLabel={text.submit}
         />

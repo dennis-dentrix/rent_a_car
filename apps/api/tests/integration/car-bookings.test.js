@@ -162,6 +162,27 @@ describe('a search for a time that has gone', () => {
   })
 })
 
+describe('the rules a renter books under', () => {
+  const addPolicy = (classId, kmLimit, rules) =>
+    db.query(
+      `insert into operator_policies (operator_id, class_id, daily_km_limit, fuel_policy, rules)
+       values ($1, $2, $3, $4, $5)`,
+      [SEED_FLEET, classId, kmLimit, classId ? null : 'full_to_full', rules],
+    )
+
+  it('are shown on the car, and kept on the booking when the company changes them', async () => {
+    await db.query('delete from operator_policies where operator_id = $1', [SEED_FLEET])
+    await addPolicy(null, 300, ['No smoking'])
+    await addPolicy(IDS.SEDAN, 150, [])
+    const car = await pricedCar()
+    const rules = { daily_km_limit: 150, fuel_policy: 'full_to_full', rules: ['No smoking'] }
+    expect((await get(`/vehicles/${car}`)).body.data.rules).toMatchObject(rules)
+    const { id } = (await createCarBooking((await quoteCar(car)).body.data.id)).body.data
+    await db.query('delete from operator_policies where operator_id = $1', [SEED_FLEET])
+    expect((await asCustomer('GET', `/bookings/${id}`)).body.data.terms).toMatchObject(rules)
+  })
+})
+
 describe('hiring a car with a chauffeur', () => {
   const offered = async () => {
     const car = await pricedCar()

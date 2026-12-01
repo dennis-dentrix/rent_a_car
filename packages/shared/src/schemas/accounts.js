@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { BLOG_IMAGE_CONTENT_TYPES, MAX_AVATAR_BYTES, STAFF_ROLES } from '../constants.js'
+import {
+  BLOG_IMAGE_CONTENT_TYPES,
+  EMAIL_CODE_LENGTH,
+  MAX_AVATAR_BYTES,
+  STAFF_ROLES,
+} from '../constants.js'
 import { e164Phone, hasAtLeastOneField, pageFields } from './common.js'
 
 /** What a signed-in person can change about themselves. Role and company are never changed here. */
@@ -28,14 +33,20 @@ export const signInSchema = z.strictObject({
   password: z.string().min(1).max(200),
 })
 
+const codeOf = (digits) =>
+  z.strictObject({
+    code: z
+      .string()
+      .trim()
+      .transform((value) => value.replace(/\s/g, ''))
+      .pipe(z.string().regex(new RegExp(`^\\d{${digits}}$`))),
+  })
+
 /** The six-digit code an authenticator app shows, for staff and admin's second factor. */
-export const authCodeSchema = z.strictObject({
-  code: z
-    .string()
-    .trim()
-    .transform((value) => value.replace(/\s/g, ''))
-    .pipe(z.string().regex(/^\d{6}$/)),
-})
+export const authCodeSchema = codeOf(6)
+
+/** The code sent by email. Longer than the app's, because it can be guessed at for as long as it lives. */
+export const emailCodeSchema = codeOf(EMAIL_CODE_LENGTH)
 
 // Supabase also enforces the minimum length; 72 is the most a password can be before it is cut short when stored.
 export const passwordSchema = z

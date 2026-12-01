@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { colors } from './index.js'
 
@@ -81,7 +82,30 @@ describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
     expect(ratio(c['on-hero-2'], c.hero, c.bg)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('shows a control that is off at 3:1 or better on a panel', () => {
+    expect(ratio(c['control-off'], c.surface, c.bg)).toBeGreaterThanOrEqual(3)
+  })
+
   it('reads label-3 placeholders on an input fill at 4.5:1 or better', () => {
     expect(ratio(c['label-3'], c.fill, c.bg)).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+// The colours are CSS variables, so Tailwind makes no style for a faded one (`bg-label-3/50`): it would silently
+// show nothing. A tint that is wanted gets a token of its own.
+describe('colour classes', () => {
+  const names = Object.keys(colors.light).join('|')
+  const faded = new RegExp(
+    `\\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|accent)-(?:${names})/\\d+`,
+    'g',
+  )
+
+  it('are never faded with a slash', () => {
+    const found = ['app', 'components'].flatMap((folder) =>
+      readdirSync(folder, { recursive: true })
+        .filter((path) => path.endsWith('.js'))
+        .flatMap((path) => readFileSync(`${folder}/${path}`, 'utf8').match(faded) ?? []),
+    )
+    expect(found).toEqual([])
   })
 })

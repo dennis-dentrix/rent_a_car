@@ -7,7 +7,8 @@ export const MAX_ATTEMPTS = 5
  * Returns null to stop trying; the notification is then marked failed and staff can see it.
  */
 export function retryDelayMinutes(attempts) {
-  // minutes for the first wait; each wait after that doubles (5, 10, 20, 40).
+  // TODO(human): choose a faster schedule for emails somebody is waiting on, such as a booking request that expires
+  // in 120 minutes. Today every kind waits 5 minutes, then doubles (5, 10, 20, 40).
   if (attempts >= MAX_ATTEMPTS) return null
   return 5 * 2 ** (attempts - 1)
 }

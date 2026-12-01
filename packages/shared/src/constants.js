@@ -108,3 +108,6 @@ export const HANDOVER_PAYMENT_METHODS = ['cash', 'mpesa', 'bank']
 
 // Whether a booking of a car is confirmed at once, or waits for its company to accept it.
 export const BOOKING_MODES = ['instant', 'request']
+
+// Digits in an emailed sign-up code. Must match `otp_length` in supabase/config.toml and the hosted project.
+export const EMAIL_CODE_LENGTH = 8

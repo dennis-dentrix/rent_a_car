@@ -7,6 +7,9 @@ export const trip = {
   nextUp: 'Next up',
   upcoming: 'Also coming up',
   past: 'Past bookings',
+  noUpcoming: 'No upcoming bookings.',
+  views: { upcoming: 'Upcoming', past: 'Past' },
+  noPast: 'No past bookings yet.',
   older: 'Show older bookings',
   listFailed: {
     errorTitle: 'We could not load your bookings',

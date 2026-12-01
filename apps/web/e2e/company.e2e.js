@@ -12,6 +12,26 @@ const picture = (name) => ({ name, mimeType: 'image/png', buffer: PIXEL })
 
 test.use({ viewport: { width: 1440, height: 900 }, isMobile: false })
 
+// A pasted point is checked on the map, saved, and then only the place and the way to change it are left.
+async function pinTheCompany(page) {
+  await page.goto('/console/company')
+  // The seeded company may already be pinned from an earlier run.
+  const change = page.getByRole('button', { name: 'Change location' })
+  const search = page.getByRole('combobox', { name: 'Search for your place' })
+  await expect(change.or(search)).toBeVisible()
+  if (await change.isVisible()) await change.click()
+  await search.fill('-1.267, 36.81')
+  await page.getByRole('option', { name: /Show on map/ }).click()
+  await expect(page.getByRole('heading', { name: 'Is this the right spot?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Save this location' }).click()
+  await expect(page.getByText('Location saved.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open in Google Maps' })).toBeVisible()
+  await expect(search).toHaveCount(0)
+  await expect(change).toBeVisible()
+  await page.screenshot({
+  })
+}
+
 test('a company adds a car, its photos and mileage, and pins where it is', async ({ page }) => {
   // The `API-` start lets the database tests clear it away with their own rows.
   const plate = `API-UI-${Date.now().toString(36).toUpperCase()}`
@@ -46,15 +66,5 @@ test('a company adds a car, its photos and mileage, and pins where it is', async
   await page.getByRole('button', { name: 'Add reading' }).click()
   await expect(page.getByText('Reading added.')).toBeVisible()
 
-  await page.goto('/console/company')
-  await page.getByText('Other ways to pin').filter({ visible: true }).click()
-  await page
-    .getByLabel('Coordinates or Google Maps address')
-    .filter({ visible: true })
-    .fill('-1.267, 36.81')
-  await page.getByRole('button', { name: 'Show it on the map' }).click()
-  await expect(page.getByRole('heading', { name: 'Is this the right spot?' })).toBeVisible()
-  await page.getByRole('button', { name: 'Save this location' }).click()
-  await expect(page.getByText('Location saved.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Open in Google Maps' })).toBeVisible()
+  await pinTheCompany(page)
 })

@@ -55,15 +55,15 @@ export async function attempt(client, sql, params = []) {
   }
 }
 
-/** Act as a signed-in user (RLS applies), or as `anon` with no user id. */
-export async function actAs(client, userId) {
+/** Act as a signed-in user (RLS applies), or as `anon` with no user id. `extra` adds token claims, such as `aal`. */
+export async function actAs(client, userId, extra = {}) {
   await client.query('reset role')
   if (!userId) {
     await client.query('set local role anon')
     return
   }
   await client.query('set local role authenticated')
-  const claims = JSON.stringify({ sub: userId, role: 'authenticated' })
+  const claims = JSON.stringify({ sub: userId, role: 'authenticated', ...extra })
   await client.query("select set_config('request.jwt.claims', $1, true)", [claims])
 }
 
@@ -211,6 +211,14 @@ export const insertInspection = (
     `insert into handover_records (booking_id, type, vehicle_id, fuel_level, mileage_km, recorded_by, recorded_at)
      values ($1, $2, $3, 'full', 1000, $4, now()) returning id`,
     [booking, type, vehicle, ids.staff],
+  )
+
+/** Both signatures on an inspection report, written as the database owner. */
+export const signInspection = (client, recordId, parties = ['operator', 'renter']) =>
+  client.query(
+    `insert into inspection_signatures (handover_record_id, party, signer_id, signed_name, method, report_sha256)
+     select $1, party, $2, 'Test Signer', 'account', 'fixture' from unnest($3::text[]) as party`,
+    [recordId, ids.staff, parties],
   )
 
 /** A photo or document attached to an inspection; returns the `attempt` result. */

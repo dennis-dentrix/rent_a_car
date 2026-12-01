@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { fieldError } from '../lib/errors.js'
+import { AppError, fieldError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
 import {
   assertUnchanged,
@@ -51,9 +51,16 @@ async function startUpload({ ownerId, uploaderId, bookingId = null, input }) {
   return { ...row, ...link }
 }
 
+// Seeing a booking is not owning it: staff and companies see bookings that are not theirs.
+async function assertOwnBooking({ db, user }, bookingId) {
+  const booking = await findOne(db, 'bookings', 'customer_id', bookingId)
+  if (booking.customer_id !== user.id) throw new AppError('NOT_FOUND')
+}
+
 /** A customer starts uploading their own ID or licence. */
-export async function createDocument({ db, user }, input) {
-  if (input.booking_id) await findOne(db, 'bookings', 'id', input.booking_id)
+export async function createDocument(auth, input) {
+  const { user } = auth
+  if (input.booking_id) await assertOwnBooking(auth, input.booking_id)
   return startUpload({
     ownerId: user.id,
     uploaderId: user.id,
@@ -83,9 +90,11 @@ export async function completeDocument({ db }, id) {
   const document = await findOne(
     db,
     'documents',
-    'id, type, storage_path, content_type, size_bytes',
+    'id, type, storage_path, content_type, size_bytes, file_confirmed_at',
     id,
   )
+  // Pinned once only. Checking again would accept a file swapped in after the first check or the review.
+  if (document.file_confirmed_at) return findOne(db, 'documents', DOCUMENT_COLUMNS, id)
   const etag = await assertUploaded(document.storage_path, {
     sizeBytes: document.size_bytes,
     contentType: document.content_type,

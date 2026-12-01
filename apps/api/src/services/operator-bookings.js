@@ -5,20 +5,9 @@ import { getStaffBooking, listStaffBookings } from './staff-bookings.js'
 // What a rental company does with its own bookings. Each call acts as the signed-in person, and the database function
 // behind it first finds the booking as theirs.
 
-// Until a hire is agreed, the renter's phone and email stay private (product pack section 25.3).
-const NOT_AGREED = ['requested', 'declined', 'expired', 'pending_payment']
-const withPrivateContact = (booking) =>
-  NOT_AGREED.includes(booking.status) && booking.customer
-    ? { ...booking, customer: { ...booking.customer, phone: null, email: null } }
-    : booking
-
-export const getCompanyBooking = async (auth, id) =>
-  withPrivateContact(await getStaffBooking(auth, id))
-
-export async function listCompanyBookings(auth, query) {
-  const page = await listStaffBookings(auth, query)
-  return { ...page, data: page.data.map(withPrivateContact) }
-}
+// The database decides what a company may know of a renter, so their bookings read the same way as staff's.
+export const getCompanyBooking = getStaffBooking
+export const listCompanyBookings = listStaffBookings
 
 /** Accept or decline a renter's request. Accepting fails if the car has since been taken for those dates. */
 export async function answerRequest(auth, id, { accept, reason }) {

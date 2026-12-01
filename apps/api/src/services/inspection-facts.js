@@ -4,23 +4,13 @@ import { unwrap } from '../lib/supabase.js'
 
 const RECORD =
   'id, booking_id, vehicle_id, type, fuel_level, mileage_km, condition_notes, damage_noted, checklist, recorded_at, ' +
-  'booking:bookings(reference, start_at, end_at, customer_id, operator_id, class_id, ' +
+  'booking:bookings(reference, start_at, end_at, customer_id, operator_id, terms, ' +
   'customer:profiles(full_name, email, phone)), vehicle:vehicles(registration, make, model, year, colour)'
 
-// The company's rules for the booked class: its own where set, otherwise the general ones.
-async function loadPolicy(admin, { operator_id: operatorId, class_id: classId }) {
-  if (!operatorId) return null
-  const rows = unwrap(
-    await admin
-      .from('operator_policies')
-      .select('class_id, min_hire_days, min_age, cross_border, daily_km_limit, fuel_policy, rules')
-      .eq('operator_id', operatorId),
-  )
-  const general = rows.find((row) => row.class_id === null) ?? {}
-  const own = rows.find((row) => row.class_id === classId) ?? {}
-  const set = Object.fromEntries(Object.entries(own).filter(([, value]) => value !== null))
-  const { class_id: _scope, ...policy } = { ...general, ...set }
-  return Object.keys(policy).length ? policy : null
+// The rules the renter booked under. An older booking has none saved, so the car's rules as they are now stand in.
+async function loadPolicy(admin, { vehicle_id: vehicleId, booking }) {
+  if (booking.terms) return booking.terms
+  return unwrap(await admin.rpc('car_rules', { p_vehicle_id: vehicleId }))
 }
 
 const loadCompany = async (admin, id) =>
@@ -38,7 +28,7 @@ export async function loadReport(admin, recordId) {
   )
   const [company, policy, files, signatures, seal] = await Promise.all([
     loadCompany(admin, record.booking.operator_id),
-    loadPolicy(admin, record.booking),
+    loadPolicy(admin, record),
     admin
       .from('inspection_files')
       .select('id, kind, label, caption, storage_path, content_type, size_bytes')

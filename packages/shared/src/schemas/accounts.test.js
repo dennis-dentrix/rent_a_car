@@ -2,6 +2,7 @@ import { isSecondFactorPaused } from '../second-factor.js'
 import { describe, expect, it } from 'vitest'
 import {
   authCodeSchema,
+  emailCodeSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   signUpSchema,
@@ -46,6 +47,11 @@ describe('the sign-in forms', () => {
   it('asks for only an email to send a reset link', () => {
     expect(forgotPasswordSchema.safeParse({ email: 'a@example.com' }).success).toBe(true)
     expect(forgotPasswordSchema.safeParse({}).success).toBe(false)
+  })
+
+  it('takes an emailed code of eight digits, and no shorter one', () => {
+    expect(emailCodeSchema.parse({ code: '1234 5678' }).code).toBe('12345678')
+    expect(emailCodeSchema.safeParse({ code: '123456' }).success).toBe(false)
   })
 
   it('takes a six-digit code with or without a space, and nothing else', () => {

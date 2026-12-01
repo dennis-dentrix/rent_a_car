@@ -23,12 +23,26 @@ const todayCounts = (db, [from, to]) => ({
   ),
 })
 
+// An email still waiting this long after it was due means sending is not working: it should leave within a minute.
+const OVERDUE_MINUTES = 10
+
+const emailCounts = (db, now) => {
+  const due = new Date(now.getTime() - OVERDUE_MINUTES * 60_000).toISOString()
+  return {
+    emails_failed: countRows(db, 'notifications', (q) => q.eq('status', 'failed')),
+    emails_overdue: countRows(db, 'notifications', (q) =>
+      q.eq('status', 'pending').lt('send_after', due),
+    ),
+  }
+}
+
 /** What needs the admin's attention now, and what is happening today (Nairobi). */
 export async function getOverview({ db }, now = new Date()) {
   const today = nairobiDate(now)
   const pending = {
     ...Object.fromEntries(Object.entries(COUNTS).map(([key, run]) => [key, run(db)])),
     ...todayCounts(db, nairobiDayRange(today)),
+    ...emailCounts(db, now),
   }
   const entries = await Promise.all(
     Object.entries(pending).map(async ([key, value]) => [key, await value]),

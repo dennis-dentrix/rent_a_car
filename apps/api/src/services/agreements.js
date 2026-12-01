@@ -1,3 +1,4 @@
+import { STAFF_ROLES } from '@carvo/shared'
 import { randomUUID } from 'node:crypto'
 import { AppError, fieldError } from '../lib/errors.js'
 import { documentKey, putObject } from '../lib/storage.js'
@@ -11,9 +12,15 @@ import { findOne } from './records.js'
 const SIGNATURE_COLUMNS = 'id, document_id, signed_name, signed_at, has_drawn_signature'
 const EVIDENCE_COLUMNS = `${SIGNATURE_COLUMNS}, terms_version, terms_sha256, ip_address, user_agent`
 
-/** The agreement for a booking the caller may see: customers their own, staff any. Throws NOT_FOUND otherwise. */
-async function termsFor(db, bookingId) {
-  await findOne(db, 'bookings', 'id', bookingId)
+/**
+ * The agreement holds the customer's contact details: customers read their own, staff any. A company that can see the
+ * booking is not enough. Throws NOT_FOUND otherwise.
+ */
+async function termsFor({ db, user, role }, bookingId) {
+  const booking = await findOne(db, 'bookings', 'customer_id', bookingId)
+  if (!STAFF_ROLES.includes(role) && booking.customer_id !== user.id) {
+    throw new AppError('NOT_FOUND')
+  }
   return buildTerms(await loadAgreementFacts(bookingId))
 }
 
@@ -31,10 +38,10 @@ const validSignature = async (db, bookingId, columns) =>
  * The agreement to read: the booking summary, the numbered terms, a fingerprint to send back when signing, whether
  * it can be signed now, and the signature if there is one. Staff also get the evidence (address and device).
  */
-export async function getAgreement({ db }, bookingId, { evidence = false } = {}) {
-  const terms = await termsFor(db, bookingId)
+export async function getAgreement(auth, bookingId, { evidence = false } = {}) {
+  const terms = await termsFor(auth, bookingId)
   const signature = await validSignature(
-    db,
+    auth.db,
     bookingId,
     evidence ? EVIDENCE_COLUMNS : SIGNATURE_COLUMNS,
   )
@@ -51,8 +58,8 @@ export async function getAgreement({ db }, bookingId, { evidence = false } = {})
 }
 
 /** The unsigned PDF, to read, or to print and sign at the office. */
-export async function getAgreementPdf({ db }, bookingId) {
-  return renderAgreementPdf(await termsFor(db, bookingId))
+export async function getAgreementPdf(auth, bookingId) {
+  return renderAgreementPdf(await termsFor(auth, bookingId))
 }
 
 const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
@@ -102,15 +109,10 @@ const recordSignature = (customerId, bookingId, documentId, key, bytes, input, e
  * The customer signs. The agreement they were shown must still be the current one (the fingerprint matches), the
  * signed PDF is stored privately, and the signature and its document are saved together as a verified agreement.
  */
-export async function signAgreement(
-  { db, user },
-  bookingId,
-  input,
-  { ip, userAgent, now = new Date() },
-) {
-  const booking = await findOne(db, 'bookings', 'customer_id', bookingId)
-  if (booking.customer_id !== user.id) throw new AppError('NOT_FOUND')
-  const terms = await termsFor(db, bookingId)
+export async function signAgreement(auth, bookingId, input, { ip, userAgent, now = new Date() }) {
+  const { user } = auth
+  // Only the customer signs: the role is left out, so staff are held to their own bookings too.
+  const terms = await termsFor({ db: auth.db, user }, bookingId)
   assertSignable(terms, input)
   const pngBytes = decodeSignatureImage(input.signature_image)
   const bytes = await renderAgreementPdf(terms, {

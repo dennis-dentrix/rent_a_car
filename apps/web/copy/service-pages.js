@@ -11,13 +11,12 @@ export const servicePages = {
     meta: {
       title: 'Car hire in Kenya: self-drive or with a driver',
       description:
-        'Car hire and car rental in Kenya by the day, week or month. Drive yourself or have a driver. See the full price before you ask. No deposit is taken.',
+        'Car hire in Kenya, self-drive or with a driver. See the total for your dates before you book. No deposit is taken.',
     },
     hero: {
       badge: 'Car hire',
-      title: 'Hire a car, your way.',
-      subtitle:
-        'Drive yourself or have a driver at the wheel. Hire by the day, week, or month, in town or upcountry, from approved rental companies.',
+      title: 'Car hire, self-drive or with a driver',
+      subtitle: 'Choose a car from an approved rental company for the days you need it.',
     },
     list: {
       title: 'Self-drive or chauffeur-driven',
@@ -31,25 +30,25 @@ export const servicePages = {
         {
           id: 'chauffeur_driven',
           title: 'Chauffeur-driven',
-          text: 'A driver from the rental company takes the wheel, so you can work or rest on the way. The cost of the driver is shown before you ask.',
+          text: 'A driver from the rental company drives you. The driver’s daily price is added to your total before you book.',
           action: 'Find a car with a driver',
         },
       ],
     },
     lengths: {
-      title: 'By the day, the week, or the month',
+      title: 'How days are counted',
       items: [
         {
-          title: 'A day or a weekend',
-          text: 'The daily price of the car you choose, for each day. A very short hire is charged at the minimum hire period, which your quote shows.',
+          title: 'Daily price',
+          text: 'Each company sets a daily price for each car. Your total is that price times the days you hire.',
         },
         {
-          title: 'A week',
-          text: 'When a weekly discount applies it appears in your quote as its own named line.',
+          title: 'Short hires',
+          text: 'A very short hire is charged at the minimum number of days, shown with your total.',
         },
         {
-          title: 'A month or longer',
-          text: 'Monthly and longer discounts work the same way, so a longer hire can cost less per day.',
+          title: 'Long hires',
+          text: 'For a month or more, message the company and ask what it can offer.',
         },
       ],
     },
@@ -60,7 +59,7 @@ export const servicePages = {
         'A valid driving licence',
         'An ID or passport',
         'Both uploaded as a JPG, PNG, or PDF photo',
-        'A minute to sign the agreement online',
+        'Your signature on the rental agreement, which you can give online',
       ],
     },
     steps: {
@@ -68,42 +67,42 @@ export const servicePages = {
       items: [
         {
           title: 'Choose your dates and a car',
-          text: 'See the daily rate before you ask.',
+          text: 'You see the total for those dates.',
         },
         {
-          title: 'Request your booking',
-          text: 'The rental company confirms. You sign the agreement online.',
+          title: 'Book or request',
+          text: 'Some cars are confirmed at once. Others wait for the company to accept. Then you sign the agreement.',
         },
         {
           title: 'Pick up and drive',
-          text: 'Collect the car, or have it delivered. Return it on the date.',
+          text: 'Collect the car and pay the company. Return it on the agreed date.',
         },
       ],
     },
     faq: faq([
       {
         q: 'Should I hire self-drive or with a driver?',
-        a: 'Hire self-drive if you want the car to yourself and have your licence. Choose a driver if you would rather work, rest, or avoid unfamiliar roads. Both show their full price before you ask.',
+        a: 'Drive yourself if you have your licence and know the roads. Take a driver if you want to work or rest on the way, or the roads are new to you.',
       },
       {
         q: 'Can I hire a car for a month?',
-        a: 'Yes. Monthly and longer hire is priced by the day with a discount where one applies, shown as a named line in your quote.',
+        a: 'Yes. Choose your dates to see the total at the daily price, and message the company about a rate for a long hire.',
       },
       {
         q: 'Can the car be delivered to me?',
-        a: 'Delivery can be added to your quote, priced by area, and you see the cost before you confirm.',
+        a: 'Some companies offer drop-off. Ask for it when you book, and the company confirms the time and any charge.',
       },
       {
         q: 'Do I pay a deposit?',
-        a: 'Not for now. No deposit is taken when you book, and the price you see is the full price.',
+        a: 'No. You pay nothing to book.',
       },
       {
         q: 'Can I take the car upcountry?',
-        a: 'Tell us where you are going when you ask for a booking. The rental company confirms the trip with you.',
+        a: 'Each car’s page shows the company’s travel and distance rules. Enter your destination when you book.',
       },
       {
         q: 'What are the age and licence rules?',
-        a: 'They depend on the car type and are shown before you request a booking.',
+        a: 'The company sets them. Each car’s page shows the youngest age it accepts, and you upload your licence after booking.',
       },
     ]),
   },
@@ -113,13 +112,13 @@ export const servicePages = {
     meta: {
       title: 'Airport and corporate transfers in Kenya',
       description:
-        'Book an airport pickup or a corporate transfer with a driver from an approved rental company. Tell us the trip and see the price before you ask.',
+        'Airport pickups and company transfers in Kenya, with a driver from an approved rental company.',
     },
     hero: {
       badge: 'Transfers',
-      title: 'Get there without the stress.',
+      title: 'Airport and company transfers',
       subtitle:
-        'Airport pickups and drop-offs, and transfers for guests and staff, with a driver from an approved rental company.',
+        'A driver from an approved rental company takes you, your guests or your staff to and from the airport.',
     },
     list: {
       title: 'Airport and corporate',
@@ -127,13 +126,13 @@ export const servicePages = {
         {
           id: 'airport_transfer',
           title: 'Airport transfers',
-          text: 'Be collected from, or taken to, the airport. Tell us your flight number, how many people are travelling, and where you are going.',
+          text: 'A driver meets you at the airport or takes you there. Send the company your flight number, passenger count and destination.',
           action: 'Search airport transfers',
         },
         {
           id: 'corporate_transfer',
           title: 'Corporate transfers',
-          text: 'Move guests, staff, or visiting teams between the airport, offices, hotels, and meetings, with a driver.',
+          text: 'A driver moves your guests or staff between the airport, hotels, offices and meetings.',
           action: 'Search corporate transfers',
         },
       ],
@@ -147,7 +146,7 @@ export const servicePages = {
         'How many people are travelling',
         'Your flight number, for an airport transfer',
       ],
-      note: 'A transfer can be a single day, so you are not asked to pay for more days than you need.',
+      note: 'A transfer can be booked for a single day.',
     },
     steps: {
       title: 'How a transfer works',
@@ -158,7 +157,7 @@ export const servicePages = {
         },
         {
           title: 'See the price',
-          text: 'The price is shown before you ask.',
+          text: 'You see the total before you book.',
         },
         {
           title: 'The rental company confirms',
@@ -169,23 +168,23 @@ export const servicePages = {
     faq: faq([
       {
         q: 'How do I book an airport transfer?',
-        a: 'Choose Transfers in the search, set your pick-up, drop-off, date, time, and number of passengers, and pick Airport transfer as the service. You see the price before you ask.',
+        a: 'Choose Transfers in the search, then Airport transfer. Enter your pick-up, destination, date, time and passenger count.',
       },
       {
         q: 'Is a driver included?',
-        a: 'A transfer is a journey with a driver. The cost is shown before you ask for a booking.',
+        a: 'Yes. The driver’s price is included in the total you see before you book.',
       },
       {
         q: 'Can I change my plans?',
-        a: 'Yes. Cancel from your booking any time before pickup; close to pickup it is marked as late. For a change of dates, message the company.',
+        a: 'You can cancel from your booking any time before pickup. Close to pickup it counts as late. For new dates, message the company.',
       },
       {
         q: 'How do I pay?',
-        a: 'Payment is arranged with the rental company. No deposit is taken when you book.',
+        a: 'You pay the rental company. You pay nothing to book.',
       },
       {
         q: 'Can I hire a car for the whole stay instead?',
-        a: 'Yes. See car hire for self-drive or chauffeur-driven cars by the day, week, or month.',
+        a: 'Yes. The car hire page covers self-drive and chauffeur-driven cars by the day.',
       },
     ]),
   },
@@ -195,16 +194,15 @@ export const servicePages = {
     meta: {
       title: 'Wedding cars, video shoots and event transport in Kenya',
       description:
-        'Cars for weddings, video shoots, convoys and corporate transport from approved rental companies in Kenya. Tell us the day, the place and how many cars.',
+        'Hire cars in Kenya for weddings, video shoots, convoys and company events from approved rental companies.',
     },
     hero: {
       badge: 'Events',
-      title: 'The right cars for the big day.',
-      subtitle:
-        'Wedding cars, vehicles for video shoots, convoys, and corporate transport, from approved rental companies.',
+      title: 'Cars for weddings, shoots and events',
+      subtitle: 'Tell the rental company your date, venue and how many cars you need.',
     },
     list: {
-      title: 'Four kinds of event',
+      title: 'What the cars are for',
       services: [
         {
           id: 'wedding_car',
@@ -249,10 +247,10 @@ export const servicePages = {
           title: 'Tell us about the event',
           text: 'Choose the service, the place, the date, and how many cars.',
         },
-        { title: 'Compare and request', text: 'See the car types and the price before you ask.' },
+        { title: 'Compare and request', text: 'See each car’s daily price before you book.' },
         {
           title: 'The rental company confirms',
-          text: 'It confirms each car, and you sign the agreement online.',
+          text: 'It confirms each car, and you sign the agreement for it.',
         },
       ],
     },
@@ -267,15 +265,15 @@ export const servicePages = {
       },
       {
         q: 'Is a driver included?',
-        a: 'That depends on the service and the rental company. It is shown before you ask for a booking.',
+        a: 'It depends on the car. Each car’s page says whether a driver is offered and what it costs.',
       },
       {
         q: 'How far ahead should I ask?',
-        a: 'As early as you can. The rental company has to confirm each car, and popular dates fill first.',
+        a: 'Book as soon as you know the date. A car already booked for your day cannot be booked again.',
       },
       {
         q: 'Can I change or cancel?',
-        a: 'Yes. Cancel from your booking any time before pickup; close to pickup it is marked as late. For a change of dates, message the company.',
+        a: 'You can cancel from your booking any time before pickup. Close to pickup it counts as late. For new dates, message the company.',
       },
     ]),
   },

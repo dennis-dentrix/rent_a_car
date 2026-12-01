@@ -3,6 +3,7 @@ import Assurances from '@/components/Assurances'
 import Button from '@/components/Button'
 import CarCover from '@/components/CarCover'
 import CarHeading from '@/components/CarHeading'
+import CarRules from '@/components/CarRules'
 import PriceLines from '@/components/PriceLines'
 import { copy } from '@/copy/en'
 import { carFactList, carName } from '@/lib/car-facts'
@@ -74,6 +75,7 @@ export default function BookingSummary({ car, query }) {
           <Assurances />
         </div>
       </div>
+      <CarRules title={copy.policies.before} rules={car.rules} />
       <NextSteps steps={isRequest ? text.requestSteps : text.steps} />
     </aside>
   )

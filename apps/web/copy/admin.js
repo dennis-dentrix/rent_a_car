@@ -39,6 +39,9 @@ export const admin = {
     recentTitle: 'Latest changes',
     seeAll: 'See all',
     attention: {
+      emails_overdue: (n) =>
+        `${n} ${n === 1 ? 'email is' : 'emails are'} not going out. Check the email service settings`,
+      emails_failed: (n) => `${n} ${n === 1 ? 'email' : 'emails'} could not be delivered`,
       companies_pending: (n) => `${n} ${n === 1 ? 'company' : 'companies'} to review`,
       documents_to_review: (n) => `${n} ${n === 1 ? 'document' : 'documents'} to check`,
       bookings_to_confirm: (n) => `${n} ${n === 1 ? 'booking' : 'bookings'} awaiting payment`,

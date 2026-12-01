@@ -77,6 +77,12 @@ describe('reading the agreement', () => {
     const { status, body } = await sign(id)
     expect([status, body.error.code]).toEqual([422, 'INVALID_STATUS_TRANSITION'])
   })
+
+  it('is not shown to someone who can see the booking but does not own it', async () => {
+    const id = (await bookNewQuote()).body.data.id
+    const seen = await asCustomer('GET', `/bookings/${id}/agreement`, undefined, accounts.staff)
+    expect(seen.status).toBe(404)
+  })
 })
 
 describe('the agreement PDF', () => {

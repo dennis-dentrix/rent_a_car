@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkCode, hashCode, newCode } from './inspection-code.js'
+import { checkCode, hashCode, isTooSoonToResend, newCode } from './inspection-code.js'
 
 const now = new Date('2026-12-01T10:00:00Z')
 const stored = (extra) => ({
@@ -26,5 +26,13 @@ describe('the code a renter signs with', () => {
     expect(check('123456', stored({ expires_at: '2026-12-01T09:59:00Z' }))).toBe('expired')
     expect(check('123456', stored({ attempts: 5 }))).toBe('locked')
     expect(check('123456', null)).toBe('missing')
+  })
+
+  it('is not sent again within a minute of the last one', () => {
+    const sentAgo = (seconds) =>
+      stored({ expires_at: new Date(now.getTime() + (600 - seconds) * 1000).toISOString() })
+    expect(isTooSoonToResend(sentAgo(30), now)).toBe(true)
+    expect(isTooSoonToResend(sentAgo(90), now)).toBe(false)
+    expect(isTooSoonToResend(null, now)).toBe(false)
   })
 })

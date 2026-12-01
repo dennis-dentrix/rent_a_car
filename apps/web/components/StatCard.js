@@ -21,11 +21,11 @@ const TONES = {
   // The bright blue of the booking bar, for the one figure to look at.
   strong: {
     card: 'bg-primary text-on-primary',
-    tile: 'bg-on-primary/20 text-on-primary',
+    tile: 'bg-primary-glass text-on-primary',
     value: '',
     note: 'text-on-primary',
     bar: 'bg-on-primary',
-    track: 'bg-on-primary/20',
+    track: 'bg-primary-glass',
   },
 }
 

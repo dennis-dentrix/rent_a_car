@@ -1,3 +1,4 @@
+import AdminFilters from '@/components/AdminFilters'
 import BookingList from '@/components/BookingList'
 import Button from '@/components/Button'
 import HomeCars from '@/components/HomeCars'
@@ -13,19 +14,54 @@ const text = copy.journey.renter
 
 export const metadata = { title: text.listTitle, robots: { index: false, follow: false } }
 
-function Bookings({ next, upcoming, past, left, names, againPaths }) {
+const VIEWS = [
+  { value: '', label: copy.trip.views.upcoming },
+  { value: 'past', label: copy.trip.views.past },
+]
+const base = '/account/bookings'
+
+function Upcoming({ next, upcoming, left, names }) {
+  if (!next) return <p className="text-body text-label-2">{copy.trip.noUpcoming}</p>
   return (
     <>
-      {next && <NextBooking booking={next} typeName={names.get(next.class_id)} left={left} />}
+      <NextBooking booking={next} typeName={names.get(next.class_id)} left={left} />
       <BookingList title={copy.trip.upcoming} bookings={upcoming} names={names} />
+    </>
+  )
+}
+
+function Past({ past, names, againPaths, olderCursor }) {
+  if (!past.length) return <p className="text-body text-label-2">{copy.trip.noPast}</p>
+  return (
+    <>
       <BookingList title={copy.trip.past} bookings={past} names={names} againPaths={againPaths} />
+      {olderCursor && (
+        <Button
+          href={withParams(base, { view: 'past', older: olderCursor })}
+          variant="tonal"
+          className="self-start"
+        >
+          {copy.trip.older}
+        </Button>
+      )}
+    </>
+  )
+}
+
+// One list at a time, chosen by the tabs and kept in the address, so Back returns to it.
+function Lists({ view, ...page }) {
+  const List = view === 'past' ? Past : Upcoming
+  return (
+    <>
+      <AdminFilters base={base} name="view" current={view} options={VIEWS} />
+      <List {...page} />
     </>
   )
 }
 
 // What is next and what to do about it, what has been, and the cars that can be booked now.
 export default async function MyBookingsPage({ searchParams }) {
-  const { older } = await searchParams
+  const { older, view = older ? 'past' : '' } = await searchParams
   const { token } = await requireRole(null, '/account/bookings')
   const page = await loadMyBookings(token, older)
   return (
@@ -38,16 +74,7 @@ export default async function MyBookingsPage({ searchParams }) {
       </div>
       {page.error && <LoadError text={copy.trip.listFailed} href="/account/bookings" />}
       {page.isEmpty && <p className="text-body text-label-2">{copy.trip.nothingYet}</p>}
-      {!page.error && <Bookings {...page} />}
-      {page.olderCursor && (
-        <Button
-          href={withParams('/account/bookings', { older: page.olderCursor })}
-          variant="tonal"
-          className="self-start"
-        >
-          {copy.trip.older}
-        </Button>
-      )}
+      {!page.error && !page.isEmpty && <Lists view={view} {...page} />}
       <HomeCars cars={page.cars} />
     </div>
   )

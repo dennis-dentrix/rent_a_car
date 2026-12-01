@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isExpiring, readClaims, safeNext } from './token.js'
+import { isExpiring, isFromRecentEmailLink, readClaims, safeNext } from './token.js'
 
 const tokenWith = (claims) =>
   `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`
@@ -31,9 +31,32 @@ describe('isExpiring', () => {
   })
 })
 
+describe('isFromRecentEmailLink', () => {
+  const now = 10_000_000
+  const signedInBy = (method, secondsAgo) => ({
+    amr: [{ method, timestamp: now / 1000 - secondsAgo }],
+  })
+
+  it('is true shortly after a link from an email was used', () => {
+    expect(isFromRecentEmailLink(signedInBy('otp', 60), now)).toBe(true)
+  })
+
+  it.each([
+    ['a password sign-in', signedInBy('password', 60)],
+    ['a link used long ago', signedInBy('otp', 3600)],
+    ['no session', null],
+  ])('is false for %s', (_name, claims) => {
+    expect(isFromRecentEmailLink(claims, now)).toBe(false)
+  })
+})
+
 describe('safeNext', () => {
   it('keeps a page on this site', () => {
     expect(safeNext('/admin/posts?page=2')).toBe('/admin/posts?page=2')
+  })
+
+  it('keeps the new-password page, which a code may be asked for on the way to', () => {
+    expect(safeNext('/auth/reset')).toBe('/auth/reset')
   })
 
   it.each([

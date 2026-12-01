@@ -26,8 +26,9 @@ const SUMMARY_FIELDS = [
   'destination',
 ]
 export const LIST_COLUMNS = [...SUMMARY_FIELDS, 'created_at'].join(', ')
-// Where the trip starts and goes, and what was asked of the company. Part of one booking, not of a list.
-const TRIP_FIELDS = ['pickup_place', 'destination', 'wants_dropoff', 'wants_pickup']
+// Where the trip starts and goes, what was asked of the company, and the rules agreed to. Part of one booking, not of
+// a list.
+const TRIP_FIELDS = ['pickup_place', 'destination', 'wants_dropoff', 'wants_pickup', 'terms']
 const DETAIL_COLUMNS = `${LIST_COLUMNS}, ${TRIP_FIELDS.join(', ')}`
 
 // Tingg checkout is added with the payment module; until then no payment link is returned.
@@ -50,7 +51,7 @@ async function prepareCustomer(db, userId, customer) {
   unwrap(
     await db
       .from('profiles')
-      .update({ full_name: customer.full_name, phone: customer.phone, email: customer.email })
+      .update({ full_name: customer.full_name, phone: customer.phone })
       .eq('id', userId),
   )
 }
