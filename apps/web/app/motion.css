@@ -1,0 +1,145 @@
+/* Motion with a job, shared by every screen. The more often something is seen, the less it moves: navigation, tabs,
+   and staff lists have none of this. Reduced motion is honoured once, in globals.css. */
+
+/* A success is felt: the mark pops past its size and settles, and one ring leaves it. */
+@keyframes confirm-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+@keyframes confirm-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.confirm {
+  position: relative;
+  display: inline-flex;
+}
+.confirm > * {
+  animation: confirm-pop theme('transitionDuration.slow') theme('transitionTimingFunction.standard')
+    backwards;
+}
+.confirm::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  animation: confirm-ring theme('transitionDuration.reveal') ease-out;
+}
+
+/* One icon becomes another: both sit in the same place and cross over through a blur, which reads as one shape
+   changing and not two being swapped. */
+.swap {
+  display: inline-grid;
+}
+.swap > * {
+  grid-area: 1 / 1;
+  transition-property: opacity, filter, transform;
+  transition-duration: theme('transitionDuration.standard');
+}
+.swap > [data-hidden='true'] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.6);
+}
+@keyframes morph-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.6);
+  }
+}
+.animate-morph {
+  display: inline-flex;
+  animation: morph-in theme('transitionDuration.standard');
+}
+
+/* An entrance is a wipe: the thing is uncovered from one edge. Nothing is left clipped afterwards. */
+@keyframes wipe-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(0.5rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes wipe-across {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes wipe-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.reveal-up {
+  animation: wipe-up theme('transitionDuration.reveal') theme('transitionTimingFunction.reveal')
+    backwards;
+}
+.reveal-across {
+  animation: wipe-across theme('transitionDuration.reveal') theme('transitionTimingFunction.reveal')
+    backwards;
+}
+.reveal-down {
+  animation: wipe-down theme('transitionDuration.slow') theme('transitionTimingFunction.standard');
+}
+.reveal-after {
+  animation-delay: theme('transitionDuration.fast');
+}
+
+/* The thing in hand keeps its light and the rest steps back. `data-focus` marks what has it. */
+.stage .stage-aside {
+  transition: opacity theme('transitionDuration.slow') ease-out;
+}
+.stage:has([data-focus='true']) .stage-aside {
+  opacity: 0.4;
+}
+/* Where a car is chosen beside the list (wide screens), the other pictures step back until pointed at. */
+.card-picture {
+  transition: opacity theme('transitionDuration.standard') ease-out;
+}
+@media (min-width: theme('screens.xl')) {
+  .cards:has([data-chosen='true'])
+    li:not(:hover, :focus-within)
+    [data-chosen='false']
+    .card-picture {
+    opacity: 0.5;
+  }
+}
+
+/* A button's own menu opens quickly: it is opened many times a day. */
+.animate-menu-in {
+  animation: pop-in theme('transitionDuration.fast') theme('transitionTimingFunction.fast');
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+dialog[open]::backdrop {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fade-in theme('transitionDuration.standard') ease-out;
+}

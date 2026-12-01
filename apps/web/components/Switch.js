@@ -1,5 +1,6 @@
 'use client'
 
+import Confirmed from '@/components/Confirmed'
 import { copy } from '@/copy/en'
 import { attempt } from '@/lib/attempt'
 import { useState } from 'react'
@@ -32,6 +33,23 @@ function Track({ label, isOn, isSaving, onPress }) {
   )
 }
 
+function Outcome({ state, failedText }) {
+  if (state === 'kept') return <Confirmed>{copy.errors.saved}</Confirmed>
+  if (state === 'saving') {
+    return (
+      <p role="status" className="mt-1 text-footnote text-label-2">
+        {copy.errors.saving}
+      </p>
+    )
+  }
+  if (state !== 'failed') return null
+  return (
+    <p role="alert" className="mt-1 text-footnote text-error">
+      {failedText}
+    </p>
+  )
+}
+
 /**
  * An on/off switch that acts the moment it is pressed. It shows the new position at once and asks the server to keep
  * it; if the server refuses, it goes back and says so. `onChange(isOn)` resolves true when the server kept it.
@@ -45,7 +63,7 @@ export default function Switch({ label, hint, isOn, onChange, failedText }) {
     setState('saving')
     const isKept = await attempt(() => onChange(next), false)
     if (!isKept) setShown(!next)
-    setState(isKept ? 'idle' : 'failed')
+    setState(isKept ? 'kept' : 'failed')
   }
   return (
     <div>
@@ -56,16 +74,7 @@ export default function Switch({ label, hint, isOn, onChange, failedText }) {
         </div>
         <Track label={label} isOn={shown} isSaving={state === 'saving'} onPress={press} />
       </div>
-      {state === 'saving' && (
-        <p role="status" className="mt-1 text-footnote text-label-2">
-          {copy.errors.saving}
-        </p>
-      )}
-      {state === 'failed' && (
-        <p role="alert" className="mt-1 text-footnote text-error">
-          {failedText}
-        </p>
-      )}
+      <Outcome state={state} failedText={failedText} />
     </div>
   )
 }

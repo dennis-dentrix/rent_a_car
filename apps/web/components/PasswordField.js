@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { FIELD_CLASS, FieldFrame } from '@/components/Field'
+import IconSwap from '@/components/IconSwap'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 
@@ -14,7 +15,6 @@ import { cx } from '@/lib/cx'
 export default function PasswordField({ label, helper, error, autoComplete, ...rest }) {
   const [isShown, setIsShown] = useState(false)
   const toggleLabel = isShown ? copy.auth.hidePassword : copy.auth.showPassword
-  const Icon = isShown ? EyeOff : Eye
   return (
     <FieldFrame label={label} helper={helper} error={error}>
       {(controlProps) => (
@@ -35,7 +35,7 @@ export default function PasswordField({ label, helper, error, autoComplete, ...r
             onClick={() => setIsShown((shown) => !shown)}
             className="state-layer absolute right-1 top-1/2 inline-flex min-h-touch min-w-touch -translate-y-1/2 items-center justify-center rounded-control text-label-2"
           >
-            <Icon size={20} aria-hidden="true" />
+            <IconSwap isOn={isShown} on={<EyeOff size={20} />} off={<Eye size={20} />} />
           </button>
         </div>
       )}

@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import ConfirmMark from '@/components/ConfirmMark'
 
 const ToastContext = createContext(() => {})
 
@@ -13,9 +14,13 @@ export function ToastProvider({ children }) {
   const [message, setMessage] = useState(null)
   const timer = useRef(null)
 
+  const count = useRef(0)
+
   const show = useCallback((text) => {
     window.clearTimeout(timer.current)
-    setMessage(text)
+    // The number draws the toast afresh, so the same words confirm again.
+    count.current += 1
+    setMessage({ text, id: count.current })
     timer.current = window.setTimeout(() => setMessage(null), DURATION_MS)
   }, [])
 
@@ -28,8 +33,12 @@ export function ToastProvider({ children }) {
         className="pointer-events-none fixed inset-x-0 bottom-24 z-toast flex justify-center px-4 lg:bottom-6"
       >
         {message && (
-          <p className="glass animate-rise rounded-pill border border-separator px-5 py-3 text-callout font-medium shadow-2">
-            {message}
+          <p
+            key={message.id}
+            className="glass flex animate-rise items-center gap-3 rounded-pill border border-separator px-5 py-3 text-callout font-medium shadow-2"
+          >
+            <ConfirmMark className="self-center text-success" />
+            {message.text}
           </p>
         )}
       </div>

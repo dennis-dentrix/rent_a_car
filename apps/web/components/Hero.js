@@ -24,8 +24,8 @@ export default function Hero({
           <ShieldCheck size={14} className="shrink-0" aria-hidden="true" />
           {badge}
         </p>
-        <h1 className="max-w-xl text-display md:text-display-lg">{title}</h1>
-        <p className="mt-2 max-w-lg text-callout text-on-hero-2 md:mt-4 md:text-headline md:font-normal">
+        <h1 className="reveal-up max-w-xl text-display md:text-display-lg">{title}</h1>
+        <p className="reveal-up reveal-after mt-2 max-w-lg text-callout text-on-hero-2 md:mt-4 md:text-headline md:font-normal">
           {subtitle}
         </p>
         {children && <div className="mt-6 flex flex-wrap gap-3">{children}</div>}

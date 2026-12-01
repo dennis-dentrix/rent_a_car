@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import AccountMenu from '@/components/AccountMenu'
-import BookingsBell from '@/components/BookingsBell'
 import MenuChoices, { CurrencyChoice } from '@/components/MenuChoices'
 import MobileMenu from '@/components/MobileMenu'
 import CurrencySelector from '@/components/CurrencySelector'
@@ -27,7 +26,6 @@ export default function Header({ suggestions }) {
         </Link>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <HeaderSearch suggestions={suggestions} />
-          <BookingsBell />
           {/* On a phone the currency, the account, and every page are in the menu. */}
           <div className="hidden items-center gap-2 lg:flex">
             <CurrencySelector />

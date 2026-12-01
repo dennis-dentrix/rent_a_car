@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ExternalLink } from 'lucide-react'
-import BookingsBell from '@/components/BookingsBell'
 import Logo from '@/components/Logo'
 import MenuChoices from '@/components/MenuChoices'
 import MobileMenu from '@/components/MobileMenu'
@@ -63,7 +62,6 @@ function PhoneBar({ items, area, identity }) {
       <div className="flex min-h-header items-center justify-between gap-3 px-4">
         <Brand href={items[0].href} area={area} />
         <div className="flex items-center gap-2">
-          <BookingsBell />
           <MobileMenu items={items}>
             <SiteLink />
             <MenuChoices />

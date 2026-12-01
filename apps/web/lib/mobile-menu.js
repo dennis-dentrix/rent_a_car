@@ -1,38 +1,23 @@
 import { copy } from '@/copy/en'
-import { bookingsEntry } from '@/lib/bookings-entry'
-import { topLinks } from '@/lib/nav'
 
 const text = copy.menu
 const entry = (href, label, icon) => ({ href, label, icon })
 
-// What a signed-in person comes for most, as the two large tiles at the top.
-function siteTiles(home) {
-  const bookings = bookingsEntry(home)
-  if (!bookings) return home ? [entry(home, copy.nav.dashboard, 'today')] : []
-  return [
-    { ...entry(bookings.href, bookings.label, 'bookings'), badge: bookings.badge },
-    { ...entry(`${home}/messages`, copy.messages.title, 'messages'), badge: 'unread_messages' },
-  ]
-}
-
 // The side list takes one flat list, each page naming its section.
 const inGroup = (group, pages) => pages.map((page) => ({ ...page, group }))
 
-/** The public site's menu: { tiles, items }. `home` is the signed-in person's area, or undefined for a visitor. */
+/**
+ * The public site's menu: { tiles, items }. It holds only what the tab bar below does not, so nothing is offered
+ * twice. `home` is the signed-in person's area, or undefined for a visitor.
+ */
 export const siteMenu = (home) => ({
-  tiles: siteTiles(home),
-  items: [
-    ...inGroup(
-      text.hire,
-      topLinks.map((link) => entry(link.href, link.label, 'fleet')),
-    ),
-    ...inGroup(text.more, [
-      entry('/blog', text.guides, 'guides'),
-      entry('/operators', text.companies, 'companies'),
-      ...(home ? [entry('/settings', text.settings, 'settings')] : []),
-      entry('/privacy', text.privacy, 'policies'),
-    ]),
-  ],
+  tiles: [],
+  items: inGroup(text.more, [
+    entry('/blog', text.guides, 'guides'),
+    entry('/operators', text.companies, 'companies'),
+    ...(home ? [entry('/settings', text.settings, 'settings')] : []),
+    entry('/privacy', text.privacy, 'policies'),
+  ]),
 })
 
 /** A console's menu: the pages that count something as tiles, then every other page under its section's name. */

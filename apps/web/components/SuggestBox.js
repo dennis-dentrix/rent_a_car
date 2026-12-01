@@ -88,7 +88,7 @@ function useSuggestBox({ suggestions, onDone }) {
 function SuggestInput({ box, listId, isAutoFocus }) {
   const isShowing = box.isOpen && box.results.length > 0
   return (
-    <div className="flex min-h-compact items-center gap-2 rounded-pill bg-fill px-4 focus-within:ring-2 focus-within:ring-accent">
+    <div className="flex min-h-touch items-center gap-2 rounded-pill bg-fill px-4 focus-within:ring-2 focus-within:ring-accent">
       <Search size={18} className="shrink-0 text-label-2" aria-hidden="true" />
       <input
         type="search"
@@ -133,7 +133,7 @@ export default function SuggestBox({
           className={cx(
             'mt-2 rounded-panel border border-separator bg-surface p-1 shadow-2',
             isPopover &&
-              'animate-pop-in absolute right-0 top-full z-sheet w-[22rem] max-w-[90vw] origin-top',
+              'animate-menu-in absolute right-0 top-full z-sheet w-[22rem] max-w-[90vw] origin-top',
           )}
         >
           {box.results.map((item, index) => (

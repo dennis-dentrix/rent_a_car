@@ -24,7 +24,7 @@ export default function FoldedSearch({ children }) {
         <Search size={20} className="shrink-0 text-primary" aria-hidden="true" />
         {copy.liveCars.search.where}
       </button>
-      <div id={id} className={cx(!isOpen && 'hidden md:block')}>
+      <div id={id} className={cx(isOpen ? 'reveal-down' : 'hidden md:block')}>
         {children}
       </div>
     </div>

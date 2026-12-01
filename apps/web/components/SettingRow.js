@@ -4,6 +4,7 @@ import SubmitButton from '@/components/SubmitButton'
 import { useFormAction } from '@/lib/use-form-action'
 import { updateSettingAction } from '@/app/admin/settings/actions'
 import Alert from '@/components/Alert'
+import Confirmed from '@/components/Confirmed'
 import TextField from '@/components/Field'
 import Switch from '@/components/Switch'
 import { copy } from '@/copy/en'
@@ -45,11 +46,7 @@ function ValueSetting({ settingKey, item, value }) {
         <SubmitButton variant="tonal" size="compact" isFullWidth={false}>
           {text.save}
         </SubmitButton>
-        {state?.status === 'saved' && (
-          <span role="status" className="text-cell text-label-2">
-            {text.saved}
-          </span>
-        )}
+        {state?.status === 'saved' && <Confirmed key={state.at}>{text.saved}</Confirmed>}
       </div>
     </form>
   )

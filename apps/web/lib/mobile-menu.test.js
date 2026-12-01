@@ -4,21 +4,14 @@ import { consoleMenu, siteMenu } from './mobile-menu.js'
 const hrefs = (items) => items.map((item) => item.href)
 
 describe('the phone menu of the site', () => {
-  it('puts a renter’s bookings and messages at the top, with their counts', () => {
-    expect(siteMenu('/account').tiles.map((tile) => tile.badge)).toEqual([
-      'booking_updates',
-      'unread_messages',
-    ])
+  it('holds only what the tab bar does not', () => {
+    const pages = hrefs(siteMenu('/account').items)
+    expect(pages).toEqual(['/blog', '/operators', '/settings', '/privacy'])
+    expect(siteMenu('/console').tiles).toEqual([])
   })
 
   it('offers a visitor no account pages', () => {
-    const menu = siteMenu(undefined)
-    expect(menu.tiles).toEqual([])
-    expect(hrefs(menu.items)).not.toContain('/settings')
-  })
-
-  it('sends a company to its own bookings', () => {
-    expect(hrefs(siteMenu('/console').tiles)).toEqual(['/console/bookings', '/console/messages'])
+    expect(hrefs(siteMenu(undefined).items)).not.toContain('/settings')
   })
 })
 

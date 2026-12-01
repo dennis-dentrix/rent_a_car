@@ -67,7 +67,7 @@ export default function Menu({ label, triggerIcon, triggerClassName, items }) {
         <div
           role="menu"
           aria-label={label}
-          className="animate-pop-in absolute right-0 top-full origin-top-right z-sheet mt-2 w-60 rounded-panel border border-separator bg-surface p-1 shadow-2"
+          className="animate-menu-in absolute right-0 top-full origin-top-right z-sheet mt-2 w-60 rounded-panel border border-separator bg-surface p-1 shadow-2"
         >
           {items.map((item) => (
             <MenuItem key={item.value} item={item} onChoose={choose} />

@@ -52,9 +52,22 @@ function Heading({ booking }) {
 
 // What there is to do and how far the booking has got.
 function Progress({ booking, agreement, reports, cancellation }) {
-  const isPreparing = isBeforePickup(booking.status)
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      <div className="stage-aside flex flex-col gap-6">
+        <Tasks booking={booking} agreement={agreement} />
+        <TripRating booking={booking} />
+        {reports.length > 0 && <MyInspections reports={reports} />}
+      </div>
+      <CancelBooking bookingId={booking.id} preview={cancellation} />
+    </div>
+  )
+}
+
+function Tasks({ booking, agreement }) {
+  const isPreparing = isBeforePickup(booking.status)
+  return (
+    <>
       {booking.status === 'requested' && (
         <Alert tone="info" title={copy.trip.waiting(momentText(booking.hold_expires_at))} />
       )}
@@ -63,10 +76,7 @@ function Progress({ booking, agreement, reports, cancellation }) {
         <BookingJourney journey={booking.journey} forRenter />
       </section>
       {isPreparing && <PickupChecklist />}
-      <TripRating booking={booking} />
-      {reports.length > 0 && <MyInspections reports={reports} />}
-      <CancelBooking bookingId={booking.id} preview={cancellation} />
-    </div>
+    </>
   )
 }
 
@@ -82,9 +92,11 @@ export default async function MyBookingPage({ params }) {
       <MarkBookingSeen id={id} status={booking.status} />
       <Heading booking={booking} />
       {/* On a phone the things to do come first; on a wide screen the car and the facts sit beside them. */}
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
+      <div className="stage grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
         <Progress booking={booking} {...rest} />
-        <TripOverview booking={booking} />
+        <div className="stage-aside min-w-0">
+          <TripOverview booking={booking} />
+        </div>
       </div>
       <LivePoll />
     </div>

@@ -9,7 +9,7 @@ import { cx } from '@/lib/cx'
  */
 export default function AdminPage({ isNarrow = false, hasError = false, children, ...header }) {
   return (
-    <div className={cx('flex animate-rise flex-col gap-5', isNarrow && 'max-w-3xl')}>
+    <div className={cx('flex flex-col gap-5', isNarrow && 'max-w-3xl')}>
       <PageHeader {...header} />
       {hasError && <Alert tone="error" title={copy.admin.loadError} />}
       {children}

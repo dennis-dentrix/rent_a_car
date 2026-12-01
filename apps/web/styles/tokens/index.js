@@ -139,12 +139,14 @@ export const motion = {
   // UI motion stays under 300 ms. The built-in easings are too weak, so each curve is a stronger one: a hard
   // ease-out for things that enter or respond, an ease-in-out for things that move across the screen, and the
   // iOS drawer curve for sheets and panels.
-  duration: { fast: '120ms', standard: '200ms', slow: '300ms', drawer: '320ms' },
+  // `reveal` is the one longer move, for an entrance seen once: a headline or a car's first photo.
+  duration: { fast: '120ms', standard: '200ms', slow: '300ms', drawer: '320ms', reveal: '520ms' },
   easing: {
     fast: 'cubic-bezier(0.23, 1, 0.32, 1)',
     standard: 'cubic-bezier(0.23, 1, 0.32, 1)',
     slow: 'cubic-bezier(0.77, 0, 0.175, 1)',
     drawer: 'cubic-bezier(0.32, 0.72, 0, 1)',
+    reveal: 'cubic-bezier(0.77, 0, 0.175, 1)',
   },
 }
 

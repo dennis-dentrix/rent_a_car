@@ -76,7 +76,7 @@ export default async function CarPage({ params, searchParams }) {
   if (car.class?.slug !== slug) notFound()
   const name = fullName(car)
   return (
-    <div className="flex animate-rise flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <CarSignals car={car} />
       <Breadcrumbs trail={trailFor(car)} />
       {/* On a phone the price comes right after the photos; on a wide screen it sits beside everything. */}

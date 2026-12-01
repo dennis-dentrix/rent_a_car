@@ -50,7 +50,7 @@ export default function AuthShell({ children }) {
           </Link>
           <Link
             href="/"
-            className="state-layer inline-flex min-h-compact items-center gap-1 rounded-control px-3 text-callout font-medium text-label-2"
+            className="state-layer inline-flex min-h-touch items-center gap-1 rounded-control px-3 text-callout font-medium text-label-2"
           >
             <ArrowLeft size={18} aria-hidden="true" />
             {text.back}

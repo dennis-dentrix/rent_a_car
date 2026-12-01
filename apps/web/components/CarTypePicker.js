@@ -42,7 +42,7 @@ function TypeRow({ option, isSelected, onToggle }) {
 }
 
 const PILL = cx(
-  'state-layer relative flex min-h-compact max-w-full flex-wrap items-center gap-x-2 rounded-pill bg-fill pl-4 pr-3',
+  'state-layer relative flex min-h-touch max-w-full flex-wrap items-center gap-x-2 rounded-pill bg-fill pl-4 pr-3',
   PICKER_TEXT,
 )
 

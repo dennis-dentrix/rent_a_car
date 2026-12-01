@@ -3,6 +3,7 @@
 import { useFormAction } from '@/lib/use-form-action'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import Alert from '@/components/Alert'
+import Confirmed from '@/components/Confirmed'
 import HiddenFields from '@/components/HiddenFields'
 import TextField from '@/components/Field'
 import PasswordField from '@/components/PasswordField'
@@ -86,11 +87,7 @@ export default function AuthForm({
       <FieldList fields={fields} state={state} initial={initial} />
       {children}
       <SubmitButton disabled={isBlocked}>{submitLabel}</SubmitButton>
-      {saved && state?.status === 'saved' && (
-        <p role="status" className="text-callout text-success">
-          {saved}
-        </p>
-      )}
+      {saved && state?.status === 'saved' && <Confirmed>{saved}</Confirmed>}
     </form>
   )
 }

@@ -4,6 +4,7 @@ export const errors = {
   unreachable: 'We could not reach the server. Try again in a moment.',
   banner: 'You are offline. Changes will not save until the connection is back.',
   saving: 'Saving…',
+  saved: 'Saved',
   page: {
     title: 'Something went wrong',
     text: 'The page could not be shown. Nothing you saved is lost.',

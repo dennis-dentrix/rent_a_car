@@ -22,7 +22,11 @@ export default function ThemeToggle() {
   return (
     <Menu
       label={copy.theme.open}
-      triggerIcon={<TriggerIcon size={20} aria-hidden="true" />}
+      triggerIcon={
+        <span key={mode} className="animate-morph">
+          <TriggerIcon size={20} aria-hidden="true" />
+        </span>
+      }
       items={items}
     />
   )

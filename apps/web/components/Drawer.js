@@ -17,7 +17,7 @@ export default function Drawer({ isOpen, onClose, title, subtitle, children }) {
           type="button"
           onClick={onClose}
           aria-label={copy.consoleUi.close}
-          className="state-layer flex h-compact w-compact shrink-0 items-center justify-center rounded-control"
+          className="state-layer flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-control"
         >
           <X size={18} aria-hidden="true" />
         </button>

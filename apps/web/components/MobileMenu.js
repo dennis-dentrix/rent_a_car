@@ -13,8 +13,9 @@ import { totalAlerts } from '@/lib/alerts'
 import { consoleMenu, siteMenu } from '@/lib/mobile-menu'
 import { useWho } from '@/lib/use-who'
 
-function Trigger({ onOpen }) {
-  const hasNews = totalAlerts(useAlerts()) > 0
+// The dot promises something new inside, so it shows only where the menu has counted pages.
+function Trigger({ hasCounts, onOpen }) {
+  const hasNews = totalAlerts(useAlerts()) > 0 && hasCounts
   return (
     <span className="relative inline-flex">
       <IconButton label={copy.menu.open} aria-haspopup="dialog" onClick={onOpen}>
@@ -41,7 +42,7 @@ export default function MobileMenu({ items, children }) {
   const closeOnLink = (event) => event.target.closest('a') && close()
   return (
     <>
-      <Trigger onOpen={() => setIsOpen(true)} />
+      <Trigger hasCounts={menu.tiles.length > 0} onOpen={() => setIsOpen(true)} />
       <Overlay isOpen={isOpen} onClose={close} label={copy.menu.open} placement="menu">
         <div onClick={closeOnLink} className="flex min-h-full flex-col">
           <MenuHeader who={who} onClose={close} />

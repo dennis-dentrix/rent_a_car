@@ -4,7 +4,6 @@ export const menu = {
   close: 'Close menu',
   welcome: 'Welcome',
   welcomeText: 'Sign in to book and to chat with rental companies.',
-  hire: 'Hire a car',
   more: 'More',
   guides: 'Guides',
   companies: 'For rental companies',

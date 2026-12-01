@@ -1,5 +1,6 @@
 import OfflineNotice from '@/components/OfflineNotice'
 import './globals.css'
+import './motion.css'
 import { Nunito_Sans } from 'next/font/google'
 import { brand } from '@carvo/shared/brand'
 import AlertsProvider from '@/components/AlertsProvider'

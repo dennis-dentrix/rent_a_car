@@ -9,7 +9,7 @@ import { cx } from '@/lib/cx'
 
 const text = copy.adminFleet.rate
 const SQUARE =
-  'flex h-compact w-compact shrink-0 items-center justify-center rounded-control transition-transform duration-fast active:scale-[0.95]'
+  'flex min-h-touch min-w-touch shrink-0 items-center justify-center rounded-control transition-transform duration-fast active:scale-[0.95]'
 
 function Square({ label, onClick, tone, children }) {
   return (

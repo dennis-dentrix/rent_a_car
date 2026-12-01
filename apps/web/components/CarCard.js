@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Button from '@/components/Button'
 import CarCover from '@/components/CarCover'
 import Distance from '@/components/Distance'
+import LinkPending from '@/components/LinkPending'
 import ListingCard from '@/components/ListingCard'
 import Price from '@/components/Price'
 import Rating from '@/components/Rating'
@@ -18,7 +19,9 @@ import { hireDays } from '@/lib/stay-range'
 import { DEFAULT_PICKUP_TIME } from '@/lib/stay-times'
 
 const text = copy.liveCars
-const COVER_LINK = 'absolute inset-0 rounded-panel'
+const COVER_LINK = 'absolute inset-0 flex items-center justify-center rounded-panel text-primary'
+// Shown over the card from the tap until the car's page is there.
+const WAITING = <LinkPending size={28} className="rounded-pill bg-surface p-1 shadow-2" />
 
 // The whole card is one link, to the car's page. Where there is a panel beside the list (`panelPath`), a wide screen
 // opens the car there instead.
@@ -26,19 +29,19 @@ function CardLinks({ name, pagePath, panelPath, isChosen }) {
   const label = text.open(name)
   return (
     <>
-      <Link
-        href={pagePath}
-        aria-label={label}
-        className={cx(COVER_LINK, panelPath && 'xl:hidden')}
-      />
+      <Link href={pagePath} aria-label={label} className={cx(COVER_LINK, panelPath && 'xl:hidden')}>
+        {WAITING}
+      </Link>
       {panelPath && (
         <Link
           href={panelPath}
           scroll={false}
           aria-label={label}
           aria-current={isChosen ? 'true' : undefined}
-          className={cx(COVER_LINK, 'hidden xl:block')}
-        />
+          className={cx(COVER_LINK, 'hidden xl:flex')}
+        >
+          {WAITING}
+        </Link>
       )}
     </>
   )

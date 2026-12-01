@@ -66,7 +66,7 @@ function MenuPanel({ who, onClose }) {
     <div
       role="menu"
       aria-label={text.label}
-      className="animate-pop-in absolute right-0 top-full z-sheet mt-2 w-64 origin-top-right rounded-panel border border-separator bg-surface p-1 shadow-2"
+      className="animate-menu-in absolute right-0 top-full z-sheet mt-2 w-64 origin-top-right rounded-panel border border-separator bg-surface p-1 shadow-2"
     >
       <p className="truncate px-3 py-2 text-callout font-semibold">{who.name}</p>
       <OwnLinks role={who.role} onClose={onClose} />

@@ -27,7 +27,7 @@ export default function SegmentedControl({ label, options, value, onChange, isCo
       aria-label={label}
       className={cx(
         'relative grid rounded-control bg-fill p-1',
-        isCompact ? 'min-h-row' : 'min-h-touch',
+        isCompact ? 'min-h-touch md:min-h-row' : 'min-h-touch',
       )}
       style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
     >
@@ -41,7 +41,7 @@ export default function SegmentedControl({ label, options, value, onChange, isCo
           onClick={() => onChange(option.value)}
           className={cx(
             'relative z-10 rounded-[0.375rem] px-3 text-callout font-semibold',
-            !isCompact && 'min-h-touch',
+            isCompact ? 'min-h-touch md:min-h-0' : 'min-h-touch',
             option.value === value ? 'text-label' : 'text-label-2',
           )}
         >

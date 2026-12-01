@@ -8,7 +8,7 @@ export default function ResultsGrid({ children, isBesidePanel = false, ...props 
   return (
     <ul
       className={cx(
-        'grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5',
+        'cards grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5',
         isBesidePanel && 'xl:grid-cols-1',
       )}
       {...props}

@@ -53,6 +53,7 @@ export default function ListingCard({
 }) {
   return (
     <div
+      data-chosen={Boolean(isChosen)}
       className={cx(
         'relative flex h-full flex-col rounded-panel border border-separator bg-surface transition-shadow duration-standard hover:shadow-2',
         isChosen && 'xl:border-primary xl:shadow-2',
@@ -60,7 +61,9 @@ export default function ListingCard({
     >
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex min-h-8 flex-wrap items-center gap-2 pr-10">{badges}</div>
-        <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-fill">{picture}</div>
+        <div className="card-picture relative aspect-[16/9] overflow-hidden rounded-card bg-fill">
+          {picture}
+        </div>
         <Title {...title} />
         {note}
         <div className="mt-auto">
