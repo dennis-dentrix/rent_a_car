@@ -17,7 +17,7 @@ const nameMaps = (refs) =>
   )
 
 /**
- * A whole list-and-edit screen for one kind of record, for the admin or for an operator: the title, the "Add new" form,
+ * A whole list-and-edit screen for one kind of record, for the admin or for an operator: the title, the form that adds one,
  * each record with its edit form, and the link to older ones. `labels` is the screen's copy ({ title, subtitle, fields }).
  */
 export default async function ResourceScreen(props) {

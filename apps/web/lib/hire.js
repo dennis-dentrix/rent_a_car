@@ -1,3 +1,17 @@
+import { copy } from '../copy/en.js'
+
+// A renter's request is accepted at once; declining asks first, because it cannot be undone.
+const { request } = copy.hire
+export const REQUEST_ANSWERS = [
+  { value: 'accept', label: request.accept, variant: 'primary' },
+  {
+    value: 'decline',
+    label: request.decline,
+    variant: 'destructive',
+    confirm: request.confirmDecline,
+  },
+]
+
 // The company's one next move from each status. Confirming happens when the renter books.
 const NEXT = { confirmed: 'ready', ready: 'active', active: 'returned', returned: 'closed' }
 const CANCELLABLE = ['confirmed', 'ready']

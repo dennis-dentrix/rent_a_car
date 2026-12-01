@@ -59,7 +59,7 @@ function Progress({ booking, agreement, reports, cancellation }) {
         <TripRating booking={booking} />
         {reports.length > 0 && <MyInspections reports={reports} />}
       </div>
-      <CancelBooking bookingId={booking.id} preview={cancellation} />
+      <CancelBooking booking={booking} preview={cancellation} />
     </div>
   )
 }

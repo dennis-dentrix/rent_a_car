@@ -1,14 +1,14 @@
 // Messages between a renter and a rental company about a car.
 export const messages = {
   title: 'Messages',
-  chat: 'Chat',
+  chat: 'Message the company',
   empty: 'No messages yet.',
   renterEmpty: 'Open a car and choose Chat to ask about it.',
   companyEmpty: 'Questions about your cars appear here.',
   back: 'Messages',
   label: 'Your message',
   helper: 'Phone numbers and email addresses stay hidden until a booking is confirmed.',
-  send: 'Send',
+  send: 'Send message',
   sending: 'Sending…',
   placeholder: 'Write a message',
   suggestions: [
@@ -30,5 +30,5 @@ export const messages = {
     open: 'Open',
     answerBy: (when) => `answer by ${when}`,
   },
-  book: 'Book',
+  book: 'Book this car',
 }

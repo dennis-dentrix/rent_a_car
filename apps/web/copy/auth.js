@@ -59,8 +59,8 @@ export const auth = {
     subtitle: 'Companies waiting for review. Approve a company to list it for renters.',
     empty: 'No companies are waiting for review.',
     appliedOn: (date) => `Applied ${date}`,
-    approve: 'Approve',
-    reject: 'Reject',
+    approve: 'Approve company',
+    reject: 'Reject company',
     reasonLabel: 'Reason (needed to reject)',
     errors: {
       reason: 'Say why, so the company knows what to fix.',
@@ -152,7 +152,7 @@ export const auth = {
     title: 'One more step',
     subtitle:
       'Press the button to continue. This keeps email scanners from using your link before you do.',
-    submit: 'Continue',
+    submit: 'Use my link and continue',
   },
   showPassword: 'Show password',
   hidePassword: 'Hide password',
@@ -197,7 +197,7 @@ export const auth = {
   verify: {
     title: 'Enter your code',
     subtitle: 'Open your authenticator app and enter the six-digit code it shows for this site.',
-    submit: 'Confirm',
+    submit: 'Verify code',
   },
   enrol: {
     title: 'Set up your authenticator',

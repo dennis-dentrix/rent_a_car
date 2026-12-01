@@ -132,6 +132,18 @@ describe('the operator console', () => {
   })
 })
 
+describe('the operator console: cancellation figures', () => {
+  it('answers a company with its counted figures, and nobody else', async () => {
+    const { status, body } = await mine(
+      await newOperator('API Console Figures'),
+      'GET',
+      '/booking-outcomes',
+    )
+    expect([status, body.data]).toEqual([200, { weeks: [], withdrawn: 0, reasons: [] }])
+    expect((await mine(accounts.staff, 'GET', '/booking-outcomes')).status).toBe(403)
+  })
+})
+
 describe('the operator console: fleet and classes', () => {
   it('adds a vehicle for its own company and lists only its own', async () => {
     const [one, two] = await Promise.all([

@@ -74,7 +74,7 @@ export const trip = {
     upload: 'The file did not upload. Try again.',
   },
   readAndSign: 'Read and sign',
-  view: 'Read',
+  view: 'Read agreement',
   agreement: {
     title: 'Rental agreement',
     back: 'Back to your booking',

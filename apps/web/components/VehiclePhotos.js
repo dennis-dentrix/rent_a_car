@@ -11,6 +11,7 @@ import {
   requestPhotoUploadAction,
 } from '@/app/admin/car-actions'
 import Alert from '@/components/Alert'
+import ConfirmButton from '@/components/ConfirmButton'
 import Panel from '@/components/Panel'
 import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'
@@ -42,14 +43,16 @@ function Photo({ photo, isCover, onRemove }) {
           {text.cover}
         </span>
       )}
-      <button
-        type="button"
-        onClick={onRemove}
+      <ConfirmButton
+        words={text.confirmRemove}
+        onYes={onRemove}
+        variant="plain"
+        size="compact"
         aria-label={text.remove}
-        className="absolute right-2 top-2 flex h-compact w-compact items-center justify-center rounded-control bg-surface shadow-1 transition-transform duration-fast active:scale-[0.95]"
+        className="absolute right-2 top-2 bg-surface shadow-1"
       >
         <Trash2 size={16} aria-hidden="true" />
-      </button>
+      </ConfirmButton>
     </li>
   )
 }

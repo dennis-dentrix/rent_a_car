@@ -35,11 +35,19 @@ test('a visitor finds a car, signs in, books it, and can withdraw the request', 
   await expect(page).toHaveURL(/\/account\/bookings\/[0-9a-f-]{36}/, { timeout: 20_000 })
   await expect(page.getByRole('heading', { name: /^BK-/ })).toBeVisible()
 
-  await page.getByRole('button', { name: /^(Withdraw this request|Cancel this booking)$/ }).click()
+  const open = page.getByRole('button', { name: /^(Withdraw this request|Cancel this booking)$/ })
+  const confirm = page.getByRole('button', { name: /^Yes, (withdraw request|cancel booking)$/ })
+  // Backing out changes nothing.
+  await open.click()
+  const close = page.getByRole('button', { name: 'Close without cancelling' })
+  await expect(close).toBeInViewport()
+  await close.click()
+  await expect(confirm).toHaveCount(0)
+  await open.click()
   await page.getByLabel('I chose the wrong dates').check()
-  await page.getByRole('button', { name: 'Cancel booking' }).click()
+  await confirm.click()
   await expect(page.getByText('Cancelled', { exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Cancel booking' })).toHaveCount(0)
+  await expect(confirm).toHaveCount(0)
 })
 
 test('an old link asks for dates again instead of pricing a day that has gone', async ({

@@ -28,7 +28,7 @@ function Pill({ isSelected, onClick, children }) {
 }
 
 /** Search, the "add" button, and filter pills with how many rows each would show. */
-export default function TableToolbar({ query, onQuery, onAdd, pills, filter, onFilter }) {
+export default function TableToolbar({ query, onQuery, onAdd, addLabel, pills, filter, onFilter }) {
   return (
     <div className="flex flex-col gap-3 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -46,7 +46,7 @@ export default function TableToolbar({ query, onQuery, onAdd, pills, filter, onF
         {onAdd && (
           <Button size="compact" onClick={onAdd}>
             <Plus size={16} aria-hidden="true" />
-            {text.add}
+            {addLabel}
           </Button>
         )}
       </div>

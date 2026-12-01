@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
+import ConfirmButton from '@/components/ConfirmButton'
 import TextField from '@/components/Field'
 import PostImage from '@/components/PostImage'
 import PostImageText from '@/components/PostImageText'
@@ -112,9 +113,9 @@ function TileButtons({ isCover, onCover, onEdit, onRemove }) {
       <Button type="button" size="compact" variant="tonal" onClick={onEdit}>
         {text.edit}
       </Button>
-      <Button type="button" size="compact" variant="plain" onClick={onRemove}>
+      <ConfirmButton words={text.confirmRemove} onYes={onRemove} size="compact" variant="plain">
         {text.remove}
-      </Button>
+      </ConfirmButton>
     </div>
   )
 }

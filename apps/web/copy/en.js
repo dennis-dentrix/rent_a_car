@@ -204,7 +204,7 @@ export const copy = {
     passengerCount: (count) => `${count} ${count === 1 ? 'passenger' : 'passengers'}`,
     carsNeeded: 'Cars needed',
     carCount: (count) => `${count} ${count === 1 ? 'car' : 'cars'}`,
-    clear: 'Clear',
+    clear: 'Clear car types',
     days: (count) => `${count} ${count === 1 ? 'day' : 'days'}`,
     summary: (days, from, to) => `${days} · ${from} to ${to}`,
     done: 'Use these dates',

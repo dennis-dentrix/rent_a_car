@@ -22,8 +22,8 @@ export const today = {
 export const calendar = {
   title: 'Calendar',
   subtitle: 'When each car is booked, blocked, or free.',
-  earlier: 'Earlier',
-  later: 'Later',
+  earlier: 'Earlier dates',
+  later: 'Later dates',
   car: 'Car',
   states: { booked: 'Booked', blocked: 'Blocked', free: 'Free' },
   none: 'Add a car to see its calendar.',

@@ -5,13 +5,10 @@ import AdminDecision from '@/components/AdminDecision'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
+import { REQUEST_ANSWERS } from '@/lib/hire'
 import { formatStayRange } from '@/lib/stay-range'
 
 const text = copy.today
-const ANSWERS = [
-  { value: 'accept', label: copy.hire.request.accept, variant: 'primary' },
-  { value: 'decline', label: copy.hire.request.decline, variant: 'destructive' },
-]
 
 const summary = (request) =>
   [
@@ -45,7 +42,7 @@ function Request({ request }) {
         answerName="answer"
         noteName="reason"
         noteLabel={copy.hire.request.reason}
-        answers={ANSWERS}
+        answers={REQUEST_ANSWERS}
       />
     </li>
   )

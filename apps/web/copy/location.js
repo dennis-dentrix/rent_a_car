@@ -18,7 +18,7 @@ export const location = {
     finding: 'Finding it on the map…',
     check: 'Is this the right spot?',
     save: 'Save this location',
-    cancel: 'Cancel',
+    cancel: 'Choose another spot',
     other: 'Other ways to pin',
     steps: [
       'Open Google Maps and find your spot.',

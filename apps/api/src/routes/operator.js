@@ -9,7 +9,12 @@ import {
 import { findPlacePoint } from '../lib/places.js'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
-import { getJourney, markNoShow, recordMilestone } from '../services/booking-journey.js'
+import {
+  getJourney,
+  markNoShow,
+  recordMilestone,
+  companyOutcomes,
+} from '../services/booking-journey.js'
 import { OPERATOR_RESOURCES } from '../services/operator-data.js'
 import {
   getCompany,
@@ -44,6 +49,10 @@ operatorRouter.get(
 operatorRouter.get(
   '/overview',
   data((req) => getOperatorOverview(req.auth, req.auth.operatorId)),
+)
+operatorRouter.get(
+  '/booking-outcomes',
+  data((req) => companyOutcomes(req.auth)),
 )
 operatorRouter.get(
   '/company',

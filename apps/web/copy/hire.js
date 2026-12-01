@@ -3,10 +3,16 @@ export const hire = {
   request: {
     title: 'Booking request',
     hint: (when) => `Answer by ${when}, or the request expires.`,
-    accept: 'Accept',
-    decline: 'Decline',
+    accept: 'Accept request',
+    decline: 'Decline request',
     reason: 'If declining, why? The renter sees this.',
     reasonNeeded: 'Say why you are declining.',
+    confirmDecline: {
+      title: 'Decline this request?',
+      text: 'The renter is told, with your reason, and the dates are freed. You cannot undo this.',
+      yes: 'Yes, decline request',
+      no: 'No, keep request',
+    },
   },
   next: {
     title: 'Next step',
@@ -27,13 +33,19 @@ export const hire = {
     cancelReason: 'Why? The renter sees this.',
     cancel: 'Cancel booking',
     reasonNeeded: 'Say why you are cancelling.',
+    confirmCancel: {
+      title: 'Cancel this booking?',
+      text: 'The renter sees your reason and the car is released. You cannot undo this.',
+      yes: 'Yes, cancel booking',
+      no: 'No, keep booking',
+    },
   },
   documents: {
     title: 'Renter’s ID and licence',
     hint: 'Every time you open a file, who and why is recorded.',
     none: 'The renter has not uploaded them yet.',
-    accept: 'Accept',
-    reject: 'Reject',
+    accept: 'Accept file',
+    reject: 'Reject file',
     rejectReason: 'If rejecting, what should the renter fix?',
   },
   payment: {

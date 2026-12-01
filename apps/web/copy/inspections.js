@@ -94,7 +94,7 @@ export const inspections = {
     accountHint: 'Read the report and the photos first. A signature cannot be taken back.',
     name: 'Full name',
     pad: 'Draw your signature',
-    clear: 'Clear',
+    clear: 'Clear signature',
     sendCode: 'Email a code to the renter',
     codeSent: (email, minutes) => `Code sent to ${email}. It works for ${minutes} minutes.`,
     code: 'Six-digit code',

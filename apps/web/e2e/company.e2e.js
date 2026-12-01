@@ -20,12 +20,12 @@ test('a company adds a car, its photos and mileage, and pins where it is', async
   await page.getByLabel('Password', { exact: true }).fill(COMPANY.password)
   await page.getByRole('button', { name: 'Sign in' }).click()
 
-  await page.getByRole('button', { name: 'Add new' }).click()
+  await page.getByRole('button', { name: 'Add car' }).click()
   const form = page.getByRole('dialog')
   await form.getByLabel('Registration').fill(plate)
   await form.getByLabel('Chassis number').fill(`${plate}-CHASSIS`)
   await form.getByLabel('Class').selectOption({ index: 1 })
-  await form.getByRole('button', { name: 'Add', exact: true }).click()
+  await form.getByRole('button', { name: 'Add car', exact: true }).click()
   await expect(form).toBeHidden()
   await expect(page.getByText('Car added. Open it to add photos.')).toBeVisible()
 
@@ -37,6 +37,10 @@ test('a company adds a car, its photos and mileage, and pins where it is', async
   await expect(page.getByRole('button', { name: 'Remove photo' })).toHaveCount(2, {
     timeout: 20_000,
   })
+  // Removing asks first, and "no" keeps the photo.
+  await page.getByRole('button', { name: 'Remove photo' }).first().click()
+  await page.getByRole('button', { name: 'No, keep photo' }).click()
+  await expect(page.getByRole('button', { name: 'Remove photo' })).toHaveCount(2)
 
   await page.getByLabel('Kilometres on the odometer').fill('42000')
   await page.getByRole('button', { name: 'Add reading' }).click()

@@ -1,5 +1,21 @@
 // The prices, places and settings screens of the admin. Field labels are per screen, because the same field name means
 // different things (a rate's price is per day, an extra's may be per booking).
+const NOUNS = {
+  classes: 'car type',
+  rates: 'rate',
+  discounts: 'discount',
+  extras: 'extra',
+  'delivery-zones': 'delivery zone',
+  locations: 'location',
+  vehicles: 'car',
+  drivers: 'driver',
+  'vehicle-owners': 'owner',
+  trackers: 'tracker',
+  agreements: 'agreement',
+  policies: 'rule',
+  places: 'place',
+}
+
 export const adminSetup = {
   groups: { prices: 'Prices', places: 'Setup' },
   nav: {
@@ -11,10 +27,10 @@ export const adminSetup = {
     locations: 'Locations',
     settings: 'Settings',
   },
-  add: 'Add new',
   edit: 'Edit',
-  save: 'Save',
-  create: 'Add',
+  save: 'Save changes',
+  // The button that adds a record names what it adds.
+  addNew: (resource) => `Add ${NOUNS[resource] ?? 'record'}`,
   saved: 'Saved.',
   added: 'Added.',
   addedCar: 'Car added. Open it to add photos.',
@@ -122,7 +138,7 @@ export const adminSetup = {
   settings: {
     title: 'Settings',
     subtitle: 'The rules the whole system uses. A change applies to new quotes and bookings.',
-    save: 'Save',
+    save: 'Save setting',
     saving: 'Saving',
     failed: 'That did not save. Try again.',
     saved: 'Saved.',

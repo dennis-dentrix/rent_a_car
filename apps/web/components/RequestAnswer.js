@@ -3,12 +3,9 @@ import AdminDecision from '@/components/AdminDecision'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
+import { REQUEST_ANSWERS } from '@/lib/hire'
 
 const text = copy.hire.request
-const ANSWERS = [
-  { value: 'accept', label: text.accept, variant: 'primary' },
-  { value: 'decline', label: text.decline, variant: 'destructive' },
-]
 
 /** A renter's request, to accept or decline before it expires. */
 export default function RequestAnswer({ booking }) {
@@ -20,7 +17,7 @@ export default function RequestAnswer({ booking }) {
         answerName="answer"
         noteName="reason"
         noteLabel={text.reason}
-        answers={ANSWERS}
+        answers={REQUEST_ANSWERS}
       />
     </Panel>
   )

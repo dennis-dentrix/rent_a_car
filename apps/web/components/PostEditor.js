@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { deletePostAction } from '@/app/admin/posts/actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
-import Dialog from '@/components/Dialog'
+import ConfirmDialog from '@/components/ConfirmDialog'
 import PostBar from '@/components/PostBar'
 import PostFields from '@/components/PostFields'
 import PostImages from '@/components/PostImages'
@@ -16,47 +16,14 @@ import { usePostEditor } from '@/lib/use-post-editor'
 
 const text = copy.editor
 
-function Cancel({ onClose }) {
+// Unpublishing and deleting ask first, in the same way.
+function Ask({ words, isOpen, onClose, onGo }) {
   return (
-    <Button type="button" variant="tonal" onClick={onClose}>
-      {text.confirm.cancel}
-    </Button>
-  )
-}
-
-function ConfirmUnpublish({ isOpen, onClose, onGo }) {
-  const { confirm } = text
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onClose={onClose}
-      title={confirm.unpublishTitle}
-      description={confirm.unpublishText}
-      actions={[
-        <Cancel key="cancel" onClose={onClose} />,
-        <Button key="go" type="button" onClick={onGo}>
-          {confirm.unpublish}
-        </Button>,
-      ]}
-    />
-  )
-}
-
-function ConfirmDelete({ isOpen, onClose, onGo }) {
-  const { confirm } = text
-  return (
-    <Dialog
-      isOpen={isOpen}
-      onClose={onClose}
-      title={confirm.deleteTitle}
-      description={confirm.deleteText}
-      actions={[
-        <Cancel key="cancel" onClose={onClose} />,
-        <Button key="go" type="button" variant="destructive" onClick={onGo}>
-          {confirm.delete}
-        </Button>,
-      ]}
-    />
+    <ConfirmDialog isOpen={isOpen} onClose={onClose} words={words}>
+      <Button variant="destructive" onClick={onGo}>
+        {words.yes}
+      </Button>
+    </ConfirmDialog>
   )
 }
 
@@ -68,8 +35,14 @@ function Confirmations({ asking, onClose, editor }) {
   }
   return (
     <>
-      <ConfirmUnpublish isOpen={asking === 'unpublish'} onClose={onClose} onGo={unpublish} />
-      <ConfirmDelete
+      <Ask
+        words={text.confirm.unpublish}
+        isOpen={asking === 'unpublish'}
+        onClose={onClose}
+        onGo={unpublish}
+      />
+      <Ask
+        words={text.confirm.delete}
         isOpen={asking === 'delete'}
         onClose={onClose}
         onGo={() => deletePostAction(editor.post.id)}

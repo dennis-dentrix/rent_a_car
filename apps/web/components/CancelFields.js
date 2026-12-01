@@ -2,6 +2,8 @@ import { CANCEL_REASONS, formatMoney } from '@carvo/shared'
 import Alert from '@/components/Alert'
 import TextArea from '@/components/TextArea'
 import { copy } from '@/copy/en'
+import { momentText } from '@/lib/admin-format'
+import { carName } from '@/lib/car-facts'
 
 const text = copy.cancellation
 
@@ -26,11 +28,21 @@ function Reasons({ chosen }) {
   )
 }
 
-// What cancelling now means, said before anything is chosen.
-function Terms({ preview, isLate }) {
+// What is being cancelled and what that does, said before anything is chosen.
+function Terms({ booking, preview, words, isLate }) {
+  const company = booking.company?.name ?? text.company
   return (
     <>
-      <Alert tone={isLate ? 'warning' : 'info'} title={isLate ? text.late : text.free} />
+      <p className="text-callout font-semibold">
+        {carName(booking.car ?? {}, booking.reference)}
+        <span className="block font-normal text-label-2">
+          {momentText(booking.start_at)} → {momentText(booking.end_at)}
+        </span>
+      </p>
+      <Alert
+        tone={isLate ? 'warning' : 'info'}
+        title={isLate ? words.late(company) : words.outcome(company)}
+      />
       {preview.refund_kes > 0 && (
         <p className="text-callout">{text.refund(formatMoney(preview.refund_kes))}</p>
       )}
@@ -39,11 +51,11 @@ function Terms({ preview, isLate }) {
 }
 
 /** The questions of the cancel form. `values` puts back what was chosen after a refusal. */
-export default function CancelFields({ preview, values }) {
+export default function CancelFields({ booking, preview, words, values }) {
   const isLate = preview.policy_window === 'no_refund'
   return (
     <>
-      <Terms preview={preview} isLate={isLate} />
+      <Terms booking={booking} preview={preview} words={words} isLate={isLate} />
       <Reasons chosen={values?.reason_code} />
       <TextArea
         label={text.note}

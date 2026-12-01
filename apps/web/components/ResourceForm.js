@@ -73,7 +73,7 @@ export default function ResourceForm({
           isEdit={isEdit}
         />
       ))}
-      <SubmitButton isFullWidth={false}>{isEdit ? text.save : text.create}</SubmitButton>
+      <SubmitButton isFullWidth={false}>{isEdit ? text.save : text.addNew(resource)}</SubmitButton>
     </form>
   )
 }

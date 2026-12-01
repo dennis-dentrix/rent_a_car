@@ -66,7 +66,7 @@ function EditDrawer({ editing, onClose, formProps }) {
     <Drawer
       isOpen={editing !== null}
       onClose={onClose}
-      title={isNew ? text.add : (editing?.title ?? '')}
+      title={isNew ? copy.adminSetup.addNew(formProps?.resource) : (editing?.title ?? '')}
     >
       {editing !== null && (
         <ResourceForm row={isNew ? null : editing.row} onAdded={added} {...formProps} />
@@ -90,6 +90,7 @@ export default function ResourceTable({ items, columns, filters = [], formProps 
         query={query}
         onQuery={setQuery}
         onAdd={formProps && (() => setEditing('new'))}
+        addLabel={copy.adminSetup.addNew(formProps?.resource)}
         pills={filterPills(items, filters, text.all)}
         filter={filter}
         onFilter={setFilter}

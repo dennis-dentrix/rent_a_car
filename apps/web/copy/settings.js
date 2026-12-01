@@ -43,9 +43,9 @@ export const settings = {
       off: 'Off',
       required:
         'Required for your role. Staff and admin accounts always use the authenticator app.',
-      turnOn: 'Turn on',
-      turnOff: 'Turn off',
-      cancel: 'Cancel',
+      turnOn: 'Turn on two-step sign-in',
+      turnOff: 'Turn off two-step sign-in',
+      cancel: 'Close without changing',
       offHint: 'Enter a code from your authenticator app to turn it off.',
       offSubmit: 'Turn off two-step sign-in',
       offDone: 'Two-step sign-in is off.',

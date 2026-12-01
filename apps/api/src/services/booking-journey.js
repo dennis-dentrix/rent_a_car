@@ -1,4 +1,5 @@
 import { buildTimeline } from '../domain/booking-timeline.js'
+import { outcomeFigures } from '../domain/cancellation.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
 
@@ -29,6 +30,10 @@ export async function markNoShow(auth, id) {
   unwrap(await auth.db.rpc('mark_no_show', { p_booking_id: id }))
   return getJourney(auth, id)
 }
+
+/** The signed-in company's own cancellations and no-shows over the same weeks, counted from one query. */
+export const companyOutcomes = async ({ db }) =>
+  outcomeFigures(unwrap(await db.rpc('operator_booking_outcomes', { p_weeks: 8 })))
 
 /** Confirmed, cancelled, and not-turned-up bookings for each of the last weeks. Staff only. */
 export const bookingOutcomes = async ({ db }) =>

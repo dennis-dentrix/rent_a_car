@@ -26,6 +26,12 @@ export const adminFleet = {
       `Up to ${max} photos, JPEG, PNG or WebP, 5 MB each. The first is the cover renters see.`,
     add: 'Add photos',
     remove: 'Remove photo',
+    confirmRemove: {
+      title: 'Remove this photo?',
+      text: 'It is deleted from the car’s listing. You cannot undo this.',
+      yes: 'Yes, remove photo',
+      no: 'No, keep photo',
+    },
     cover: 'Cover',
     empty: 'No photos yet. Cars with photos are chosen more often.',
     errors: {
@@ -97,7 +103,7 @@ export const adminFleet = {
     noDriver: 'Choose a driver',
     noDrivers: 'A delivery needs a driver, and none is switched on yet.',
     addDriver: 'Add a driver',
-    submit: 'Save',
+    submit: 'Save car and driver',
     empty: 'No active vehicle of this class is on the fleet list.',
     done: 'Saved.',
     failed: 'That could not be saved. The car may be busy on those dates.',

@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { markNoShowAction, recordMilestoneAction } from '@/app/console/actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
+import ConfirmButton from '@/components/ConfirmButton'
 import { copy } from '@/copy/en'
 
 const text = copy.journey
@@ -17,9 +18,6 @@ export default function CompanyStep({ bookingId, journey, startAt, now }) {
   const [problem, setProblem] = useState(false)
   const [isBusy, startWork] = useTransition()
   const run = (work) => startWork(async () => setProblem(!(await attempt(work, false))))
-  const noShow = () => {
-    if (window.confirm(text.noShowConfirm)) run(() => markNoShowAction(bookingId))
-  }
   const step = journey.company_action
   return (
     <div className="flex flex-col gap-3">
@@ -40,9 +38,15 @@ export default function CompanyStep({ bookingId, journey, startAt, now }) {
       )}
       {journey.no_show_at && <p className="text-callout font-semibold">{text.noShowDone}</p>}
       {canMarkNoShow({ ...journey, start_at: startAt }, new Date(now)) && (
-        <Button variant="destructive" size="compact" isLoading={isBusy} onClick={noShow}>
+        <ConfirmButton
+          words={text.confirmNoShow}
+          onYes={() => run(() => markNoShowAction(bookingId))}
+          variant="destructive"
+          size="compact"
+          isLoading={isBusy}
+        >
           {text.noShow}
-        </Button>
+        </ConfirmButton>
       )}
     </div>
   )

@@ -1,6 +1,7 @@
 import AdminPage from '@/components/AdminPage'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
+import CompanyOutcomes from '@/components/CompanyOutcomes'
 import ConsoleStatus from '@/components/ConsoleStatus'
 import DeviceAlertsButton from '@/components/DeviceAlertsButton'
 import GrowthTips from '@/components/GrowthTips'
@@ -20,9 +21,10 @@ export const metadata = { title: copy.operatorConsole.meta.title }
 // The company's first page: who is waiting for an answer, then the cars changing hands today.
 export default async function ConsolePage() {
   const { token } = await requireOperator()
-  const [{ data, error }, conversations] = await Promise.all([
+  const [{ data, error }, conversations, outcomes] = await Promise.all([
     consoleGet('/operator/overview', token),
     consoleGet('/messages', token),
+    consoleGet('/operator/booking-outcomes', token),
   ])
   if (error) return <Alert tone="error" title={copy.admin.loadError} />
   const waiting = data.requests.length
@@ -43,6 +45,7 @@ export default async function ConsolePage() {
       <TodayMessages conversations={conversations.data ?? []} />
       <TodayHandovers handovers={data.handovers} />
       <TodayFigures overview={data} />
+      <CompanyOutcomes figures={outcomes.data ?? null} />
       <GrowthTips token={token} />
       <SetupChecklist overview={data} />
       <DeviceAlertsButton />

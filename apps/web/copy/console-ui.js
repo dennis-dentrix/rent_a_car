@@ -4,7 +4,6 @@ export const consoleUi = {
   viewSite: 'View the website',
   search: 'Search',
   filter: 'Filter',
-  add: 'Add new',
   edit: 'Edit',
   all: 'All',
   name: 'Name',

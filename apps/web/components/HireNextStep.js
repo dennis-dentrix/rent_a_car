@@ -5,6 +5,12 @@ import { copy } from '@/copy/en'
 import { canCancel, nextStep } from '@/lib/hire'
 
 const text = copy.hire.next
+const CANCEL_ANSWER = {
+  value: 'cancelled',
+  label: text.cancel,
+  variant: 'destructive',
+  confirm: text.confirmCancel,
+}
 
 function Cancel({ bookingId }) {
   return (
@@ -18,7 +24,7 @@ function Cancel({ bookingId }) {
         answerName="to_status"
         noteName="note"
         noteLabel={text.cancelReason}
-        answers={[{ value: 'cancelled', label: text.cancel, variant: 'destructive' }]}
+        answers={[CANCEL_ANSWER]}
       />
     </details>
   )

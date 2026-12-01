@@ -54,6 +54,24 @@ describe('a company moving its booking', () => {
   })
 })
 
+describe('a company’s cancellation figures', () => {
+  const outcomes = async (user) =>
+    (await as(user, 'select operator_booking_outcomes(8) as rows')).rows[0].rows
+
+  it('cover only its own bookings, and say who cancelled', async () => {
+    await actAs(client, opIds.userA)
+    await move('cancelled', { note: 'Car broke down' })
+    expect(await outcomes(opIds.userA)).toMatchObject([
+      { is_cancelled: true, cancelled_by: 'company', note: 'Car broke down' },
+    ])
+    for (const user of [opIds.userB, ids.custA]) {
+      expect(await outcomes(user)).not.toContainEqual(
+        expect.objectContaining({ note: 'Car broke down' }),
+      )
+    }
+  })
+})
+
 const FILE = '00000000-0000-4000-8000-000000000911'
 const list = (user = opIds.userA) =>
   as(user, 'select id, status from operator_documents($1)', [BOOKING])
