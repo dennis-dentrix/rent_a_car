@@ -11,11 +11,8 @@ import { NAV_ICONS } from '@/lib/nav-icons'
 const isActivePath = (pathname, href, isExact) =>
   pathname === href || (!isExact && pathname.startsWith(`${href}/`))
 
-// Top bar and side rail: a pill that gains a tint when current. The main page of the site is filled, so it is the
-// first thing seen.
+// The side menu: a pill that gains a tint when current.
 const PILL = {
-  main: 'min-h-touch whitespace-nowrap gap-2 px-5 text-callout font-semibold',
-  top: 'min-h-compact whitespace-nowrap px-4 text-callout font-medium',
   rail: 'min-h-touch w-full justify-start gap-3 px-4 text-callout font-medium',
 }
 
@@ -38,26 +35,66 @@ function TabItem({ Icon, isActive, badge, children }) {
   )
 }
 
+// A phone's tab: the icon in a pill over its name.
+function TabLink({ href, Icon, isActive, badge, current, children }) {
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? 'page' : undefined}
+      className={cx(
+        'flex min-w-0 flex-1 flex-col items-center gap-1 py-2 transition-transform duration-fast active:scale-[0.95]',
+        current,
+      )}
+    >
+      <TabItem Icon={Icon} isActive={isActive} badge={badge}>
+        {children}
+      </TabItem>
+    </Link>
+  )
+}
+
+// A rail entry: the icon over its name, with a bar at the left edge on the current page.
+function RailLink({ href, Icon, isActive, badge, children }) {
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? 'page' : undefined}
+      className={cx(
+        'state-layer relative flex min-h-touch w-full flex-col items-center gap-1 px-1 py-2 text-center',
+        isActive ? 'text-primary' : 'text-label-3 hover:text-label',
+      )}
+    >
+      {isActive && <span className="absolute inset-y-2 left-0 w-1 rounded-pill bg-primary" />}
+      <span className="relative">
+        <Icon size={22} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+        {badge && <NavBadge name={badge} className="absolute -right-3 -top-2" />}
+      </span>
+      <span className="text-caption">{children}</span>
+    </Link>
+  )
+}
+
+// The variants drawn their own way: the desktop rail's entry and the phone's tab.
+const SPECIAL = { icon: RailLink, tab: TabLink }
+
 /** A link that knows when it is the current page: a tint and a bolder label, never colour alone. */
-export default function NavLink({ href, icon, variant = 'top', isExact = false, badge, children }) {
+export default function NavLink({
+  href,
+  icon,
+  variant = 'rail',
+  isExact = false,
+  badge,
+  children,
+}) {
   const isActive = isActivePath(usePathname(), href, isExact)
-  const isMain = variant === 'main'
-  const Icon = NAV_ICONS[isMain ? 'car' : icon]
+  const Icon = NAV_ICONS[icon]
   const current = isActive ? 'text-accent' : 'text-label-2 hover:text-label'
-  if (variant === 'tab') {
+  const Special = SPECIAL[variant]
+  if (Special) {
     return (
-      <Link
-        href={href}
-        aria-current={isActive ? 'page' : undefined}
-        className={cx(
-          'flex min-w-0 flex-1 flex-col items-center gap-1 py-2 transition-transform duration-fast active:scale-[0.95]',
-          current,
-        )}
-      >
-        <TabItem Icon={Icon} isActive={isActive} badge={badge}>
-          {children}
-        </TabItem>
-      </Link>
+      <Special href={href} Icon={Icon} isActive={isActive} badge={badge} current={current}>
+        {children}
+      </Special>
     )
   }
   return (
@@ -67,8 +104,8 @@ export default function NavLink({ href, icon, variant = 'top', isExact = false, 
       className={cx(
         'state-layer inline-flex items-center rounded-pill',
         PILL[variant],
-        isMain ? 'bg-primary text-on-primary' : current,
-        isActive && !isMain && 'bg-accent-subtle',
+        current,
+        isActive && 'bg-accent-subtle',
       )}
     >
       {Icon && <Icon size={20} aria-hidden="true" />}

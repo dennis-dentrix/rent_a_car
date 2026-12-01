@@ -59,7 +59,7 @@ function Row({ item }) {
 /** A rounded group with hairline separators: settings, bookings, documents. */
 export default function InsetList({ items }) {
   return (
-    <ul className="divide-y divide-separator overflow-hidden rounded-card border border-separator bg-surface">
+    <ul className="divide-y divide-separator overflow-hidden rounded-panel border border-separator bg-surface">
       {items.map((item) => (
         <li key={item.id}>
           <Row item={item} />

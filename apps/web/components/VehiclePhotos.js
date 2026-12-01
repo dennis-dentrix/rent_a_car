@@ -12,16 +12,19 @@ import {
 } from '@/app/admin/car-actions'
 import Alert from '@/components/Alert'
 import Panel from '@/components/Panel'
+import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'
-import { uploadPicture } from '@/lib/upload'
+import { checkPicture, uploadPicture } from '@/lib/upload'
+import { useFileQueue } from '@/lib/use-file-queue'
 
 const text = copy.adminFleet.photos
 
-const send = (car, file) =>
+const sender = (car) => (file, onStage) =>
   uploadPicture(file, {
     maxBytes: MAX_VEHICLE_PHOTO_BYTES,
     request: (declaration) => requestPhotoUploadAction(car, declaration),
     save: (photo) => addPhotoAction(car, photo),
+    onStage,
   })
 
 function Photo({ photo, isCover, onRemove }) {
@@ -56,13 +59,16 @@ function AddTile({ isBusy, onPick }) {
     <li>
       <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-dashed border-separator bg-bg-grouped text-meta font-bold text-primary focus-within:ring-2 focus-within:ring-accent">
         <ImagePlus size={22} aria-hidden="true" />
-        {isBusy ? text.adding : text.add}
+        {text.add}
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple
           disabled={isBusy}
-          onChange={(event) => onPick([...event.target.files])}
+          onChange={(event) => {
+            onPick([...event.target.files])
+            event.target.value = ''
+          }}
           className="sr-only"
         />
       </label>
@@ -70,27 +76,26 @@ function AddTile({ isBusy, onPick }) {
   )
 }
 
-/** A car's photos: add several at once, or remove one. Each is checked by the server before it appears. */
-export default function VehiclePhotos({ car, photos }) {
+function useRemoval(car) {
   const [problem, setProblem] = useState(null)
-  const [isBusy, startWork] = useTransition()
-  const room = MAX_VEHICLE_PHOTOS - photos.length
-  const pick = (files) =>
-    startWork(async () => {
-      setProblem(null)
-      for (const file of files.slice(0, room)) {
-        const { error } = await attempt(() => send(car, file), { error: 'upload' })
-        if (error) return setProblem(text.errors[error])
-      }
-    })
+  const [isRemoving, startRemoving] = useTransition()
   const remove = (path) =>
-    startWork(async () => {
+    startRemoving(async () => {
       const result = await attempt(() => removePhotoAction(car, path))
       setProblem(result.error ?? null)
     })
+  return { problem, isRemoving, remove }
+}
+
+/** A car's photos: choose several, look them over, send them; or remove one. Each is checked by the server. */
+export default function VehiclePhotos({ car, photos }) {
+  const { problem, isRemoving, remove } = useRemoval(car)
+  const check = (file) => checkPicture(file, MAX_VEHICLE_PHOTO_BYTES)
+  const queue = useFileQueue({ check, send: sender(car) })
+  const room = MAX_VEHICLE_PHOTOS - photos.length
   return (
     <Panel title={text.title} hint={text.hint(MAX_VEHICLE_PHOTOS)}>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3" aria-busy={isRemoving || queue.isBusy}>
         {problem && <Alert tone="error" title={problem} />}
         {photos.length === 0 && <p className="text-cell text-label-2">{text.empty}</p>}
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -102,8 +107,11 @@ export default function VehiclePhotos({ car, photos }) {
               onRemove={() => remove(photo.path)}
             />
           ))}
-          {room > 0 && <AddTile isBusy={isBusy} onPick={pick} />}
+          {room > queue.items.length && (
+            <AddTile isBusy={queue.isBusy} onPick={(files) => queue.add(files, room)} />
+          )}
         </ul>
+        <FileQueue queue={queue} errors={text.errors} />
       </div>
     </Panel>
   )

@@ -45,3 +45,11 @@ export async function recordMilestoneAction(bookingId, step) {
 export async function markNoShowAction(bookingId) {
   return tap(bookingId, 'no-show')
 }
+
+/** Pins where the company is, or removes the pin with null. */
+export async function setPinAction(pin) {
+  const body = pin ?? { latitude: null, longitude: null }
+  const result = await adminSend('PATCH', '/operator/company', body)
+  if (!result.error) revalidatePath('/console/company')
+  return result
+}

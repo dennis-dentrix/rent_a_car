@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.js",
     "./brand": "./src/brand.js",
+    "./logger": "./src/logger.js",
     "./posts": "./src/posts.js"
   },
   "scripts": {

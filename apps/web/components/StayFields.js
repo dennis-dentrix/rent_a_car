@@ -1,7 +1,7 @@
 'use client'
 
-import DatesField from '@/components/DatesField'
 import SegmentedControl from '@/components/SegmentedControl'
+import StayEnds from '@/components/StayEnds'
 import { copy } from '@/copy/en'
 import { wantsChauffeur } from '@/lib/stay-query'
 
@@ -40,14 +40,12 @@ export default function StayFields({ car, query, trip, needsDates, onPicked }) {
   }
   return (
     <>
-      <div className="overflow-hidden rounded-card border border-separator bg-surface">
-        <DatesField
-          stay={stay}
-          onChange={change}
-          onDone={() => price(stay)}
-          error={needsDates ? text.needDates : ''}
-        />
-      </div>
+      <StayEnds
+        stay={stay}
+        onChange={change}
+        onDone={() => price(stay)}
+        error={needsDates ? text.needDates : ''}
+      />
       <DriverChoice car={car} query={query} onChange={(service) => price(stay, service)} />
     </>
   )

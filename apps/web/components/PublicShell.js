@@ -1,12 +1,14 @@
 import CustomerTabBar from '@/components/CustomerTabBar'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
+import SiteRail from '@/components/SiteRail'
 import { copy } from '@/copy/en'
 
 // Room for the fixed tab bar and the home indicator on phones.
-const TAB_CLEARANCE = 'pb-[calc(theme(spacing.tabbar)+env(safe-area-inset-bottom))] lg:pb-0'
+const TAB_CLEARANCE =
+  'pb-[calc(theme(spacing.tabbar)+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-rail'
 
-/** Public and account pages: header, content, footer, and the phone tab bar. */
+/** Public and account pages: the rail or the phone tab bar, the header, content, and footer. */
 export default function PublicShell({ suggestions, children }) {
   return (
     <div className={TAB_CLEARANCE}>
@@ -16,6 +18,7 @@ export default function PublicShell({ suggestions, children }) {
       >
         {copy.nav.skip}
       </a>
+      <SiteRail />
       <Header suggestions={suggestions} />
       <main
         id="main"

@@ -17,12 +17,10 @@ function PageLink({ href, label }) {
   )
 }
 
-// The header's pages with "How it works" before the last, so the group starts and ends as the header does.
-const hireItems = () => {
-  const links = [...topLinks]
-  links.splice(-1, 0, { href: '/#how', label: copy.nav.how })
-  return links.map((link) => <PageLink key={link.href} {...link} />)
-}
+const hireItems = () =>
+  [...topLinks, { href: '/#how', label: copy.nav.how }].map((link) => (
+    <PageLink key={link.href} {...link} />
+  ))
 
 const helpItems = () => [
   <AskButton key="ask" className={ITEM}>

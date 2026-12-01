@@ -18,13 +18,14 @@ const TONES = {
     bar: 'bg-tertiary',
     track: 'bg-fill',
   },
+  // The bright blue of the booking bar, for the one figure to look at.
   strong: {
-    card: 'bg-hero text-on-hero',
-    tile: 'bg-hero-glass text-on-hero',
+    card: 'bg-primary text-on-primary',
+    tile: 'bg-on-primary/20 text-on-primary',
     value: '',
-    note: 'text-on-hero-2',
-    bar: 'bg-on-hero',
-    track: 'bg-hero-glass',
+    note: 'text-on-primary',
+    bar: 'bg-on-primary',
+    track: 'bg-on-primary/20',
   },
 }
 

@@ -25,7 +25,6 @@ export const adminFleet = {
     hint: (max) =>
       `Up to ${max} photos, JPEG, PNG or WebP, 5 MB each. The first is the cover renters see.`,
     add: 'Add photos',
-    adding: 'Uploading',
     remove: 'Remove photo',
     cover: 'Cover',
     empty: 'No photos yet. Cars with photos are chosen more often.',
@@ -39,6 +38,22 @@ export const adminFleet = {
   bookingModes: {
     instant: 'Confirm at once',
     request: 'I accept or decline each request',
+  },
+  mileage: {
+    title: 'Mileage',
+    hint: 'Pickup and return readings are added for you. Readings are never edited; add a new one to correct.',
+    km: 'Kilometres on the odometer',
+    note: 'Note (needed if lower than before)',
+    add: 'Add reading',
+    saved: 'Reading added.',
+    unknown: 'No reading yet',
+    reading: (km) => `${km.toLocaleString('en-KE')} km`,
+    sources: {
+      opening: 'First reading',
+      pickup: 'Pickup',
+      return: 'Return',
+      manual: 'Entered by hand',
+    },
   },
   rate: {
     label: 'Daily rate (KES)',

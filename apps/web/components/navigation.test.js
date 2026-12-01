@@ -2,31 +2,30 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import Footer from '@/components/Footer'
-import Header from '@/components/Header'
+import SiteRail from '@/components/SiteRail'
 import TabBar from '@/components/TabBar'
-import { accountTab } from '@/lib/nav'
+import { accountTab, customerTabs, railItems } from '@/lib/nav'
 import ConsoleShell from '@/components/ConsoleShell'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
-// The header's controls need the browser and its providers; only the links matter here.
-vi.mock('@/components/AccountMenu', () => ({ default: () => null }))
-vi.mock('@/components/CurrencySelector', () => ({ default: () => null }))
-vi.mock('@/components/HeaderSearch', () => ({ default: () => null }))
+// The rail asks who is looking in the browser; only the links matter here.
 vi.mock('@/components/ThemeToggle', () => ({ default: () => null }))
 vi.mock('@/components/AskButton', () => ({ default: () => createElement('button') }))
 vi.mock('@/components/ConsentLink', () => ({ default: () => createElement('button') }))
+vi.mock('@/lib/use-who', () => ({ useWho: () => ({ who: null, hasHint: false }) }))
 vi.mock('@/components/SignOutForm', () => ({ default: () => null }))
 
 const items = [{ href: '/cars', label: 'Cars', icon: 'car' }]
 const html = (component, props) => renderToStaticMarkup(createElement(component, props))
 const tabBarEndsAt = (props) =>
   html(TabBar, { items, label: 'Main', ...props }).match(/(md|lg):hidden/)[1]
-const topLinksStartAt = (markup) => markup.match(/<nav[^>]*class="hidden [^"]*?(md|lg):flex/)[1]
+const railStartsAt = (markup) =>
+  markup.match(/<aside[^>]*class="[^"]*?hidden [^"]*?(md|lg):flex/)[1]
 
 // A width between the two would have no navigation at all, or two of them.
 describe('main navigation', () => {
-  it('hands over from the tab bar to the header links at one width', () => {
-    expect(tabBarEndsAt()).toBe(topLinksStartAt(html(Header, {})))
+  it('hands over from the tab bar to the site rail at one width', () => {
+    expect(tabBarEndsAt()).toBe(railStartsAt(html(SiteRail, {})))
   })
 
   it('hands over to the sidebar at one width in the operator and admin consoles', () => {
@@ -42,6 +41,17 @@ describe('the way into an account on a phone', () => {
     expect(accountTab({ home: '/console' }, true)).toMatchObject({ href: '/console' })
     expect(accountTab(null, true)).toMatchObject({ href: '/account' })
     expect(accountTab({ home: '/account' }, true)).toMatchObject({ href: '/account/bookings' })
+  })
+})
+
+describe('bookings in the navigation', () => {
+  it('are one tap away for a visitor, a renter, and a company, once each', () => {
+    for (const who of [null, { home: '/account' }, { home: '/console' }]) {
+      const home = who?.home ?? '/account'
+      for (const items of [railItems(who), customerTabs(who, false)]) {
+        expect(items.filter((item) => item.href === `${home}/bookings`)).toHaveLength(1)
+      }
+    }
   })
 })
 

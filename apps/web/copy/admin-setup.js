@@ -17,6 +17,7 @@ export const adminSetup = {
   create: 'Add',
   saved: 'Saved.',
   added: 'Added.',
+  addedCar: 'Car added. Open it to add photos.',
   more: 'Older entries',
   empty: 'Nothing here yet. Add the first one above.',
   switchedOff: 'Switched off',

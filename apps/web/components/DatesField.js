@@ -21,7 +21,8 @@ export function staySummary(stay) {
   )
 }
 
-function DatesSheet({ isOpen, onClose, stay, onChange }) {
+/** The date and time picker in its sheet. */
+export function DatesSheet({ isOpen, onClose, stay, onChange }) {
   return (
     <Sheet isOpen={isOpen} onClose={onClose} title={copy.search.datesTitle}>
       <StayPicker value={stay} onChange={onChange} />

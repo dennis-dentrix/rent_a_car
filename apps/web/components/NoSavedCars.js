@@ -1,0 +1,17 @@
+import { Heart } from 'lucide-react'
+import Button from '@/components/Button'
+import EmptyState from '@/components/EmptyState'
+import { copy } from '@/copy/en'
+
+const text = copy.liveCars
+
+export default function NoSavedCars() {
+  return (
+    <EmptyState
+      icon={Heart}
+      title={text.savedEmpty}
+      message={text.savedEmptyText}
+      action={<Button href="/cars">{text.allCars}</Button>}
+    />
+  )
+}

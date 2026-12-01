@@ -13,6 +13,13 @@ const REFUSALS = [
   'INVALID_STATUS_TRANSITION',
 ]
 
+// A failure the person cannot fix: not reached, or our fault, with the reference that finds it in the logs.
+function generalProblem({ error, reference }) {
+  if (error === 'UNREACHABLE') return copy.errors.unreachable
+  const general = copy.admin.bookings.errors.generic
+  return reference ? `${general} ${copy.errors.page.reference(reference)}` : general
+}
+
 /**
  * One change made by the signed-in admin. Resolves to { ok: true } or { error }, where the error is the API's own
  * plain sentence when it refused the change for a reason the admin can act on, and a general one otherwise. `fields`
@@ -23,7 +30,5 @@ export async function adminSend(method, path, body) {
   const result = await apiSend(method, path, { token, body })
   if (!result.error) return { ok: true, data: result.data }
   const message = REFUSALS.includes(result.error) ? result.message : null
-  const general =
-    result.error === 'UNREACHABLE' ? copy.errors.unreachable : copy.admin.bookings.errors.generic
-  return { error: message || general, fields: result.details }
+  return { error: message || generalProblem(result), fields: result.details }
 }

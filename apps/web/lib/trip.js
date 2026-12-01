@@ -2,19 +2,20 @@ import { CUSTOMER_DOCUMENT_TYPES, OVER_STATUSES, nairobiDate } from '@carvo/shar
 import { copy } from '@/copy/en'
 import { countDays } from '@/lib/calendar'
 
-const STATES = { uploaded: 'checking', verified: 'done', rejected: 'rejected' }
+// Every file still standing for a document. One whose upload failed never arrived, and a replaced one is history.
+const standing = (documents, type) =>
+  documents.filter(
+    (entry) => entry.type === type && entry.file_confirmed_at && entry.status !== 'replaced',
+  )
 
-// The newest file that really arrived. One whose upload failed has no confirmation and counts for nothing.
-const latest = (documents, type) =>
-  documents.filter((entry) => entry.type === type && entry.file_confirmed_at).at(-1)
-
-const documentTask = (documents, type) => {
-  const found = latest(documents, type)
-  return {
-    key: type,
-    state: found ? STATES[found.status] : 'todo',
-    reason: found?.rejection_reason ?? null,
-  }
+// Done only when every file standing is accepted; one refused file asks for another.
+function documentTask(documents, type) {
+  const files = standing(documents, type)
+  const refused = files.find((file) => file.status === 'rejected')
+  let state = files.every((file) => file.status === 'verified') ? 'done' : 'checking'
+  if (refused) state = 'rejected'
+  if (!files.length) state = 'todo'
+  return { key: type, state, reason: refused?.rejection_reason ?? null }
 }
 
 /** What the renter still has to do before pickup, each with how far it has got. */

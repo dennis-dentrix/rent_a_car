@@ -1,9 +1,9 @@
 import { MessageCircle } from 'lucide-react'
-import ApprovedBy from '@/components/ApprovedBy'
 import Assurances from '@/components/Assurances'
 import Button from '@/components/Button'
 import CarCover from '@/components/CarCover'
-import CarRatePrice from '@/components/CarRatePrice'
+import CarHeading from '@/components/CarHeading'
+import PriceLines from '@/components/PriceLines'
 import { copy } from '@/copy/en'
 import { carFactList, carName } from '@/lib/car-facts'
 import { withParams } from '@/lib/query'
@@ -51,19 +51,18 @@ export default function BookingSummary({ car, query }) {
   const isRequest = car.booking_mode === 'request'
   return (
     <aside className="flex flex-col gap-4">
-      <div className={`${PANEL} overflow-hidden shadow-1`}>
+      <div className={`${PANEL} p-4`}>
         <CarCover
           car={car}
           name={name}
           sizes="(min-width: 1024px) 384px, 100vw"
-          className="aspect-[16/10]"
+          className="aspect-[16/9] overflow-hidden rounded-card"
         />
-        <div className="flex flex-col gap-3 p-5">
-          <h2 className="text-title-2">{name}</h2>
-          <ApprovedBy name={car.operator_name} />
+        <div className="flex flex-col gap-4 pt-4">
+          <CarHeading car={car} />
           <CarFacts car={car} />
           {car.description && <p className="text-callout text-label-2">{car.description}</p>}
-          <CarRatePrice car={car} hasChauffeur={wantsChauffeur(query)} />
+          <PriceLines car={car} hasChauffeur={wantsChauffeur(query)} />
           <Button
             href={withParams('/account/messages/new', { car: car.id, ...carriedChoices(query) })}
             variant="tonal"

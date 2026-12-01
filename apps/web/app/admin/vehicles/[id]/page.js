@@ -12,8 +12,17 @@ export default async function AdminVehiclePage({ params }) {
   const { token } = await requireAdmin()
   const { data: vehicle, error } = orNotFound(await adminGet(`/staff/vehicles/${id}`, token))
   if (error) return <Alert tone="error" title={copy.admin.loadError} />
-  const refs = await loadRefs('admin', registryFor('admin').vehicles.needs, token)
+  const [refs, readings] = await Promise.all([
+    loadRefs('admin', registryFor('admin').vehicles.needs, token),
+    adminGet(`/admin/vehicles/${id}/odometer`, token),
+  ])
   return (
-    <VehicleDetail vehicle={vehicle} scope="admin" backHref="/admin/setup/vehicles" refs={refs} />
+    <VehicleDetail
+      vehicle={vehicle}
+      scope="admin"
+      backHref="/admin/setup/vehicles"
+      refs={refs}
+      readings={readings.data ?? []}
+    />
   )
 }

@@ -62,10 +62,17 @@ export const removeVehiclePhotoSchema = z.strictObject({ storage_path: photoPath
 
 export const createVehicleSchema = z.strictObject(vehicleFields)
 
+/** A mileage reading entered by hand. One that goes backwards needs the note. */
+export const addOdometerSchema = z.strictObject({
+  km: z.number().int().min(0).max(5_000_000),
+  note: z.string().trim().max(500).optional(),
+})
+
 /** Any of the vehicle fields, plus status. At least one must be sent. */
 export const updateVehicleSchema = z
   .strictObject({
-    ...z.object(vehicleFields).partial().shape,
+    // Mileage changes only by adding a reading (`addOdometerSchema`).
+    ...z.object(vehicleFields).omit({ mileage_km: true }).partial().shape,
     status: z.enum(VEHICLE_STATUSES).optional(),
   })
   .refine(...hasAtLeastOneField)

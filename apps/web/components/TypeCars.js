@@ -1,4 +1,4 @@
-import LiveCarCard from '@/components/LiveCarCard'
+import CarCard from '@/components/CarCard'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
 
@@ -10,7 +10,7 @@ export default function TypeCars({ name, cars }) {
       <SectionHeading title={copy.liveCars.ofType(name)} />
       <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {cars.map((car) => (
-          <LiveCarCard key={car.id} car={car} />
+          <CarCard key={car.id} car={car} />
         ))}
       </ul>
     </section>

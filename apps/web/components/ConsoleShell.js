@@ -14,7 +14,7 @@ import { copy } from '@/copy/en'
 function Brand({ href, area }) {
   return (
     <Link href={href} className="flex min-w-0 items-center gap-3">
-      <Logo variant="tile" size={36} />
+      <Logo variant="mark" size={36} />
       <span className="flex min-w-0 flex-col">
         <span className="text-section">{brand.name}</span>
         <span className="truncate text-meta text-label-2">{area}</span>

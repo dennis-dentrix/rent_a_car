@@ -41,22 +41,50 @@ function Group({ title, children }) {
   )
 }
 
-// A row of choices where exactly one is on.
-function Segments({ name, params, options }) {
+const SEGMENT =
+  'justify-center whitespace-nowrap rounded-control border px-3 text-footnote font-semibold'
+
+// How a choice looks: a pill in a row, or a line with a radio mark.
+const LOOKS = {
+  segments: {
+    list: 'flex flex-wrap gap-2',
+    link: (isOn) =>
+      cx(
+        SEGMENT,
+        isOn
+          ? 'border-primary bg-primary text-on-primary'
+          : 'border-separator bg-surface text-label-2',
+      ),
+  },
+  radios: {
+    list: 'flex flex-col',
+    link: (isOn) => cx('gap-3 text-body', isOn && 'font-semibold'),
+    mark: (isOn) => (
+      <span
+        className={cx(
+          'size-5 shrink-0 rounded-pill border',
+          isOn ? 'border-[6px] border-primary' : 'border-label-3/40',
+        )}
+      />
+    ),
+  },
+}
+
+// Choices where exactly one is on.
+function Choices({ name, params, options, look }) {
+  const { list, link, mark } = LOOKS[look]
   return (
-    <ul className="flex flex-wrap gap-1 rounded-control bg-fill p-1">
+    <ul className={list}>
       {options.map((option) => {
         const isOn = (params[name] ?? '') === option.value
         return (
-          <li key={option.value || 'any'} className="flex-1">
+          <li key={option.value || 'any'}>
             <Link
               href={withParams('/cars', { ...params, [name]: option.value })}
               aria-current={isOn ? 'true' : undefined}
-              className={cx(
-                'flex min-h-touch items-center justify-center whitespace-nowrap rounded-control px-2 text-footnote font-semibold',
-                isOn ? 'bg-surface text-primary shadow-1' : 'text-label-2',
-              )}
+              className={cx('flex min-h-touch items-center', link(isOn))}
             >
+              {mark?.(isOn)}
               {option.label}
               <LinkPending size={14} className="ml-1" />
             </Link>
@@ -142,7 +170,7 @@ function RailBody({ facets, params }) {
     <div className="flex flex-col gap-4 p-4">
       <WordSearch params={params} />
       <Group title={text.driver}>
-        <Segments name="service" params={params} options={DRIVERS} />
+        <Choices look="segments" name="service" params={params} options={DRIVERS} />
       </Group>
       {highest > lowest && (
         <Group title={text.price}>
@@ -153,10 +181,10 @@ function RailBody({ facets, params }) {
         <Types facets={facets} params={params} />
       </Group>
       <Group title={text.gearbox}>
-        <Segments name="gear" params={params} options={GEARBOXES} />
+        <Choices look="radios" name="gear" params={params} options={GEARBOXES} />
       </Group>
       <Group title={text.fuel}>
-        <Segments name="fuel" params={params} options={FUELS} />
+        <Choices look="radios" name="fuel" params={params} options={FUELS} />
       </Group>
     </div>
   )
@@ -177,12 +205,9 @@ export default function FilterRail({ facets, params: { cursor, ...params } }) {
         </summary>
         <RailBody facets={facets} params={params} />
       </details>
-      <div className="hidden overflow-hidden rounded-panel border border-separator bg-surface shadow-1 lg:block">
-        <div className="flex items-center justify-between bg-bg-grouped px-5 py-3">
-          <h2 className="flex items-center gap-2 text-headline">
-            <SlidersHorizontal size={18} aria-hidden="true" />
-            {text.title}
-          </h2>
+      <div className="hidden overflow-hidden rounded-panel border border-separator bg-surface lg:block">
+        <div className="flex items-center justify-between px-4 pt-4">
+          <h2 className="flex items-center gap-2 text-headline">{text.by}</h2>
           <Link href={cleared(params)} className="text-footnote font-semibold text-primary">
             {text.reset}
           </Link>

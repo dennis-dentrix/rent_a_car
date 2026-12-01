@@ -1,6 +1,6 @@
 'use server'
 
-import { bookingResponseSchema, quoteResponseSchema } from '@carvo/shared'
+import { bookingResponseSchema, createReviewSchema, quoteResponseSchema } from '@carvo/shared'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -55,4 +55,20 @@ export async function bookCarAction(_state, formData) {
 export async function markBookingSeenAction(id) {
   const token = readTokens(await cookies()).accessToken
   await apiSend('POST', `/bookings/${encodeURIComponent(id)}/seen`, { token })
+}
+
+/** Saves the renter's rating of a hire that has ended. */
+export async function reviewAction(_state, formData) {
+  const id = String(formData.get('booking_id') ?? '')
+  const comment = String(formData.get('comment') ?? '').trim()
+  const rating = Number(formData.get('rating'))
+  const values = { comment }
+  const input = createReviewSchema.safeParse({ rating, ...(comment ? { comment } : {}) })
+  if (!input.success) return { error: copy.reviews.needRating, values }
+  const token = readTokens(await cookies()).accessToken
+  const path = `/bookings/${encodeURIComponent(id)}/review`
+  const result = await apiSend('POST', path, { token, body: input.data })
+  if (result.error) return { error: result.message ?? refusalText(result.error), values }
+  revalidatePath(`/account/bookings/${id}`)
+  return { status: 'saved' }
 }

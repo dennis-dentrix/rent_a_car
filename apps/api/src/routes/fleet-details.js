@@ -1,12 +1,15 @@
 import {
+  addOdometerSchema,
   addVehiclePhotoSchema,
   createAgreementSchema,
   createTrackerSchema,
   createVehiclePhotoUploadSchema,
+  listQuerySchema,
   removeVehiclePhotoSchema,
   updateTrackerSchema,
 } from '@carvo/shared'
 import { handle } from '../middleware/respond.js'
+import { addReading, listReadings } from '../services/odometer.js'
 import { createAgreement } from '../services/owners.js'
 import { addTracker, updateTracker } from '../services/trackers.js'
 import { addPhoto, createPhotoUpload, removePhoto } from '../services/vehicle-photos.js'
@@ -39,12 +42,28 @@ function mountVehiclePhotos(router) {
   )
 }
 
+// A car's mileage: its readings, and one more entered by hand.
+function mountOdometer(router) {
+  router.get(
+    '/vehicles/:id/odometer',
+    handle((req) => listReadings(req.auth.db, req.params.id, listQuerySchema.parse(req.query))),
+  )
+  router.post(
+    '/vehicles/:id/odometer',
+    handle(async (req) => ({
+      data: await addReading(req.auth.db, req.params.id, addOdometerSchema.parse(req.body)),
+      status: 201,
+    })),
+  )
+}
+
 /**
  * The parts of a vehicle that hang off it: its trackers, and the agreement that ties it to an owner. The same for the
  * admin and for an operator, and Row Level Security decides whose vehicles each may touch.
  */
 export function mountFleetDetails(router) {
   mountVehiclePhotos(router)
+  mountOdometer(router)
   router.post(
     '/vehicles/:id/trackers',
     handle(async (req) => ({

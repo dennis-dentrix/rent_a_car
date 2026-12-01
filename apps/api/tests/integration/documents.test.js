@@ -46,11 +46,18 @@ describe('a customer uploads a document', () => {
     expect(status).toBe(400)
   })
 
-  it('replaces an earlier copy that was never reviewed', async () => {
-    const first = await uploadDocument(accounts.customer)
+  it('keeps every file waiting for review, and replaces only a refused one', async () => {
+    const statusOf = async ({ id }) =>
+      (await db.query('select status from documents where id = $1', [id])).rows[0].status
+    const front = await uploadDocument(accounts.customer)
+    const back = await uploadDocument(accounts.customer)
+    expect([await statusOf(front), await statusOf(back)]).toEqual(['uploaded', 'uploaded'])
+    await db.query(
+      "update documents set status = 'rejected', rejection_reason = 'Blurred' where id = $1",
+      [front.id],
+    )
     await uploadDocument(accounts.customer)
-    const { rows } = await db.query('select status from documents where id = $1', [first.id])
-    expect(rows[0].status).toBe('replaced')
+    expect([await statusOf(front), await statusOf(back)]).toEqual(['replaced', 'uploaded'])
   })
 })
 

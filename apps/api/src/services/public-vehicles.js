@@ -28,6 +28,27 @@ async function withClasses(db, cars) {
   }))
 }
 
+// What a view holds for each car, as a Map of car id to the rest of its row. One query for any number of cars.
+async function byCar(db, view, ids) {
+  const rows = unwrap(await db.from(view).select('*').in('vehicle_id', ids))
+  return new Map(rows.map(({ vehicle_id: id, ...rest }) => [id, rest]))
+}
+
+// Each car with its class, its company's pinned place, and what renters rated it, where there are any.
+async function shownCars(db, cars) {
+  const ids = cars.map((car) => car.id)
+  const [classed, pins, ratings] = await Promise.all([
+    withClasses(db, cars),
+    byCar(db, 'public_car_pins', ids),
+    byCar(db, 'public_car_ratings', ids),
+  ])
+  return classed.map((car) => ({
+    ...car,
+    pin: pins.get(car.id) ?? null,
+    rating: ratings.get(car.id) ?? null,
+  }))
+}
+
 // Settings are not readable by guests, so this one rule is read for them.
 const minimumHire = () =>
   withServiceRole('read_minimum_hire', async (admin) =>
@@ -51,7 +72,7 @@ export async function listPublicVehicles(db, { limit, cursor, sort = 'newest', .
     : db.from('public_vehicles').select(COLUMNS)
   const { query } = await narrowCars(db, cars, filters)
   const page = await listPage(query, { limit, cursor, order: VEHICLE_ORDERS[sort] })
-  const shown = await withClasses(db, page.data)
+  const shown = await shownCars(db, page.data)
   return { ...page, data: stay.from ? await withStayTotals(shown, stay) : shown }
 }
 
@@ -61,7 +82,7 @@ const isFree = async (db, id, { from, to }) =>
 /** One car renters may see, with its stay when dates are given. A car that is not listed is not found. */
 export async function getPublicVehicle(db, id, stay) {
   if (stay.from) assertStartNotInPast('from', stay.from)
-  const [car] = await withClasses(db, [await findOne(db, 'public_vehicles', COLUMNS, id)])
+  const [car] = await shownCars(db, [await findOne(db, 'public_vehicles', COLUMNS, id)])
   if (!stay.from) return car
   const [[priced], free] = await Promise.all([withStayTotals([car], stay), isFree(db, id, stay)])
   return { ...priced, is_free: free }

@@ -16,8 +16,10 @@ function Pill({ isSelected, onClick, children }) {
       aria-pressed={isSelected}
       onClick={onClick}
       className={cx(
-        'inline-flex min-h-touch items-center whitespace-nowrap md:min-h-row rounded-pill px-3.5 text-meta font-semibold transition-transform duration-fast active:scale-[0.97]',
-        isSelected ? 'bg-primary text-on-primary' : 'bg-bg-grouped text-label-2 hover:bg-fill',
+        'inline-flex min-h-touch items-center whitespace-nowrap rounded-control border px-3.5 text-meta font-semibold transition-transform duration-fast active:scale-[0.97] md:min-h-row',
+        isSelected
+          ? 'border-primary bg-primary text-on-primary'
+          : 'border-separator bg-surface text-label-2 hover:bg-fill',
       )}
     >
       {children}
@@ -30,7 +32,7 @@ export default function TableToolbar({ query, onQuery, onAdd, pills, filter, onF
   return (
     <div className="flex flex-col gap-3 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="flex min-h-compact w-full items-center gap-2 rounded-control bg-bg-grouped px-3 focus-within:ring-2 focus-within:ring-accent md:w-80">
+        <label className="flex min-h-compact w-full items-center gap-2 rounded-control bg-fill px-3 focus-within:ring-2 focus-within:ring-accent md:w-80">
           <Search size={16} className="text-label-2" aria-hidden="true" />
           <span className="sr-only">{text.search}</span>
           <input

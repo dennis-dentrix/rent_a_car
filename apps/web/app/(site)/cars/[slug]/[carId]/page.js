@@ -7,9 +7,11 @@ import CarSpecs from '@/components/CarSpecs'
 import JsonLd from '@/components/JsonLd'
 import LoadError from '@/components/LoadError'
 import CarStickyBook from '@/components/CarStickyBook'
+import CompanyMap from '@/components/CompanyMap'
+import CarReviews from '@/components/CarReviews'
 import { copy } from '@/copy/en'
 import { carName } from '@/lib/car-facts'
-import { getVehicle } from '@/lib/catalogue'
+import { getCarReviews, getVehicle } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'
 import { pageMetadata } from '@/lib/seo'
 import { currentQuery, stayRequest } from '@/lib/stay-query'
@@ -64,7 +66,10 @@ function CarSignals({ car }) {
 export default async function CarPage({ params, searchParams }) {
   const { slug, carId } = await params
   const query = currentQuery(await searchParams, new Date())
-  const { data: car, error } = await getVehicle(carId, stayRequest(query))
+  const [{ data: car, error }, reviews] = await Promise.all([
+    getVehicle(carId, stayRequest(query)),
+    getCarReviews(carId),
+  ])
   if (error === 'NOT_FOUND' || error === 'VALIDATION_FAILED') notFound()
   if (error) return <LoadError text={text} href={`/cars/${slug}/${carId}`} />
   // A car has one address, under its own type.
@@ -85,6 +90,8 @@ export default async function CarPage({ params, searchParams }) {
         </div>
         <div className="flex min-w-0 flex-col gap-8">
           <CarSpecs car={car} />
+          {car.pin && <CompanyMap pin={car.pin} name={car.operator_name} />}
+          {car.rating && <CarReviews reviews={reviews.data ?? []} />}
         </div>
       </div>
       <CarStickyBook car={car} query={query} />

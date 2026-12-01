@@ -15,13 +15,6 @@ function siteTiles(home) {
   ]
 }
 
-const ICONS = {
-  '/car-hire': 'car',
-  '/transfers': 'places',
-  '/events': 'calendar',
-  '/cars': 'fleet',
-}
-
 // The side list takes one flat list, each page naming its section.
 const inGroup = (group, pages) => pages.map((page) => ({ ...page, group }))
 
@@ -31,7 +24,7 @@ export const siteMenu = (home) => ({
   items: [
     ...inGroup(
       text.hire,
-      topLinks.map((link) => entry(link.href, link.label, ICONS[link.href])),
+      topLinks.map((link) => entry(link.href, link.label, 'fleet')),
     ),
     ...inGroup(text.more, [
       entry('/blog', text.guides, 'guides'),

@@ -2,6 +2,7 @@ import CtaBand from '@/components/CtaBand'
 import Faq from '@/components/Faq'
 import HomeCars from '@/components/HomeCars'
 import JsonLd from '@/components/JsonLd'
+import ReasonsToHire from '@/components/ReasonsToHire'
 import SearchHero, { SEARCH_ID } from '@/components/SearchHero'
 import SeoIntro from '@/components/SeoIntro'
 import StickySearchCta from '@/components/StickySearchCta'
@@ -20,6 +21,7 @@ export default async function HomePage() {
     <div className="flex flex-col gap-16 md:gap-20">
       <SearchHero hero={{}} search={search} />
       <HomeCars cars={vehicles.data ?? []} />
+      <ReasonsToHire />
       <TrustPoints />
       <Faq />
       <SeoIntro />

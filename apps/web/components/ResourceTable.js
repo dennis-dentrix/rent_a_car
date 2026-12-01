@@ -7,6 +7,7 @@ import Drawer from '@/components/Drawer'
 import ResourceForm from '@/components/ResourceForm'
 import TableCell from '@/components/TableCell'
 import TableToolbar from '@/components/TableToolbar'
+import { useToast } from '@/components/Toast'
 import { copy } from '@/copy/en'
 import { filterPills, visibleRows } from '@/lib/table-rows'
 
@@ -48,6 +49,32 @@ function tableColumns(columns, onEdit) {
   return [...shown, { ...action, render: (item) => <RowActions item={item} onEdit={onEdit} /> }]
 }
 
+// A new record closes the drawer and is confirmed in passing; it is already in the table behind.
+function useAddedNotice(resource, close) {
+  const toast = useToast()
+  return () => {
+    close()
+    toast(resource === 'vehicles' ? copy.adminSetup.addedCar : copy.adminSetup.added)
+  }
+}
+
+// The form for a new record, or for the one being edited.
+function EditDrawer({ editing, onClose, formProps }) {
+  const added = useAddedNotice(formProps?.resource, onClose)
+  const isNew = editing === 'new'
+  return (
+    <Drawer
+      isOpen={editing !== null}
+      onClose={onClose}
+      title={isNew ? text.add : (editing?.title ?? '')}
+    >
+      {editing !== null && (
+        <ResourceForm row={isNew ? null : editing.row} onAdded={added} {...formProps} />
+      )}
+    </Drawer>
+  )
+}
+
 /**
  * The records of one kind as a searchable table, with a drawer that adds a record or edits one. `items` are the rows
  * already summed up by the server; `formProps` is what the form needs, and without it the table only reads.
@@ -57,7 +84,6 @@ export default function ResourceTable({ items, columns, filters = [], formProps 
   const [filter, setFilter] = useState('all')
   const [editing, setEditing] = useState(null)
   const rows = visibleRows(items, { query, filter })
-  const isNew = editing === 'new'
   return (
     <div className="overflow-hidden rounded-panel border border-separator bg-surface shadow-1">
       <TableToolbar
@@ -81,13 +107,7 @@ export default function ResourceTable({ items, columns, filters = [], formProps 
       <p className="border-t border-separator bg-bg-grouped px-5 py-2.5 text-meta text-label-2">
         {text.showing(rows.length, items.length)}
       </p>
-      <Drawer
-        isOpen={editing !== null}
-        onClose={() => setEditing(null)}
-        title={isNew ? text.add : (editing?.title ?? '')}
-      >
-        {editing !== null && <ResourceForm row={isNew ? null : editing.row} {...formProps} />}
-      </Drawer>
+      <EditDrawer editing={editing} onClose={() => setEditing(null)} formProps={formProps} />
     </div>
   )
 }

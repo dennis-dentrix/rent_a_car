@@ -21,17 +21,26 @@ const declare = (photo) => ({ kind: 'photo', content_type: photo.type, size_byte
  * Shrinks and uploads the photos, then saves the report. Resolves to { id }, or { error } with 'unreadable' or
  * 'upload', or { message } with the server's own reason.
  */
-export async function submitInspection(formData, { bookingId, type, photos }) {
+export async function submitInspection(formData, { bookingId, type, photos, onStage }) {
+  onStage?.('preparing')
   const small = await Promise.all(photos.map(shrink)).catch(() => null)
   if (!small) return { error: 'unreadable' }
   const links = await requestInspectionUploadsAction(bookingId, small.map(declare))
   if (links.error) return { message: links.error }
-  const sent = await Promise.all(links.data.map((link, i) => sendToLink(link, small[i])))
+  let done = 0
+  const sendOne = async (link, i) => {
+    const isSent = await sendToLink(link, small[i])
+    onStage?.('uploading', (done += isSent ? 1 : 0), small.length)
+    return isSent
+  }
+  onStage?.('uploading', 0, small.length)
+  const sent = await Promise.all(links.data.map(sendOne))
   if (!sent.every(Boolean)) return { error: 'upload' }
   const files = links.data.map((link, i) => ({
     ...declare(small[i]),
     storage_path: link.storage_path,
   }))
+  onStage?.('saving')
   const saved = await createInspectionAction(buildReport(formData, { bookingId, type, files }))
   return saved.error ? { message: saved.error } : { id: saved.data.id }
 }

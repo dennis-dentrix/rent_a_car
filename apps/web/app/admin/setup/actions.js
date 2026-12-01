@@ -24,7 +24,8 @@ export async function saveResourceAction(_state, formData) {
   const result = id
     ? await adminSend('PATCH', paths.edit(id), body)
     : await adminSend('POST', paths.create(parent), body)
-  if (result.error) return { error: text.errors.generic, fields: result.fields, at: Date.now() }
+  // The refusal's own sentence: what to fix, that the server was not reached, or a reference to quote.
+  if (result.error) return { error: result.error, fields: result.fields, at: Date.now() }
   revalidatePath(paths.page(parent))
   return { status: id ? 'saved' : 'added', at: Date.now() }
 }

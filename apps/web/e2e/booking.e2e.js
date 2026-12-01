@@ -60,6 +60,7 @@ test.describe('on a wide screen', () => {
     await page.locator(`a[href^="/cars?"][href*="car=${car}"]`).filter({ visible: true }).click()
 
     const panel = page.getByRole('complementary', { name: /Toyota Axio/ })
+    await panel.locator(`a[href^="/book/${car}"]`).scrollIntoViewIfNeeded()
     await expect(panel.locator(`a[href^="/book/${car}"]`)).toBeVisible()
     await expect(page).toHaveURL(new RegExp(`car=${car}`))
   })
@@ -81,4 +82,17 @@ test('the cars are one tap from the home page and on the first screen', async ({
   await expect(
     page.locator(`a[href^="/cars/executive-sedan/${car}"]`).filter({ visible: true }),
   ).toBeInViewport()
+})
+
+test('a saved car is kept on the saved list', async ({ page }) => {
+  await page.goto('/cars')
+  const card = page
+    .locator('li')
+    .filter({ has: page.locator(`a[href^="/cars/executive-sedan/${car}"]`) })
+  await card.getByRole('button', { name: /^Save the/ }).click()
+  await page.goto('/cars?saved=1')
+  await expect(page.getByRole('heading', { name: 'Saved cars' })).toBeVisible()
+  await expect(
+    page.locator(`a[href^="/cars/executive-sedan/${car}"]`).filter({ visible: true }),
+  ).toBeVisible()
 })

@@ -14,9 +14,9 @@ describe('what is left to do before pickup', () => {
     expect(states([], { signature: null })).toEqual(['todo', 'todo', 'todo'])
   })
 
-  it('follows the newest file that arrived', () => {
+  it('counts only files that arrived and still stand', () => {
     const documents = [
-      file('national_id', 'rejected'),
+      file('national_id', 'replaced'),
       file('national_id', 'uploaded'),
       file('driving_licence', 'uploaded', null),
     ]
@@ -25,6 +25,13 @@ describe('what is left to do before pickup', () => {
       'todo',
       'done',
     ])
+  })
+
+  it('is done only when every file of a document is accepted', () => {
+    const licence = (...all) => states(all.map((status) => file('driving_licence', status)))[1]
+    expect(licence('verified', 'uploaded')).toBe('checking')
+    expect(licence('verified', 'rejected')).toBe('rejected')
+    expect(licence('verified', 'verified')).toBe('done')
   })
 })
 

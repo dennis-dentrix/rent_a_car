@@ -10,6 +10,7 @@ import MyInspections from '@/components/MyInspections'
 import PickupChecklist from '@/components/PickupChecklist'
 import StatusBadge from '@/components/StatusBadge'
 import TripOverview from '@/components/TripOverview'
+import TripRating from '@/components/TripRating'
 import TripTasks from '@/components/TripTasks'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
@@ -38,7 +39,7 @@ function Heading({ booking }) {
   return (
     <header className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-display md:text-display-lg">{booking.reference}</h1>
+        <h1 className="text-display">{booking.reference}</h1>
         <StatusBadge status={booking.status} />
       </div>
       {soon && <p className="text-title-2 text-primary">{soon}</p>}
@@ -60,6 +61,7 @@ function Progress({ booking, agreement, reports }) {
         <BookingJourney journey={booking.journey} forRenter />
       </section>
       {isPreparing && <PickupChecklist />}
+      <TripRating booking={booking} />
       {reports.length > 0 && <MyInspections reports={reports} />}
     </div>
   )

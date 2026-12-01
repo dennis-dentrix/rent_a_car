@@ -1,10 +1,11 @@
 import { Car } from 'lucide-react'
 import AskButton from '@/components/AskButton'
 import Button from '@/components/Button'
+import CarCard from '@/components/CarCard'
 import CarPanel from '@/components/CarPanel'
+import DistanceButton from '@/components/DistanceButton'
 import EmptyState from '@/components/EmptyState'
 import FilterRail from '@/components/FilterRail'
-import ResultCard from '@/components/ResultCard'
 import ResultsGrid from '@/components/ResultsGrid'
 import SortSelect from '@/components/SortSelect'
 import { copy } from '@/copy/en'
@@ -35,7 +36,7 @@ function NoCars() {
 // How many were found, where one page holds them all; otherwise only that these are cars.
 function heading({ cars, params, page }) {
   if (page.next || params.cursor) return copy.cars.title
-  return params.start ? text.availableFor(cars.length) : text.count(cars.length)
+  return params.start ? text.availableFor(cars.length) : text.toRent(cars.length)
 }
 
 // The way to the next page of results, and back to the first.
@@ -60,7 +61,7 @@ function Results({ cars, params, panel }) {
   return (
     <ResultsGrid isBesidePanel={Boolean(panel)}>
       {cars.map((car) => (
-        <ResultCard
+        <CarCard
           key={car.id}
           car={car}
           choices={carriedChoices(params)}
@@ -81,15 +82,18 @@ export default function LiveCars({ cars, facets, params, page, panel }) {
   return (
     <div
       className={cx(
-        'grid gap-6 lg:grid-cols-[18rem_1fr] lg:items-start',
-        panel && 'wide:grid-cols-[15rem_20rem_1fr]',
+        'grid gap-6 lg:grid-cols-[16rem_1fr] lg:items-start',
+        panel && 'xl:grid-cols-[15rem_21rem_1fr]',
       )}
     >
       <FilterRail facets={facets} params={params} />
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-title-2">{heading({ cars, params, page })}</h2>
-          <SortSelect params={params} />
+          <div className="flex flex-wrap items-center gap-2">
+            {cars.some((car) => car.pin) && <DistanceButton />}
+            <SortSelect params={params} />
+          </div>
         </div>
         {cars.length === 0 && <NoCars />}
         <Results cars={cars} params={params} panel={panel} />

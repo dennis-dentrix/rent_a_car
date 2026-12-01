@@ -50,6 +50,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_ANON_KEY: local.SUPABASE_ANON_KEY,
         NEXT_PUBLIC_MEDIA_BASE_URL: `${local.SUPABASE_URL}/storage/v1/object/public/${local.R2_PUBLIC_BUCKET}`,
         NEXT_PUBLIC_POSTHOG_KEY: '',
+        NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY: '',
       },
     },
   ],

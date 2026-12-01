@@ -14,8 +14,7 @@ function Action({ task, bookingId }) {
       </Button>
     )
   }
-  if (task.state === 'done') return null
-  const label = task.state === 'todo' ? text.upload : text.replace
+  const label = { todo: text.upload, rejected: text.replace }[task.state] ?? text.addFile
   return <DocumentUpload bookingId={bookingId} type={task.key} label={label} />
 }
 

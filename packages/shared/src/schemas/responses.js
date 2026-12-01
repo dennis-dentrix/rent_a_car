@@ -11,6 +11,8 @@ export const carResponseSchema = z.looseObject({
   daily_rate_kes: kes.nullish(),
   total_kes: kes.optional(),
   is_free: z.boolean().optional(),
+  pin: z.looseObject({ latitude: z.number(), longitude: z.number() }).nullish(),
+  rating: z.looseObject({ average: z.number(), count: z.int() }).nullish(),
 })
 export const carListResponseSchema = z.array(carResponseSchema)
 export const quoteResponseSchema = z.looseObject({ id: z.string(), total_kes: kes })
@@ -54,3 +56,6 @@ export const tripResponseSchema = z.looseObject({
   documents: z.array(z.looseObject({ type: z.string(), status: z.string() })),
   payments: z.array(z.looseObject({ status: z.string(), amount_kes: kes })),
 })
+export const reviewListResponseSchema = z.array(
+  z.looseObject({ id: z.string(), rating: z.int().min(1).max(5), comment: z.string().nullable() }),
+)

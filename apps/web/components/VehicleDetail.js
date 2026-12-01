@@ -4,6 +4,7 @@ import AdminPage from '@/components/AdminPage'
 import EditRecord from '@/components/EditRecord'
 import VehicleFacts from '@/components/VehicleFacts'
 import InsetList from '@/components/InsetList'
+import Mileage from '@/components/Mileage'
 import ResourceForm from '@/components/ResourceForm'
 import ResourceList from '@/components/ResourceList'
 import VehiclePhotos from '@/components/VehiclePhotos'
@@ -88,7 +89,7 @@ function Trackers({ vehicle, scope }) {
  * One car: everything about it with an edit drawer, its photos, trackers and owner agreements. `refs` are the choices
  * the edit form offers.
  */
-export default function VehicleDetail({ vehicle, scope, backHref, refs }) {
+export default function VehicleDetail({ vehicle, scope, backHref, refs, readings }) {
   const { fields } = registryFor(scope).vehicles
   const name = carName(vehicle, text.noMake)
   const car = { scope, vehicleId: vehicle.id }
@@ -117,6 +118,7 @@ export default function VehicleDetail({ vehicle, scope, backHref, refs }) {
       <BackLink href={backHref}>← {text.vehicle.back}</BackLink>
       <VehiclePhotos car={car} photos={toPhotos(vehicle.photo_paths)} />
       <VehicleFacts vehicle={vehicle} car={car} />
+      <Mileage car={car} current={vehicle.mileage_km} readings={readings} />
       <Trackers vehicle={vehicle} scope={scope} />
       <Agreements vehicle={vehicle} scope={scope} />
       <p className="text-footnote text-label-3">{text.vehicle.sensitive}</p>

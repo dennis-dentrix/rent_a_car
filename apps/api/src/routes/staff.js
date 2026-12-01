@@ -14,6 +14,7 @@ import {
   reviewDocumentSchema,
   staffBookingsQuerySchema,
   updateBookingStatusSchema,
+  moderateReviewSchema,
 } from '@carvo/shared'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
@@ -37,11 +38,19 @@ import {
   listStaffBookings,
 } from '../services/staff-bookings.js'
 import { getVehicle, listVehicles } from '../services/vehicles.js'
+import { moderateReview } from '../services/reviews.js'
 
 // Staff and admin only.
 export const staffRouter = Router()
 staffRouter.use(requireRoles('staff', 'admin'))
 staffRouter.param('id', idParam)
+
+staffRouter.patch(
+  '/reviews/:id',
+  handle(async (req) => ({
+    data: await moderateReview(req.auth.db, req.params.id, moderateReviewSchema.parse(req.body)),
+  })),
+)
 
 staffRouter.get(
   '/vehicles',

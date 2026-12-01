@@ -1,33 +1,34 @@
 'use client'
 
-import { attempt } from '@/lib/attempt'
-import { useRef, useState } from 'react'
-import { DOCUMENT_CONTENT_TYPES } from '@carvo/shared'
+import { useRef } from 'react'
+import { DOCUMENT_CONTENT_TYPES, MAX_DOCUMENT_FILES } from '@carvo/shared'
 import Button from '@/components/Button'
+import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'
-import { uploadDocument } from '@/lib/document-upload'
+import { checkDocument, uploadDocument } from '@/lib/document-upload'
+import { useFileQueue } from '@/lib/use-file-queue'
 
 const text = copy.trip
 
-/** One button to send a file. Choosing it sends it at once: there is nothing else to fill in. */
+/**
+ * Choose one or several files for a document (such as both sides of a licence), look them over, then send them.
+ */
 export default function DocumentUpload({ bookingId, type, label }) {
   const input = useRef(null)
-  const [state, setState] = useState({ isBusy: false, error: '' })
-  const choose = async (event) => {
-    const file = event.target.files[0]
-    if (!file) return
-    setState({ isBusy: true, error: '' })
-    const { error } = await attempt(() => uploadDocument(file, { bookingId, type }), {
-      error: 'upload',
-    })
-    input.current.value = ''
-    setState({ isBusy: false, error: error ? text.errors[error] : '' })
+  const queue = useFileQueue({
+    check: checkDocument,
+    send: (file, onStage) => uploadDocument(file, { bookingId, type, onStage }),
+  })
+  const choose = (event) => {
+    queue.add([...event.target.files], MAX_DOCUMENT_FILES)
+    event.target.value = ''
   }
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-end gap-3 [&:has(section)]:w-full [&:has(section)]:items-stretch">
       <input
         ref={input}
         type="file"
+        multiple
         accept={DOCUMENT_CONTENT_TYPES.join(',')}
         onChange={choose}
         className="hidden"
@@ -37,12 +38,12 @@ export default function DocumentUpload({ bookingId, type, label }) {
         type="button"
         variant="tonal"
         size="compact"
-        isLoading={state.isBusy}
+        disabled={queue.isBusy}
         onClick={() => input.current.click()}
       >
-        {state.isBusy ? text.uploading : label}
+        {label}
       </Button>
-      {state.error && <p className="text-footnote text-error">{state.error}</p>}
+      <FileQueue queue={queue} errors={text.errors} />
     </div>
   )
 }

@@ -36,10 +36,11 @@ function matchDriver(query, driver) {
 }
 
 /** The car query with each chosen filter applied; an empty choice matches everything. */
-export async function narrowCars(db, cars, { types, gear, fuel, driver, max, q }) {
+export async function narrowCars(db, cars, { ids, types, gear, fuel, driver, max, q }) {
   const words = searchWords(q)
   const classes = types || words ? await publicClasses(db) : []
   let query = matchDriver(cars, driver)
+  if (ids) query = query.in('id', ids)
   if (types) {
     const wanted = types.split(',')
     const ids = classes.filter((entry) => wanted.includes(entry.slug)).map((entry) => entry.id)

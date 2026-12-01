@@ -7,6 +7,7 @@ import {
   isAirportType,
   locationListResponseSchema,
   ratesResponseSchema,
+  reviewListResponseSchema,
 } from '@carvo/shared'
 import { apiGet } from '@/lib/api'
 import { listedTypes, shownTypes } from '@/lib/live-cars'
@@ -113,3 +114,10 @@ export async function getClassBySlug(slug) {
   const others = listedTypes(list.data).filter((other) => other.id !== item.id)
   return { item, detail: detail.data, others }
 }
+
+/** The newest ratings of one car. */
+export const getCarReviews = (id) =>
+  apiGet(`/vehicles/${encodeURIComponent(id)}/reviews`, {
+    revalidate: 0,
+    schema: reviewListResponseSchema,
+  })

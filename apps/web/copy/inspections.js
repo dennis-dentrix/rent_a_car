@@ -40,6 +40,11 @@ export const inspections = {
     photoCount: (n, min) => (n < min ? `${n} added, ${min - n} more needed` : `${n} added`),
     save: 'Save report',
     saving: 'Saving report',
+    stages: {
+      preparing: () => 'Preparing the photos',
+      uploading: (done, total) => `Uploading photos: ${done} of ${total}`,
+      saving: () => 'Saving the report',
+    },
     problems: {
       photos: (min) => `Add at least ${min} photos.`,
       unreadable: 'One of those files is not a picture that can be read.',

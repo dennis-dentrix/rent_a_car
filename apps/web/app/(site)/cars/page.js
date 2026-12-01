@@ -1,15 +1,23 @@
+import { cookies } from 'next/headers'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
-import LargeTitle from '@/components/LargeTitle'
 import { copy } from '@/copy/en'
-import { getCarFacets, getSearchOptions, getVehicle, getVehicles } from '@/lib/catalogue'
+import {
+  getCarFacets,
+  getCarReviews,
+  getSearchOptions,
+  getVehicle,
+  getVehicles,
+} from '@/lib/catalogue'
 import { searchRequest } from '@/lib/live-cars'
 import { pageMetadata } from '@/lib/seo'
 import { withParams } from '@/lib/query'
 import { breadcrumbJsonLd } from '@/lib/structured-data'
 import JsonLd from '@/components/JsonLd'
 import LiveCars from '@/components/LiveCars'
+import NoSavedCars from '@/components/NoSavedCars'
 import SearchSummary from '@/components/SearchSummary'
+import { SAVED_COOKIE, readSaved } from '@/lib/saved'
 import { currentQuery, readStay, stayRequest } from '@/lib/stay-query'
 
 // A search with dates or filters is a variation of the main page: it points at /cars and is kept out of the index.
@@ -62,6 +70,7 @@ const paramsFrom = (query, stay) => ({
   cursor: query.cursor,
   fuel: query.fuel,
   car: query.car,
+  saved: query.saved,
 })
 
 // With dates, the search line under the title already says what was asked for.
@@ -70,35 +79,51 @@ const pageSubtitle = (text, stay) => {
   return stay.start ? undefined : copy.cars.subtitle
 }
 
-// The car beside the results: the one the renter chose, or else the first. It stays on show when new dates take it
-// out of the list, so the panel can say why.
-async function loadPanel({ query, params, cars, dates }) {
-  const id = query.car ?? cars[0]?.id
-  if (!id) return null
-  const { data: car } = await getVehicle(id, dates)
+// The car the renter chose, beside the results. It stays on show when new dates take it out of the list, so the
+// panel can say why.
+async function loadPanel({ query, params, dates }) {
+  if (!query.car) return null
+  const [{ data: car }, reviews] = await Promise.all([
+    getVehicle(query.car, dates),
+    getCarReviews(query.car),
+  ])
   if (!car) return null
-  const closePath = query.car && withParams('/cars', { ...params, car: undefined })
-  return { car, query: { ...params, car: car.id }, closePath }
+  const closePath = withParams('/cars', { ...params, car: undefined })
+  return { car, query: params, closePath, reviews: reviews.data ?? [] }
+}
+
+// What narrows the list to the visitor's saved cars: nothing unless they asked for them, and null when none are saved.
+async function savedChoice({ saved }) {
+  if (!saved) return {}
+  const ids = readSaved((await cookies()).get(SAVED_COOKIE)?.value)
+  return ids.length ? { ids: ids.join(',') } : null
 }
 
 export default async function CarsPage({ searchParams }) {
   const query = currentQuery(await searchParams, new Date())
+  const saved = await savedChoice(query)
+  if (!saved) return <NoSavedCars />
   const stay = readStay(query)
   const dates = stayRequest(query)
-  const [found, facets, { places }] = await Promise.all([
-    getVehicles({ ...dates, ...searchRequest(query) }),
+  const [found, facets, search] = await Promise.all([
+    getVehicles({ ...dates, ...searchRequest(query), ...saved }),
     getCarFacets(dates),
     getSearchOptions(),
   ])
   const params = paramsFrom(query, stay)
   const error = found.error ?? facets.error
-  const panel = await loadPanel({ query, params, cars: found.data ?? [], dates })
+  const panel = await loadPanel({ query, params, dates })
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(CRUMBS)} />
-      <LargeTitle subtitle={pageSubtitle(query.q, stay)}>{copy.cars.title}</LargeTitle>
-      <div className="flex flex-col gap-8">
-        <SearchSummary params={params} places={places} />
+      <div className="flex flex-col gap-6">
+        <header>
+          <h1 className="text-display">
+            {query.saved ? copy.liveCars.savedTitle : copy.cars.title}
+          </h1>
+          <p className="text-body text-label-2">{pageSubtitle(query.q, stay)}</p>
+        </header>
+        <SearchSummary params={params} search={search} />
         {error ? (
           <LoadError params={params} />
         ) : (

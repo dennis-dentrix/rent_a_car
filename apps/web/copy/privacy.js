@@ -37,6 +37,9 @@ export const privacy = {
         'Your signature: when you sign a rental agreement online, your typed name, your drawn signature if you add one, and the time and network address of your device.',
         'A profile picture, if you choose to add one.',
         'How you use the site, but only if you press Accept on the cookie notice. See the section on analytics.',
+        'Your location, only if you ask to see how far cars are. It is used on your device and is not sent to us.',
+        'The cars you save with the heart, kept in a cookie on your device.',
+        'Your rating and comment on a car you hired, which others see without your name.',
       ],
     },
     {

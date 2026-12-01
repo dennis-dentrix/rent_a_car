@@ -3,6 +3,7 @@ import {
   availabilityQuerySchema,
   classesQuerySchema,
   createEnquirySchema,
+  listQuerySchema,
   placeQuerySchema,
   quoteBodySchema,
   reportFingerprintSchema,
@@ -26,6 +27,7 @@ import { createPublicEnquiry } from '../services/enquiries.js'
 import { getPublicVehicle, listPublicVehicles } from '../services/public-vehicles.js'
 import { verifySealedReport } from '../services/inspection-lists.js'
 import { createQuote } from '../services/quotes.js'
+import { listCarReviews } from '../services/reviews.js'
 import { listServices } from '../services/services.js'
 import { listCarFacets } from '../services/vehicle-search.js'
 
@@ -58,6 +60,13 @@ catalogueRouter.get(
       vehicleQuerySchema.parse(req.query),
     ),
   })),
+)
+
+catalogueRouter.get(
+  '/vehicles/:id/reviews',
+  handle((req) =>
+    listCarReviews(createAnonClient(), req.params.id, listQuerySchema.parse(req.query)),
+  ),
 )
 
 // Whether a copy of an inspection report is one that was sealed here.

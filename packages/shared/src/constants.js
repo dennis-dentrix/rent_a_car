@@ -20,6 +20,9 @@ export const OVER_STATUSES = ['returned', 'closed', 'cancelled', 'declined', 'ex
 export const VEHICLE_SORTS = ['price_low', 'price_high', 'newest']
 export const DRIVER_CHOICES = ['self_drive', 'chauffeur_driven']
 
+// How many cars a visitor can keep saved on a device, and so ask for by id at once.
+export const MAX_SAVED_CARS = 40
+
 // Cursor pagination (docs/api-spec.md section 1).
 export const DEFAULT_LIMIT = 20
 export const MAX_LIMIT = 100
@@ -34,6 +37,8 @@ export const STAFF_ROLES = ['staff', 'admin']
 // Uploaded files: JPG, PNG, or PDF, up to 10 MB each (pack section 7).
 export const DOCUMENT_CONTENT_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
 export const MAX_FILE_BYTES = 10 * 1024 * 1024
+// How many files one choice may add to a document (two sides of a card, the pages of a letter).
+export const MAX_DOCUMENT_FILES = 5
 
 // Documents a customer uploads themselves, and the ones staff can also add (a scanned signed agreement).
 export const CUSTOMER_DOCUMENT_TYPES = ['national_id', 'driving_licence']

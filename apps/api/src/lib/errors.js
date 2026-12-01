@@ -19,6 +19,12 @@ export class AppError extends Error {
 export const fieldError = (field, message) =>
   new AppError('VALIDATION_FAILED', { details: { [field]: message } })
 
-export const toErrorBody = (error) => ({
-  error: { code: error.code, message: error.message, details: error.details },
+// A fault of ours carries the request's id, so what someone quotes finds the line in the logs.
+export const toErrorBody = (error, requestId) => ({
+  error: {
+    code: error.code,
+    message: error.message,
+    details: error.details,
+    ...(error.status >= 500 && requestId ? { request_id: requestId } : {}),
+  },
 })

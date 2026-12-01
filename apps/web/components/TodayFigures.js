@@ -6,8 +6,8 @@ const text = copy.today
 
 function Figure({ label, isStrong = false, children }) {
   return (
-    <div className={cx('flex-1 basis-40 px-6 py-5', isStrong && 'bg-hero text-on-hero')}>
-      <dt className={cx('text-cell', isStrong ? 'text-on-hero-2' : 'text-label-2')}>{label}</dt>
+    <div className={cx('flex-1 basis-40 px-6 py-5', isStrong && 'bg-primary text-on-primary')}>
+      <dt className={cx('text-cell', isStrong ? 'text-on-primary' : 'text-label-2')}>{label}</dt>
       <dd className="num mt-1 text-title-1">{children}</dd>
     </div>
   )

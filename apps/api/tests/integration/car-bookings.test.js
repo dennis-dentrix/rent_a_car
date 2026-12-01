@@ -84,6 +84,43 @@ describe('the answers the web app depends on', () => {
   })
 })
 
+describe('rating a hire', () => {
+  it('is for the renter once the car is back, once, and can be hidden by staff', async () => {
+    const car = await pricedCar()
+    const { id } = (await createCarBooking((await quoteCar(car)).body.data.id)).body.data
+    const rate = () => asCustomer('POST', `/bookings/${id}/review`, { rating: 4, comment: 'Clean' })
+    expect(errorOf(await rate())).toEqual([422, 'REVIEW_NOT_ALLOWED'])
+    await db.query('set session_replication_role = replica')
+    await db.query("update bookings set status = 'returned' where id = $1", [id])
+    await db.query('set session_replication_role = origin')
+    expect((await rate()).status).toBe(201)
+    expect(errorOf(await rate())).toEqual([409, 'CONFLICT'])
+    const shown = async () => (await get(`/vehicles/${car}`)).body.data.rating
+    expect(await shown()).toEqual({ average: 4, count: 1 })
+    const [review] = (await get(`/vehicles/${car}/reviews`)).body.data
+    expect(review).not.toHaveProperty('customer_id')
+    const token = await signIn('staff@example.test')
+    const hide = { body: { is_hidden: true }, token }
+    expect((await call('PATCH', `/staff/reviews/${review.id}`, hide)).status).toBe(200)
+    expect(await shown()).toBeNull()
+  })
+})
+
+describe('a company’s pinned place', () => {
+  const company = async (body) =>
+    call('PATCH', '/operator/company', { body, token: await signIn('operator@example.test') })
+
+  it('is shown on its listed cars, and taken away again', async () => {
+    const car = await pricedCar()
+    const shown = async () => (await get(`/vehicles/${car}`)).body.data.pin
+    expect(errorOf(await company({ latitude: -1.267 }))).toEqual([400, 'VALIDATION_FAILED'])
+    expect((await company({ latitude: -1.267, longitude: 36.81 })).status).toBe(200)
+    expect(await shown()).toEqual({ latitude: -1.267, longitude: 36.81 })
+    await company({ latitude: null, longitude: null })
+    expect(await shown()).toBeNull()
+  })
+})
+
 describe('searching the car list', () => {
   const idsFor = async (params) => (await get(`/vehicles${query(params)}`)).body
 
@@ -102,6 +139,7 @@ describe('searching the car list', () => {
     expect([page.data[0].id, next.data[0].id]).toEqual([cheap, dear])
     expect((await idsFor({ max: 5000 })).data.map((car) => car.id)).toEqual([cheap])
     expect((await idsFor({ fuel: 'electric' })).data).toEqual([])
+    expect((await idsFor({ ids: dear })).data.map((car) => car.id)).toEqual([dear])
   })
 
   it('says how many cars each type has and what they cost', async () => {

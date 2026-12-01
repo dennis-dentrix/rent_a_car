@@ -3,6 +3,7 @@ import {
   cancelBookingSchema,
   changeDatesSchema,
   createBookingSchema,
+  createReviewSchema,
   listBookingsQuerySchema,
 } from '@carvo/shared'
 import { authenticate, idParam } from '../middleware/auth.js'
@@ -13,6 +14,7 @@ import {
   previewCancellation,
 } from '../services/booking-changes.js'
 import { createBooking, getTrip, listBookings, markBookingSeen } from '../services/bookings.js'
+import { leaveReview } from '../services/reviews.js'
 import { agreementSignRouter, createAgreementReadRouter } from './agreements.js'
 
 // Customer routes: sign-in required. Row Level Security limits every read to the caller's rows.
@@ -41,6 +43,14 @@ bookingsRouter.get(
 bookingsRouter.post(
   '/:id/seen',
   handle(async (req) => ({ data: await markBookingSeen(req.auth, req.params.id) })),
+)
+
+bookingsRouter.post(
+  '/:id/review',
+  handle(async (req) => ({
+    data: await leaveReview(req.auth, req.params.id, createReviewSchema.parse(req.body)),
+    status: 201,
+  })),
 )
 
 bookingsRouter.get(

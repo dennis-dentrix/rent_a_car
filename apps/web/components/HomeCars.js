@@ -1,5 +1,5 @@
 import Button from '@/components/Button'
-import LiveCarCard from '@/components/LiveCarCard'
+import CarCard from '@/components/CarCard'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
 
@@ -21,7 +21,7 @@ export default function HomeCars({ cars }) {
       </SectionHeading>
       <ul className="stagger grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {cars.slice(0, SHOWN).map((car) => (
-          <LiveCarCard key={car.id} car={car} />
+          <CarCard key={car.id} car={car} />
         ))}
       </ul>
     </section>

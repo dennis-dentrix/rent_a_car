@@ -1,49 +1,53 @@
 import Link from 'next/link'
 import { MessageCircle, X } from 'lucide-react'
-import ApprovedBy from '@/components/ApprovedBy'
 import Button from '@/components/Button'
 import CarBooking from '@/components/CarBooking'
-import CarGallery from '@/components/CarGallery'
+import CarHeading from '@/components/CarHeading'
+import CarReviews from '@/components/CarReviews'
 import CarSpecs from '@/components/CarSpecs'
-import PanelViews from '@/components/PanelViews'
+import CompanyMap from '@/components/CompanyMap'
+import Distance from '@/components/Distance'
+import PanelGallery from '@/components/PanelGallery'
+import PanelTabs from '@/components/PanelTabs'
+import SaveButton from '@/components/SaveButton'
 import { copy } from '@/copy/en'
 import { carName } from '@/lib/car-facts'
+import { carPhotos } from '@/lib/car-photos'
 import { carPath } from '@/lib/live-cars'
 import { withParams } from '@/lib/query'
 import { carriedChoices } from '@/lib/stay-query'
 
 const text = copy.liveCars.panel
 
-function Heading({ car, name, closePath }) {
+function Close({ href }) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <ApprovedBy name={car.operator_name} />
-        <h2 className="text-title-2">{name}</h2>
-      </div>
-      {closePath && (
-        <Link
-          href={closePath}
-          scroll={false}
-          aria-label={text.close}
-          className="state-layer inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill bg-fill"
-        >
-          <X size={20} aria-hidden="true" />
-        </Link>
-      )}
-    </div>
+    <Link
+      href={href}
+      scroll={false}
+      aria-label={text.close}
+      className="state-layer inline-flex min-h-touch min-w-touch items-center justify-center self-start rounded-pill bg-fill"
+    >
+      <X size={20} aria-hidden="true" />
+    </Link>
   )
 }
 
-function BookView({ car, query }) {
+function RentView({ car, query }) {
   const choices = carriedChoices(query)
   return (
     <>
+      {car.pin && (
+        <>
+          <Distance pin={car.pin} />
+          <CompanyMap pin={car.pin} name={car.operator_name} />
+        </>
+      )}
       <CarBooking
         key={`${car.id}-${query.start}-${query.end}`}
         car={car}
         query={query}
         isPassed={false}
+        isSideBySide
       />
       <Button
         href={withParams('/account/messages/new', { car: car.id, ...choices })}
@@ -57,34 +61,40 @@ function BookView({ car, query }) {
   )
 }
 
+const tabsFor = ({ car, query, reviews }) => {
+  const path = carPath(car)
+  const info = (
+    <>
+      <CarSpecs car={car} />
+      {path && (
+        <Button href={withParams(path, carriedChoices(query))} variant="plain">
+          {text.fullPage}
+        </Button>
+      )}
+    </>
+  )
+  return [
+    { id: 'rent', label: text.rent, content: <RentView car={car} query={query} /> },
+    { id: 'info', label: text.info, content: info },
+    { id: 'reviews', label: copy.reviews.tab, content: <CarReviews reviews={reviews} /> },
+  ]
+}
+
 /**
  * The chosen car beside the results on a wide screen: its photos, then booking it or reading about it, without
- * leaving the search. `query` is the page's address, so dates chosen here keep the filters. `closePath` is given
- * when the renter chose this car.
+ * leaving the search. `query` is the page's address, so dates chosen here keep the filters.
  */
-export default function CarPanel({ car, query, closePath }) {
+export default function CarPanel({ car, query, closePath, reviews }) {
   const name = [carName(car, car.class?.name), car.year].filter(Boolean).join(' · ')
-  const path = carPath(car)
   return (
     <aside
       aria-label={text.label(name)}
-      className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] flex-col gap-4 overflow-y-auto rounded-panel border border-separator bg-surface p-4 shadow-2 wide:flex"
+      className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] flex-col gap-4 overflow-y-auto rounded-panel border border-separator bg-surface p-5 shadow-2 xl:flex"
     >
-      <CarGallery paths={car.photo_paths} name={name} isShort />
-      <Heading car={car} name={name} closePath={closePath} />
-      <PanelViews
-        book={<BookView car={car} query={query} />}
-        details={
-          <>
-            <CarSpecs car={car} />
-            {path && (
-              <Button href={withParams(path, carriedChoices(query))} variant="plain">
-                {text.fullPage}
-              </Button>
-            )}
-          </>
-        }
-      />
+      <Close href={closePath} />
+      <PanelGallery photos={carPhotos(car, name)} />
+      <CarHeading car={car} action={<SaveButton carId={car.id} name={name} />} />
+      <PanelTabs label={text.views} tabs={tabsFor({ car, query, reviews })} />
     </aside>
   )
 }

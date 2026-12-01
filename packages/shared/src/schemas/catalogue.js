@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { DRIVER_CHOICES, FUEL_TYPES, TRANSMISSIONS, VEHICLE_SORTS } from '../constants.js'
+import {
+  DRIVER_CHOICES,
+  FUEL_TYPES,
+  MAX_SAVED_CARS,
+  TRANSMISSIONS,
+  VEHICLE_SORTS,
+} from '../constants.js'
 import { SERVICE_IDS } from '../services.js'
 import { CURRENCIES, isoDateTime, pageFields, stayFields } from './common.js'
 
@@ -43,6 +49,12 @@ export const vehicleFilterFields = {
   max: z.coerce.number().int().positive().optional(),
   q: z.string().trim().max(80).optional(),
   sort: z.enum(VEHICLE_SORTS).optional(),
+  // Particular cars, such as the ones a visitor saved: ids separated by commas.
+  ids: z
+    .string()
+    .transform((value) => value.split(','))
+    .pipe(z.array(z.uuid()).min(1).max(MAX_SAVED_CARS))
+    .optional(),
 }
 
 /** The cars renters may see; with dates, only those free for them. */

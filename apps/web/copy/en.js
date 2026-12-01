@@ -6,6 +6,9 @@ import { errors } from './errors.js'
 import { admin } from './admin.js'
 import { adminFleet } from './admin-fleet.js'
 import { adminSetup } from './admin-setup.js'
+import { uploads } from './uploads.js'
+import { location } from './location.js'
+import { reviews } from './reviews.js'
 import { auth } from './auth.js'
 import { consoleUi } from './console-ui.js'
 import { operatorConsole } from './operator-console.js'
@@ -40,6 +43,9 @@ export const copy = {
   consoleUi,
   admin,
   adminSetup,
+  uploads,
+  location,
+  reviews,
   adminFleet,
   operatorConsole,
   policies,
@@ -65,9 +71,7 @@ export const copy = {
     chauffeur: 'Chauffeur',
     how: 'How it works',
     skip: 'Skip to the page',
-    carHire: 'Car hire',
-    transfers: 'Transfers',
-    events: 'Events',
+    saved: 'Saved',
     account: 'Account',
     help: 'Help',
     home: 'Home',

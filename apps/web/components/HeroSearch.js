@@ -17,7 +17,7 @@ const FIELDS = { car_hire: CarHireFields, transfers: TransferFields, events: Eve
 
 // The choices, and what happens on submit. Searching without the date the service needs shows why
 // instead of listing every car as if it were free.
-function useSearchForm({ initialGroup, initialService }) {
+function useSearchForm({ initialGroup, initialService, keep }) {
   const [isSearching, push] = usePush()
   const { track } = useAnalytics()
   const [group, setGroup] = useState(initialGroup)
@@ -38,7 +38,7 @@ function useSearchForm({ initialGroup, initialService }) {
     track('search_submitted', {
       duration_days: group === 'car_hire' ? hireDays(values.stay) : undefined,
     })
-    push(buildSearchUrl(group, values))
+    push(buildSearchUrl(group, values, keep))
   }
   return { group, chooseGroup, values, set, submit, hasTriedWithoutDate, isSearching }
 }
@@ -56,12 +56,36 @@ function SubmitLabel({ group, stay }) {
   return copy.search.submit
 }
 
+// The two choices that narrow a search: which service, and which car types.
+function Narrowing({ form, search }) {
+  return (
+    <div className="order-last flex flex-wrap items-center gap-2 border-t border-separator px-gutter py-3 md:order-none md:border-0 md:p-0">
+      <ServicePicker
+        group={form.group}
+        value={form.values.service}
+        onChange={(value) => form.set('service', value)}
+      />
+      <CarTypePicker
+        options={search.carTypes}
+        value={form.values.types}
+        onChange={(value) => form.set('types', value)}
+      />
+    </div>
+  )
+}
+
 /**
  * The search card: service tabs, the services within the tab, and a labelled strip whose fields suit the
- * service. It sends the choices to /cars as an address, so a search can be shared and bookmarked.
+ * service. It sends the choices to /cars as an address, so a search can be shared and bookmarked. `keep` are
+ * choices already in the address, such as filters, that a new search carries on.
  */
-export default function HeroSearch({ search, initialGroup = 'car_hire', initialService = '' }) {
-  const form = useSearchForm({ initialGroup, initialService })
+export default function HeroSearch({
+  search,
+  initialGroup = 'car_hire',
+  initialService = '',
+  keep,
+}) {
+  const form = useSearchForm({ initialGroup, initialService, keep })
   const Fields = FIELDS[form.group]
   const error = dateError(form.group, form.hasTriedWithoutDate)
   return (
@@ -71,18 +95,7 @@ export default function HeroSearch({ search, initialGroup = 'car_hire', initialS
         <div className="border-b border-separator px-2 py-2 md:border-0 md:p-0">
           <SearchTabs value={form.group} onChange={form.chooseGroup} />
         </div>
-        <div className="order-last flex flex-wrap items-center gap-2 border-t border-separator px-gutter py-3 md:order-none md:border-0 md:p-0">
-          <ServicePicker
-            group={form.group}
-            value={form.values.service}
-            onChange={(value) => form.set('service', value)}
-          />
-          <CarTypePicker
-            options={search.carTypes}
-            value={form.values.types}
-            onChange={(value) => form.set('types', value)}
-          />
-        </div>
+        <Narrowing form={form} search={search} />
       </div>
       <form onSubmit={form.submit} className="flex flex-col gap-4 md:p-6">
         <SearchStrip

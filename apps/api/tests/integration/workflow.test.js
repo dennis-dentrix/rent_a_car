@@ -26,6 +26,12 @@ describe('status rules: documents', () => {
     expect((await tryTransition(client, ids.bookingA, 'ready')).error).toBeNull()
   })
 
+  it('waits for every file sent for the booking, such as a second side', async () => {
+    await insertVerifiedDocuments(client)
+    await insertDocument(client, { booking: ids.bookingA, type: 'driving_licence' })
+    expect(await readyError()).toBe('DOCUMENTS_NOT_VERIFIED')
+  })
+
   it('needs the ID and licence verified, not only the agreement', async () => {
     await insertDocument(client, {
       booking: ids.bookingA,

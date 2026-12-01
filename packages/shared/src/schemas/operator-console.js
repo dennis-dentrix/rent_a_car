@@ -40,9 +40,16 @@ export const updateCompanySchema = z
     email: z.email(),
     offers_dropoff: z.boolean(),
     offers_pickup: z.boolean(),
+    // Where the company is, pinned for renters. Both together, or both null to remove it.
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
   })
   .partial()
   .refine(...hasAtLeastOneField)
+  .refine((company) => (company.latitude == null) === (company.longitude == null), {
+    message: 'Send both latitude and longitude, or neither.',
+    path: ['latitude'],
+  })
 
 const policyFields = {
   class_id: z.uuid().optional(),

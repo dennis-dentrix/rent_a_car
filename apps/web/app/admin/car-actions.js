@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { copy } from '@/copy/en'
 import { adminSend } from '@/lib/admin-send'
 
 // Changes made to one car from its page, for the admin and for an operator: the same calls, on the API of whoever is asking (`scope`). The API
@@ -39,4 +40,18 @@ export async function setCarRateAction(car, dailyRate) {
   })
   if (!result.error) revalidatePath(`${pages}/${car.vehicleId}`)
   return result
+}
+
+/** Adds a mileage reading entered by hand. */
+export async function addReadingAction(_state, formData) {
+  const car = {
+    scope: String(formData.get('scope')),
+    vehicleId: String(formData.get('vehicle_id')),
+  }
+  const values = { km: formData.get('km'), note: formData.get('note') }
+  if (!AREAS[car.scope]) return { error: copy.errors.offline, values }
+  const note = String(values.note ?? '').trim()
+  const body = { km: Number(values.km), ...(note ? { note } : {}) }
+  const result = await change('POST', car, 'odometer', body)
+  return result.error ? { error: result.error, values } : { status: 'saved', at: Date.now() }
 }

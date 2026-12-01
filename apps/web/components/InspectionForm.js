@@ -27,6 +27,8 @@ function useSubmit({ bookingId, type, photos }) {
   const router = useRouter()
   const [problem, setProblem] = useState(null)
   const [isSaving, startSaving] = useTransition()
+  const [stage, setStage] = useState(text.saving)
+  const onStage = (name, done, total) => setStage(text.stages[name](done, total))
   const submit = (event) => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
@@ -34,13 +36,13 @@ function useSubmit({ bookingId, type, photos }) {
       return setProblem(text.problems.photos(MIN_INSPECTION_PHOTOS))
     }
     startSaving(async () => {
-      const send = () => submitInspection(formData, { bookingId, type, photos })
+      const send = () => submitInspection(formData, { bookingId, type, photos, onStage })
       const result = await attempt(send, { error: 'upload' })
       if (result.id) return router.push(`/console/inspections/${result.id}`)
       setProblem(result.message ?? text.problems[result.error])
     })
   }
-  return { submit, problem, isSaving }
+  return { submit, problem, isSaving, stage }
 }
 
 function Fields() {
@@ -74,7 +76,7 @@ function Fields() {
 /** The handover inspection a company fills in beside the car. */
 export default function InspectionForm({ bookingId, type }) {
   const [photos, setPhotos] = useState([])
-  const { submit, problem, isSaving } = useSubmit({ bookingId, type, photos })
+  const { submit, problem, isSaving, stage } = useSubmit({ bookingId, type, photos })
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <Fields />
@@ -83,8 +85,11 @@ export default function InspectionForm({ bookingId, type }) {
       </Panel>
       {problem && <Alert tone="error" title={problem} />}
       <Button type="submit" isLoading={isSaving}>
-        {isSaving ? text.saving : text.save}
+        {isSaving ? stage : text.save}
       </Button>
+      <p role="status" className="sr-only">
+        {isSaving ? stage : ''}
+      </p>
     </form>
   )
 }

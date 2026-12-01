@@ -10,6 +10,11 @@ describe('AppError', () => {
     expect(new AppError('NOPE').code).toBe('INTERNAL_ERROR')
   })
 
+  it('gives a request id only for a fault of ours', () => {
+    const id = (code) => toErrorBody(new AppError(code), 'req-1').error.request_id
+    expect([id('INTERNAL_ERROR'), id('CONFLICT')]).toEqual(['req-1', undefined])
+  })
+
   it('serialises to the API error envelope', () => {
     const body = toErrorBody(new AppError('QUOTE_EXPIRED', { details: { quote_id: 'q1' } }))
     expect(body).toEqual({

@@ -60,7 +60,7 @@ export default function DataTable({ columns, rows, getRowId, getRowHref }) {
       <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full text-cell">
           <thead>
-            <tr className="bg-bg-grouped text-left text-micro uppercase text-label-2">
+            <tr className="border-y border-separator text-left text-micro uppercase text-label-3">
               {columns.map((column) => (
                 <th
                   key={column.key}

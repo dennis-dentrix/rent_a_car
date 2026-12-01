@@ -13,34 +13,29 @@ const SLIDE =
   'relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-panel bg-fill md:w-auto'
 
 // The same space as a cover, saying there is no photo.
-function Empty({ isShort }) {
+function Empty() {
   return (
-    <div
-      className={cx(
-        'flex shrink-0 items-center justify-center rounded-panel bg-fill',
-        isShort ? 'aspect-[5/2]' : 'aspect-[16/10]',
-      )}
-    >
+    <div className="flex aspect-[16/10] shrink-0 items-center justify-center rounded-panel bg-fill">
       <NoPhoto />
     </div>
   )
 }
 
-/** Every photo of one car. The first is the cover, lower where `isShort` leaves room for what follows. */
-export default function CarGallery({ paths, name, isShort = false }) {
+/** Every photo of one car. The first is the cover. */
+export default function CarGallery({ paths, name }) {
   const sources = paths
     .map((path) => mediaUrl(path, process.env.NEXT_PUBLIC_MEDIA_BASE_URL))
     .filter(Boolean)
-  if (!sources.length) return <Empty isShort={isShort} />
+  if (!sources.length) return <Empty />
   return (
-    <ul className={cx(ROW, 'shrink-0')}>
+    <ul className={ROW}>
       {sources.map((src, index) => (
         <li
           key={src}
           className={cx(
             SLIDE,
             index === 0 && 'md:col-span-3',
-            index === 0 && (isShort ? 'md:aspect-[5/2]' : 'md:aspect-[16/10]'),
+            index === 0 && 'md:aspect-[16/10]',
             sources.length === 1 && 'w-full',
           )}
         >

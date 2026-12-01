@@ -3,6 +3,11 @@ export const ERROR_CODES = {
   VALIDATION_FAILED: { status: 400, message: 'Some details are not valid.' },
   UNAUTHENTICATED: { status: 401, message: 'Please sign in to continue.' },
   FORBIDDEN: { status: 403, message: 'You do not have access to this.' },
+  REVIEW_NOT_ALLOWED: { status: 422, message: 'You can rate a hire once the car is back.' },
+  MILEAGE_LOWER: {
+    status: 422,
+    message: 'That is lower than the last reading. Add a note saying why.',
+  },
   NOT_FOUND: { status: 404, message: 'We could not find that.' },
   CONFLICT: { status: 409, message: 'This request conflicts with an earlier one.' },
   BOOKING_OVERLAP: { status: 409, message: 'This vehicle is booked for those dates.' },

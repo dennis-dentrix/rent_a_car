@@ -10,7 +10,7 @@ import { NAV_ICONS } from '@/lib/nav-icons'
 
 // No movement between pages: this is pressed all day. Colour and a short press are the only answers.
 const ITEM =
-  'flex min-h-touch items-center gap-3 rounded-control px-3 text-body transition-[color,background-color,transform] duration-fast active:scale-[0.98] md:min-h-compact md:text-cell'
+  'relative flex min-h-touch items-center gap-3 rounded-control px-3 text-body transition-[color,background-color,transform] duration-fast active:scale-[0.98] md:min-h-compact md:text-cell'
 
 function Item({ item, isCurrent }) {
   const Icon = NAV_ICONS[item.icon]
@@ -21,11 +21,11 @@ function Item({ item, isCurrent }) {
         aria-current={isCurrent ? 'page' : undefined}
         className={cx(
           ITEM,
-          isCurrent
-            ? 'bg-accent-subtle font-bold text-primary'
-            : 'text-label-2 hover:bg-fill hover:text-label',
+          isCurrent ? 'font-bold text-primary' : 'text-label-3 hover:bg-fill hover:text-label',
         )}
       >
+        {/* The same mark as the site's rail: a bar at the left edge of the page in view. */}
+        {isCurrent && <span className="absolute inset-y-2 left-0 w-1 rounded-pill bg-primary" />}
         <LinkPending size={18}>
           <Icon size={18} strokeWidth={isCurrent ? 2.25 : 1.75} aria-hidden="true" />
         </LinkPending>

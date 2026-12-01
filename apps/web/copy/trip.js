@@ -64,8 +64,10 @@ export const trip = {
   },
   upload: 'Upload',
   replace: 'Upload again',
+  addFile: 'Add another file',
   uploading: 'Uploading',
-  fileHelper: 'JPG, PNG, or PDF, up to 10 MB.',
+  fileHelper:
+    'JPG, PNG, or PDF, up to 10 MB each. You can choose several, such as both sides of a card.',
   errors: {
     type: 'Choose a JPG, PNG, or PDF file.',
     size: 'That file is larger than 10 MB.',

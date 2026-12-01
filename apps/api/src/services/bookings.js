@@ -170,11 +170,12 @@ const related = (db, table, columns, bookingId) =>
 export async function getBooking({ db }, id) {
   if (!z.uuid().safeParse(id).success) throw new AppError('NOT_FOUND')
   const booking = await findOne(db, 'bookings', DETAIL_COLUMNS, id)
-  const [journey, documents, payments, deliveries] = await Promise.all([
+  const [journey, documents, payments, deliveries, reviews] = await Promise.all([
     getJourney({ db }, id),
     related(db, 'documents', 'id, type, status, rejection_reason, file_confirmed_at', id),
     related(db, 'payments', 'kind, method, amount_kes, status, paid_at', id),
     related(db, 'deliveries', 'address, window_start, window_end, status', id),
+    related(db, 'car_reviews', 'rating, comment, created_at', id),
   ])
   return {
     ...toSummary(booking),
@@ -182,6 +183,7 @@ export async function getBooking({ db }, id) {
     journey,
     documents: unwrap(documents),
     payments: unwrap(payments),
+    review: unwrap(reviews)[0] ?? null,
     handover: { type: booking.handover_type, delivery: unwrap(deliveries)[0] ?? null },
   }
 }

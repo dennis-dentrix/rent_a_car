@@ -7,7 +7,7 @@ import { findOne, updateOne } from './records.js'
 
 const COMPANY_COLUMNS =
   'id, business_name, slug, registration_number, kra_pin, address, phone, email, status, status_reason, ' +
-  'offers_dropoff, offers_pickup'
+  'offers_dropoff, offers_pickup, latitude, longitude'
 
 /** The company's own record, for its Company page. */
 export const getCompany = ({ db }, operatorId) =>

@@ -22,3 +22,11 @@ export const carFactList = (car) =>
 /** "Toyota Prado", or a plain word when neither make nor model is known. */
 export const carName = (car, fallback) =>
   [car.make, car.model].filter(Boolean).join(' ') || fallback
+
+const litres = (cc) => (cc ? `${(cc / 1000).toFixed(1)}L` : null)
+
+/** "Demio 1.3L 2017": the line under the maker's name. A car with no model is named by its type. */
+export const carTitle = (car) =>
+  car.model
+    ? [car.model, litres(car.engine_cc), car.year].filter(Boolean).join(' ')
+    : (car.class?.name ?? car.make ?? '')

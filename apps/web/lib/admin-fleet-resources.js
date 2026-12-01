@@ -82,7 +82,7 @@ const VEHICLE_FIELDS = [
   detail('colour', 'text'),
   { name: 'features', type: 'lines' },
   detail('description', 'textarea'),
-  { name: 'mileage_km', type: 'number', heading: text.parts.records },
+  { name: 'mileage_km', type: 'number', heading: text.parts.records, isCreateOnly: true },
   { name: 'home_location_id', type: 'select', ref: 'locations' },
   {
     name: 'owner_id',

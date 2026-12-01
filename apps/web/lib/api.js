@@ -1,3 +1,5 @@
+import { logger } from '@carvo/shared/logger'
+
 // The web app reads data from the API only, never from the database. Server-side only.
 const API_URL = process.env.API_URL ?? 'http://localhost:4000'
 const TIMEOUT_MS = 5000
@@ -13,6 +15,7 @@ const failure = (body) => ({
   error: body.error?.code ?? 'REQUEST_FAILED',
   message: body.error?.message,
   details: body.error?.details,
+  ...(body.error?.request_id ? { reference: body.error.request_id } : {}),
 })
 
 const success = ({ data, meta }, schema) => {
@@ -38,7 +41,9 @@ async function request(method, path, { query, token, body, cache, schema }) {
     })
     const json = await response.json()
     return response.ok ? success(json, schema) : failure(json)
-  } catch {
+  } catch (error) {
+    // The path only: a query can hold what someone typed.
+    logger.error('api_unreachable', { method, path, reason: error?.name })
     return { error: 'UNREACHABLE' }
   }
 }

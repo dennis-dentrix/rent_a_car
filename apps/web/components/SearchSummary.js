@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react'
 import CarSearchBar from '@/components/CarSearchBar'
 import FoldedSearch from '@/components/FoldedSearch'
+import HeroSearch from '@/components/HeroSearch'
 import { copy } from '@/copy/en'
 import { hireDays, formatStayRange } from '@/lib/stay-range'
 import { DEFAULT_PICKUP_TIME } from '@/lib/stay-times'
@@ -17,11 +18,13 @@ const days = ({ start, end, startTime = DEFAULT_PICKUP_TIME, endTime = startTime
  * Once dates are chosen the search folds to one line saying what was asked for, which opens to change it. Before
  * that the whole search bar is shown.
  */
-export default function SearchSummary({ params, places }) {
+export default function SearchSummary({ params, search }) {
+  const { places } = search
   if (!params.start) {
+    const { gear, fuel, max, sort } = params
     return (
       <FoldedSearch>
-        <CarSearchBar params={params} places={places} />
+        <HeroSearch search={search} keep={{ gear, fuel, max, sort }} />
       </FoldedSearch>
     )
   }

@@ -143,7 +143,7 @@ describe('the operator console: fleet and classes', () => {
     expect((await mine(one, 'GET', '/vehicles')).body.data).toHaveLength(1)
     expect((await mine(two, 'GET', '/vehicles')).body.data).toHaveLength(0)
     expect(
-      errorOf(await mine(two, 'PATCH', `/vehicles/${created.body.data.id}`, { mileage_km: 5 }))[0],
+      errorOf(await mine(two, 'PATCH', `/vehicles/${created.body.data.id}`, { make: 'Honda' }))[0],
     ).toBe(404)
   })
 
@@ -155,6 +155,27 @@ describe('the operator console: fleet and classes', () => {
     )
     expect((await mine(token, 'POST', '/classes', { name: 'API Own', seats: 5 })).status).toBe(404)
     expect((await mine(token, 'GET', '/rates')).status).toBe(404)
+  })
+})
+
+describe('the operator console: mileage', () => {
+  it('keeps a car’s mileage as readings, and asks why when it goes backwards', async () => {
+    const [one, two] = await Promise.all([
+      newOperator('API Console Miles'),
+      newOperator('API Console Other'),
+    ])
+    const made = await mine(one, 'POST', '/vehicles', { ...vehicle('CON-2'), mileage_km: 1000 })
+    const path = `/vehicles/${made.body.data.id}/odometer`
+    expect((await mine(one, 'POST', path, { km: 1500 })).status).toBe(201)
+    expect(errorOf(await mine(one, 'POST', path, { km: 900 }))).toEqual([422, 'MILEAGE_LOWER'])
+    expect((await mine(one, 'POST', path, { km: 900, note: 'Typed wrong' })).status).toBe(201)
+    const readings = (await mine(one, 'GET', path)).body.data.map((entry) => entry.km)
+    expect(readings).toEqual([900, 1500, 1000])
+    expect((await mine(one, 'GET', `/vehicles/${made.body.data.id}`)).body.data.mileage_km).toBe(
+      900,
+    )
+    expect((await mine(two, 'GET', path)).body.data).toEqual([])
+    expect((await mine(two, 'POST', path, { km: 2000 })).status).toBeGreaterThanOrEqual(403)
   })
 })
 

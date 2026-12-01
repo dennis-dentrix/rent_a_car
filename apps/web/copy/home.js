@@ -107,6 +107,14 @@ export const home = {
       },
     ],
   },
+  reasons: {
+    title: 'What do you need a car for?',
+    lines: {
+      car_hire: 'For a day, a week, or longer, with or without a driver.',
+      transfers: 'To or from the airport, or between meetings.',
+      events: 'Weddings, shoots, convoys, and company events.',
+    },
+  },
   help: {
     title: 'Choose dates or ask us',
     text: 'See which cars are free on your dates, or ask a person. You do not need an account to ask.',

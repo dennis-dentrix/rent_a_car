@@ -30,14 +30,15 @@ const statusColors = (palette, tint) =>
   )
 
 const light = {
-  bg: '#F9F9FF',
-  'bg-grouped': '#F1F3FF',
+  // Neutral cool greys with white panels on them (owner's reference design, 30 November 2026).
+  bg: '#F7F8FA',
+  'bg-grouped': '#F2F4F7',
   surface: '#FFFFFF',
-  fill: '#E9EDFF',
-  label: '#141B2B',
-  'label-2': '#424753',
-  'label-3': '#646A78',
-  separator: '#DCE2F7',
+  fill: '#F0F3F7',
+  label: '#111827',
+  'label-2': '#4B5563',
+  'label-3': '#5F6878',
+  separator: '#E6E9EF',
   primary: brand.primary,
   'on-primary': '#FFFFFF',
   tertiary: '#713B00',
@@ -118,6 +119,7 @@ export const size = {
   compact: rem(40),
   row: rem(32),
   tabbar: rem(64),
+  rail: rem(88),
   header: rem(56),
   'header-wide': rem(72),
   // Space at the sides on a phone. It stops growing with the text, which needs the width more than the margin does.
@@ -126,10 +128,10 @@ export const size = {
 }
 
 // The widest a page's content grows.
-export const maxWidth = { page: rem(1280) }
+export const maxWidth = { page: rem(1440) }
 
-// Layout changes at 768, 1024 and 1440 px at the standard text size, and sooner for larger text.
-export const screens = { md: '48em', lg: '64em', wide: '90em' }
+// Layout changes at 768, 1024, 1280 and 1440 px at the standard text size, and sooner for larger text.
+export const screens = { md: '48em', lg: '64em', xl: '80em', wide: '90em' }
 
 export const z = { header: 100, stickyBar: 200, sheet: 300, dialog: 400, toast: 500 }
 
@@ -148,8 +150,8 @@ export const motion = {
 
 export const shadow = {
   light: {
-    1: '0 1px 3px rgba(17,24,39,0.04), 0 8px 24px rgba(8,47,106,0.04)',
-    2: '0 12px 40px rgba(17,24,39,0.08)',
+    1: '0 1px 2px rgba(17,24,39,0.03)',
+    2: '0 12px 32px rgba(17,24,39,0.10)',
   },
   dark: {
     1: '0 1px 3px rgba(0,0,0,0.4)',
