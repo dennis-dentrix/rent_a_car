@@ -31,7 +31,7 @@ Cost: Cloudflare Workers Paid (required: the web Worker is about 3.1 MiB compres
 | O8 | Two tests in `admin-data.test.js` failed once and passed on rerun | Code |
 | O9 | No error tracking or uptime check; no restore practised | Step 7 |
 
-Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there is no USD rate while the currency switch is on; `vat_percent` is 0 (confirm with the accountant); leaked-password protection is a Pro feature; 3 moderate audit warnings in the Cloudflare adapter; `technical-architecture.md` and the root `CLAUDE.md` still describe an Oracle VM (the root file also points at the deleted `docs/deployment.md`).
+Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there is no USD rate while the currency switch is on; `vat_percent` is 0 (confirm with the accountant); leaked-password protection is a Pro feature; 3 moderate audit warnings in the Cloudflare adapter; Cloudflare now recommends vinext for Next.js and lists OpenNext only for existing apps, warning that Node middleware (our `proxy.js`) is not supported there. It works in our tests, but run `npx vinext check` after launch to see whether to move; `technical-architecture.md` and the root `CLAUDE.md` still describe an Oracle VM (the root file also points at the deleted `docs/deployment.md`).
 
 ## 3. Steps
 
@@ -39,11 +39,25 @@ Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there
 
 Run `npm run check` and `npm run test:db`, commit, push `staging`, and confirm CI is green. Before that push, disconnect the staging Workers' builds (Cloudflare, each `-staging` Worker, Settings, Builds): the config no longer describes them.
 
-### Step 2: Cloudflare account
+### Step 2: Cloudflare account and R2
+
+Docs: [R2 buckets](https://developers.cloudflare.com/r2/buckets/create-buckets/), [CORS](https://developers.cloudflare.com/r2/buckets/cors/).
 
 1. Upgrade to Workers Paid.
-2. R2: create the bucket `carvo-web-cache`.
-3. R2 files, 2 December: `carvo-private` (documents, no public address) and `media` (public, served at `media.carvo.co.ke`). Create a new token with read and write on both. Add the upload rule to `carvo-private`: allowed origins `https://carvo.co.ke`, `https://www.carvo.co.ke`, `http://localhost:3000`; methods `PUT`, `GET`, `HEAD`; headers `Content-Type`, `Content-Length`; max age 3600. Add `https://www.carvo.co.ke` to the `media` rule. Uploads from the browser fail without these.
+2. R2 → Create bucket, location Western Europe, three buckets:
+
+   | Bucket | Holds | Public address |
+   | --- | --- | --- |
+   | `carvo-private` | ID and licence files, inspection files | **None, ever** |
+   | `media` | car photos, guide images | `media.carvo.co.ke` (bucket Settings → Custom Domains) |
+   | `carvo-web-cache` | the web app's page cache | None |
+
+   Delete `carvo-web-cache-staging`.
+3. R2 → Manage API Tokens → Create token: Object Read & Write, limited to `carvo-private` and `media`. Keep the Access Key ID and Secret (shown once) and the account ID.
+4. CORS, per bucket (Settings → CORS Policy, or `npx wrangler r2 bucket cors set NAME --file cors.json`). Changes take up to 30 seconds.
+   - `carvo-private`: origins `https://carvo.co.ke`, `https://www.carvo.co.ke`, `http://localhost:3000`; methods `PUT`, `GET`, `HEAD`; headers `Content-Type`, `Content-Length`; max age 3600.
+   - `media`: the same origins; methods `PUT`, `GET`, `HEAD`, `DELETE`, `POST`; header `Content-Type`.
+5. Check the private bucket stays private: `npx wrangler r2 bucket domain list carvo-private` must say there are none, and the `r2.dev` address must be disabled.
 
 ### Step 3: API values
 
@@ -51,21 +65,36 @@ Run `npm run check` and `npm run test:db`, commit, push `staging`, and confirm C
 
 **Do step 6 before saving the Supabase keys**, or queued test emails are sent.
 
-### Step 4: create `main` and connect the builds
+### Step 4: create `main` and the two Workers
+
+Docs: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [build configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/), [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/), [OpenNext on Workers](https://developers.cloudflare.com/workers/framework-guides/web-apps/opennext/).
 
 ```bash
 git switch -c main && git push -u origin main
 ```
 
-| Where | Setting |
-| --- | --- |
-| Supabase → Integrations → GitHub | Directory `.`, production branch `main`, Deploy to production on, automatic branching off |
-| `carvo-api` → Builds | Branch `main`, root `/`, no build command, deploy `npm run deploy -w @carvo/api`, builds for other branches off |
-| New Worker `carvo-web` from GitHub | Branch `main`, root `/`, build `npm run build:production -w @carvo/web`, deploy `npm run release:production -w @carvo/web`, builds for other branches off |
+**Supabase:** Integrations → GitHub: directory `.`, production branch `main`, Deploy to production on, automatic branching off.
 
-Build variables for `carvo-web` (Settings → Build; all public): `NODE_VERSION=22`, `API_URL=https://api.carvo.co.ke`, `NEXT_PUBLIC_SITE_URL=https://carvo.co.ke`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, `NEXT_PUBLIC_POSTHOG_KEY`. The service role key never goes here.
+**Each Worker:** Workers & Pages → Create → Import a repository (GitHub) → this repository. The project name must be the Worker's `name` in its wrangler file, or the build refuses it.
 
-Deploy the API first and check `https://api.carvo.co.ke/api/v1/classes` answers 200, then the web app (its build reads the API). Add a redirect rule from `www` to the root address.
+| | `carvo-api` | `carvo-web` |
+| --- | --- | --- |
+| Production branch | `main` | `main` |
+| Root directory | `/` | `/` |
+| Build command | none | `npm run build:production -w @carvo/web` |
+| Deploy command | `npm run deploy -w @carvo/api` | `npm run release:production -w @carvo/web` |
+| Builds for other branches | off | off |
+
+Build variables for `carvo-web` (Settings → Build → Variables and secrets; all public): `NODE_VERSION=22`, `API_URL=https://api.carvo.co.ke`, `NEXT_PUBLIC_SITE_URL=https://carvo.co.ke`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, `NEXT_PUBLIC_POSTHOG_KEY`. The service role key never goes here. Runtime values for the API are step 3.
+
+What the deploy creates from the wrangler files, so none of it is clicked by hand:
+- Custom domains: `api.carvo.co.ke` (API); `carvo.co.ke` and `www.carvo.co.ke` (web). The domain's DNS must be on Cloudflare and those names free.
+- The API's cron trigger, `* * * * *` (every minute, UTC). Per the docs, a Wrangler-managed Worker's cron triggers come only from `apps/api/wrangler.toml`: never add or edit one in the dashboard, and the next deploy replaces it. Check it ran: `carvo-api` → Settings → Trigger Events → View events (the last 100), or Workers Logs. Locally: `npm run dev:worker -w @carvo/api`, then `curl "http://localhost:8787/cdn-cgi/local/scheduled"`.
+- The web page cache: the R2 binding to `carvo-web-cache`, the queue (a Durable Object, which needs the paid plan), and the Worker's reference to itself. If the very first deploy complains that `carvo-web` does not exist, run the build again.
+
+Deploy the API first and check `https://api.carvo.co.ke/api/v1/classes` answers 200, then the web app. Add a redirect rule from `www` to the root address.
+
+**Cloudflare's cache (CDN):** nothing to set up. Static files get their lifetime from `apps/web/public/_headers`, and the API marks signed-in answers `private, no-store`. After changing a public file in `media`, purge its address: Caching → Configuration → Purge Cache → Custom Purge.
 
 ### Step 5: sign-in and email
 
