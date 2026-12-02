@@ -29,8 +29,9 @@ export async function setHandoverAction(name, isOn) {
 
 // The company's logo. Each step answers { data } or { error }, as the upload helper expects.
 /** A link the browser can send the logo to. */
-export const requestLogoUploadAction = (declaration) =>
-  adminSend('POST', '/operator/company/logo-upload', declaration)
+export async function requestLogoUploadAction(declaration) {
+  return adminSend('POST', '/operator/company/logo-upload', declaration)
+}
 
 /** Makes the file that was just sent the company's logo. */
 export async function setLogoAction(logo) {

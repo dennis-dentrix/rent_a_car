@@ -94,7 +94,8 @@ enabled = false
 # max_header_length = 4096
 
 [studio]
-enabled = true
+# Off to save about 400 MB of memory (it also starts pg_meta). Turn on to browse tables at port 54323.
+enabled = false
 # Port to use for Supabase Studio.
 port = 54323
 # External URL of the API server that frontend connects to.
