@@ -32,12 +32,12 @@ export default function SearchSummary({ params, search }) {
   const parts = [route, formatStayRange(params), driverText(params.service)]
   return (
     <details>
-      <summary className="inline-flex min-h-touch cursor-pointer list-none flex-wrap items-center gap-3 rounded-pill border border-separator bg-surface px-5 py-2 text-callout shadow-1">
+      <summary className="flex min-h-touch cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-panel border border-separator bg-surface px-5 py-2 text-callout shadow-1 md:inline-flex md:rounded-pill">
         <span className="font-semibold">{parts.filter(Boolean).join(' · ')}</span>
         <span className="num rounded-pill bg-accent-subtle px-2 text-footnote font-semibold text-primary">
           {days(params)}
         </span>
-        <span className="inline-flex items-center gap-1 text-primary">
+        <span className="ml-auto inline-flex items-center gap-1 text-primary md:ml-0">
           <Pencil size={14} aria-hidden="true" />
           {text.change}
         </span>

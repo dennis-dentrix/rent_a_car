@@ -177,7 +177,16 @@ export async function forgotPasswordAction(_state, formData) {
   const input = forgotPasswordSchema.safeParse(values)
   if (!input.success) return { errors: fieldErrors(input.error), values }
   await anonAuthClient().auth.resetPasswordForEmail(input.data.email)
-  return { status: 'sent' }
+  // The address is handed back so "send it again" can use it; it is what the person typed, so nothing new is revealed.
+  return { status: 'sent', email: input.data.email }
+}
+
+/** Sends the reset link again. Supabase limits how often; a refusal is shown as "wait a moment". */
+export async function resendResetLinkAction(formData) {
+  const input = forgotPasswordSchema.safeParse({ email: field(formData, 'email') })
+  if (!input.success) return { error: text.errors.generic }
+  const { error } = await anonAuthClient().auth.resetPasswordForEmail(input.data.email)
+  return error ? { error: text.forgot.tooSoon } : { status: 'sent' }
 }
 
 /**

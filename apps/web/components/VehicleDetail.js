@@ -1,6 +1,7 @@
 import BackLink from '@/components/BackLink'
 import { formatShortDate } from '@carvo/shared'
 import AdminPage from '@/components/AdminPage'
+import DeleteCar from '@/components/DeleteCar'
 import EditRecord from '@/components/EditRecord'
 import VehicleFacts from '@/components/VehicleFacts'
 import InsetList from '@/components/InsetList'
@@ -121,6 +122,7 @@ export default function VehicleDetail({ vehicle, scope, backHref, refs, readings
       <Mileage car={car} current={vehicle.mileage_km} readings={readings} />
       <Trackers vehicle={vehicle} scope={scope} />
       <Agreements vehicle={vehicle} scope={scope} />
+      {scope === 'console' && <DeleteCar car={car} backHref={backHref} />}
       <p className="text-footnote text-label-3">{text.vehicle.sensitive}</p>
     </AdminPage>
   )

@@ -2,7 +2,7 @@
 
 import { attempt } from '@/lib/attempt'
 import { useRouter } from 'next/navigation'
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { FUEL_LEVELS, MIN_INSPECTION_PHOTOS } from '@carvo/shared'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
@@ -12,8 +12,10 @@ import Panel from '@/components/Panel'
 import PhotoPicker from '@/components/PhotoPicker'
 import Select from '@/components/Select'
 import TextArea from '@/components/TextArea'
+import Waiting from '@/components/Waiting'
 import { copy } from '@/copy/en'
 import { submitInspection } from '@/lib/inspection-upload'
+import { reportFraction } from '@/lib/waiting'
 
 const text = copy.inspections.form
 
@@ -27,22 +29,28 @@ function useSubmit({ bookingId, type, photos }) {
   const router = useRouter()
   const [problem, setProblem] = useState(null)
   const [isSaving, startSaving] = useTransition()
-  const [stage, setStage] = useState(text.saving)
-  const onStage = (name, done, total) => setStage(text.stages[name](done, total))
+  const [stage, setStage] = useState({ label: text.saving, fraction: 0 })
+  const controller = useRef(null)
+  const onStage = (name, done, total) =>
+    setStage({ label: text.stages[name](done, total), fraction: reportFraction(name, done, total) })
   const submit = (event) => {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     if (photos.length < MIN_INSPECTION_PHOTOS) {
       return setProblem(text.problems.photos(MIN_INSPECTION_PHOTOS))
     }
+    setProblem(null)
+    controller.current = new AbortController()
+    const { signal } = controller.current
     startSaving(async () => {
-      const send = () => submitInspection(formData, { bookingId, type, photos, onStage })
+      const send = () => submitInspection(formData, { bookingId, type, photos, onStage, signal })
       const result = await attempt(send, { error: 'upload' })
       if (result.id) return router.push(`/console/inspections/${result.id}`)
-      setProblem(result.message ?? text.problems[result.error])
+      if (!signal.aborted) setProblem(result.message ?? text.problems[result.error])
     })
   }
-  return { submit, problem, isSaving, stage }
+  const stop = () => controller.current?.abort()
+  return { submit, stop, problem, isSaving, stage }
 }
 
 function Fields() {
@@ -76,7 +84,7 @@ function Fields() {
 /** The handover inspection a company fills in beside the car. */
 export default function InspectionForm({ bookingId, type }) {
   const [photos, setPhotos] = useState([])
-  const { submit, problem, isSaving, stage } = useSubmit({ bookingId, type, photos })
+  const { submit, stop, problem, isSaving, stage } = useSubmit({ bookingId, type, photos })
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <Fields />
@@ -85,11 +93,9 @@ export default function InspectionForm({ bookingId, type }) {
       </Panel>
       {problem && <Alert tone="error" title={problem} />}
       <Button type="submit" isLoading={isSaving}>
-        {isSaving ? stage : text.save}
+        {isSaving ? text.saving : text.save}
       </Button>
-      <p role="status" className="sr-only">
-        {isSaving ? stage : ''}
-      </p>
+      <Waiting isActive={isSaving} label={stage.label} fraction={stage.fraction} onCancel={stop} />
     </form>
   )
 }

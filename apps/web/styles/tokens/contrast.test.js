@@ -44,7 +44,7 @@ const TEXT_ON_PAGE = [
   'error',
   'verified',
 ]
-const SURFACES = ['bg', 'bg-grouped', 'surface']
+const SURFACES = ['bg', 'bg-grouped', 'surface', 'surface-raised']
 
 describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
   const c = colors[theme]

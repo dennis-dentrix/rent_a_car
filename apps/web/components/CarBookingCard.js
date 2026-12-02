@@ -13,8 +13,8 @@ export const BOOK_ID = 'book-this-car'
 // Who rents the car out, with the way to ask them something right beside their name.
 function Company({ car, query }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-separator pb-4">
-      <ApprovedBy name={car.operator_name} />
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-separator pb-4">
+      <ApprovedBy name={car.operator_name} className="min-w-0" />
       <Button
         href={withParams('/account/messages/new', { car: car.id, ...carriedChoices(query) })}
         variant="tonal"

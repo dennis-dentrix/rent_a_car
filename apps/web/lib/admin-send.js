@@ -12,6 +12,7 @@ const REFUSALS = [
   'INSPECTION_UNSIGNED',
   'BOOKING_OVERLAP',
   'INVALID_STATUS_TRANSITION',
+  'VEHICLE_HAS_OPEN_BOOKINGS',
 ]
 
 // A failure the person cannot fix: not reached, or our fault, with the reference that finds it in the logs.

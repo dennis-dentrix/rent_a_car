@@ -13,6 +13,7 @@ import { llms } from './llms.js'
 import { cancellation } from './cancellation.js'
 import { auth } from './auth.js'
 import { consoleUi } from './console-ui.js'
+import { waiting } from './waiting.js'
 import { operatorConsole } from './operator-console.js'
 import { policies } from './policies.js'
 import { carFacts } from './car-facts.js'
@@ -43,6 +44,7 @@ export const copy = {
   journey,
   liveCars,
   consoleUi,
+  waiting,
   admin,
   adminSetup,
   uploads,

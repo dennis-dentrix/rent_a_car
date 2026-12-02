@@ -8,7 +8,7 @@ export const brand = {
   supportPhone: '',
   // A shade deeper than the buttons, because it is read as text on its own pale tint.
   accent: '#0958C4',
-  accentDark: '#4C9AFF',
+  accentDark: '#74A8E7',
   // The bright blue of buttons, links, and the booking bar (owner's reference design, 30 November 2026). It is the
   // brightest blue that white text still reads on.
   primary: '#0A66E0',

@@ -15,9 +15,10 @@ const withoutLength = ({ 'Content-Length': _length, ...headers }) => headers
 const UPLOAD_TIMEOUT_MS = 120_000
 
 // Only the older request object reports how much of a file has gone.
-function sendWithProgress(link, file, onProgress) {
+function sendWithProgress(link, file, { onProgress, signal }) {
   return new Promise((resolve) => {
     const request = new XMLHttpRequest()
+    signal?.addEventListener('abort', () => request.abort())
     request.open('PUT', link.upload_url)
     Object.entries(withoutLength(link.required_headers)).forEach(([name, value]) =>
       request.setRequestHeader(name, value),
@@ -33,15 +34,16 @@ function sendWithProgress(link, file, onProgress) {
 
 /**
  * Sends the file to the link the server made. True when the storage accepted it. With `onProgress`, it is told the
- * percentage sent as it goes.
+ * percentage sent as it goes; with `signal`, aborting it stops the send.
  */
-export async function sendToLink(link, file, onProgress) {
-  if (onProgress) return sendWithProgress(link, file, onProgress)
+export async function sendToLink(link, file, { onProgress, signal } = {}) {
+  if (onProgress) return sendWithProgress(link, file, { onProgress, signal })
   try {
     const sent = await fetch(link.upload_url, {
       method: 'PUT',
       headers: withoutLength(link.required_headers),
       body: file,
+      signal,
     })
     return sent.ok
   } catch {
@@ -54,14 +56,14 @@ export async function sendToLink(link, file, onProgress) {
  * returned, or { error: 'type' | 'size' | 'upload' | 'save', message } with the server's reason when it gave one.
  * `onStage` is told 'uploading' (with a percentage) and 'processing' as the steps happen.
  */
-export async function uploadPicture(file, { maxBytes, request, save, onStage }) {
+export async function uploadPicture(file, { maxBytes, request, save, onStage, signal }) {
   const problem = checkPicture(file, maxBytes)
   if (problem) return { error: problem }
   const declaration = { content_type: file.type, size_bytes: file.size }
   const link = await request(declaration)
   if (link.error) return { error: 'upload', message: link.error }
   const onProgress = onStage && ((percent) => onStage('uploading', percent))
-  if (!(await sendToLink(link.data, file, onProgress))) return { error: 'upload' }
+  if (!(await sendToLink(link.data, file, { onProgress, signal }))) return { error: 'upload' }
   onStage?.('processing')
   const saved = await save({ ...declaration, storage_path: link.data.storage_path })
   return saved.error ? { error: 'save', message: saved.error } : { data: saved.data }

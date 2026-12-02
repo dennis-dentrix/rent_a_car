@@ -18,10 +18,10 @@ async function shrink(file) {
 const declare = (photo) => ({ kind: 'photo', content_type: photo.type, size_bytes: photo.size })
 
 /**
- * Shrinks and uploads the photos, then saves the report. Resolves to { id }, or { error } with 'unreadable' or
+ * Shrinks and uploads the photos (aborting `signal` stops them), then saves the report. Resolves to { id }, or { error } with 'unreadable' or
  * 'upload', or { message } with the server's own reason.
  */
-export async function submitInspection(formData, { bookingId, type, photos, onStage }) {
+export async function submitInspection(formData, { bookingId, type, photos, onStage, signal }) {
   onStage?.('preparing')
   const small = await Promise.all(photos.map(shrink)).catch(() => null)
   if (!small) return { error: 'unreadable' }
@@ -29,12 +29,14 @@ export async function submitInspection(formData, { bookingId, type, photos, onSt
   if (links.error) return { message: links.error }
   let done = 0
   const sendOne = async (link, i) => {
-    const isSent = await sendToLink(link, small[i])
+    const isSent = await sendToLink(link, small[i], { signal })
     onStage?.('uploading', (done += isSent ? 1 : 0), small.length)
     return isSent
   }
   onStage?.('uploading', 0, small.length)
-  const sent = await Promise.all(links.data.map(sendOne))
+  // The biggest photos start first, since they take longest.
+  const biggestFirst = [...links.data.keys()].sort((a, b) => small[b].size - small[a].size)
+  const sent = await Promise.all(biggestFirst.map((i) => sendOne(links.data[i], i)))
   if (!sent.every(Boolean)) return { error: 'upload' }
   const files = links.data.map((link, i) => ({
     ...declare(small[i]),

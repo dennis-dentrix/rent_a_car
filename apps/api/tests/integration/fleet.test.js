@@ -9,6 +9,7 @@ import {
   insertOwner,
   insertOwnerWithPrivateDetails,
   insertTracker,
+  transition,
   withSeededTransaction,
 } from './helpers.js'
 
@@ -199,5 +200,61 @@ describe('inspection file access', () => {
 
   it("hides files from another customer's rental", async () => {
     expect(await visibleTo(ids.custB)).toBe(0)
+  })
+})
+
+const addCar = async () =>
+  (
+    await client.query(
+      "insert into vehicles (registration, chassis_number, class_id) values ('KZZ 888Z', 'FIXTUREDELETE01', $1) returning id",
+      [ids.cls],
+    )
+  ).rows[0].id
+const deleteCar = (id) => attempt(client, 'select delete_vehicle($1)', [id])
+const expireTrash = (id) =>
+  client.query("update vehicles set deleted_at = now() - interval '31 days' where id = $1", [id])
+const stillThere = async (id) =>
+  (await client.query('select 1 from vehicles where id = $1', [id])).rowCount === 1
+
+describe('deleting a vehicle', () => {
+  it('retires a deleted car and restores it as it was', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    const gone = await client.query('select status, deleted_at from vehicles where id = $1', [id])
+    expect([gone.rows[0].status, gone.rows[0].deleted_at === null]).toEqual(['retired', false])
+    await client.query('select restore_vehicle($1)', [id])
+    const back = await client.query('select status, deleted_at from vehicles where id = $1', [id])
+    expect(back.rows[0]).toEqual({ status: 'active', deleted_at: null })
+  })
+
+  it('refuses a car with a booking that is not finished', async () => {
+    expect((await deleteCar(ids.veh1)).error?.message).toBe('VEHICLE_HAS_OPEN_BOOKINGS')
+  })
+
+  it('keeps a deleted car retired', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    const result = await attempt(client, "update vehicles set status = 'active' where id = $1", [
+      id,
+    ])
+    expect(result.error?.code).toBe(CHECK_VIOLATION)
+  })
+
+  it('erases a car after the retention period, with its trackers, but keeps one with history', async () => {
+    const plain = await addCar()
+    await insertTracker(client, plain, 'DELETE-TRACKER')
+    await transition(client, ids.bookingA, 'cancelled', ids.staff)
+    await deleteCar(plain)
+    await deleteCar(ids.veh1)
+    await Promise.all([plain, ids.veh1].map(expireTrash))
+    await client.query('select purge_deleted_vehicles()')
+    expect([await stillThere(plain), await stillThere(ids.veh1)]).toEqual([false, true])
+  })
+
+  it('does not erase a car still inside the retention period', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    await client.query('select purge_deleted_vehicles()')
+    expect(await stillThere(id)).toBe(true)
   })
 })

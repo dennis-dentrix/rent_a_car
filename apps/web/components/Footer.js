@@ -56,9 +56,9 @@ export default function Footer() {
         <div className="flex max-w-xs flex-col items-start gap-4">
           <Logo />
           <p className="text-callout text-label-2">{copy.footer.descriptor}</p>
-          <ThemeToggle />
+          <ThemeToggle isAlignedLeft />
         </div>
-        <nav aria-label={copy.footer.nav} className="grid gap-8 min-[25em]:grid-cols-2 md:gap-16">
+        <nav aria-label={copy.footer.nav} className="grid grid-cols-2 gap-x-6 gap-y-8 md:gap-16">
           <Group title={copy.footer.hire} items={hireItems()} />
           <Group title={copy.footer.help} items={helpItems()} />
         </nav>

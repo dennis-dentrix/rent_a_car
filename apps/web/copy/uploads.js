@@ -5,6 +5,8 @@ export const uploads = {
   adding: 'Uploading',
   discard: (name) => `Do not upload ${name}`,
   progress: (name) => `Uploading ${name}`,
+  count: (current, total) => `Uploading ${current} of ${total}`,
+  stop: 'Stop uploading',
   stay: 'Keep this page open until every file is saved.',
   stages: {
     ready: () => 'Not uploaded yet',

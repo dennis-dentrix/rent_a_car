@@ -140,6 +140,10 @@ export const auth = {
     sentTitle: 'Check your email',
     sentText:
       'If an account uses that address, a link to reset your password is on its way. It works once and expires after 30 minutes.',
+    resend: 'Send the link again',
+    resendIn: (seconds) => `Send the link again in ${seconds}s`,
+    resent: 'We sent the link again. Check your spam folder too.',
+    tooSoon: 'Please wait a moment before asking for another link.',
   },
   reset: {
     meta: { title: 'Choose a new password' },

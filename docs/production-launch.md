@@ -61,7 +61,7 @@ Docs: [R2 buckets](https://developers.cloudflare.com/r2/buckets/create-buckets/)
 
 ### Step 3: API values
 
-`carvo-api` → Settings → Variables and Secrets, each as type **Secret** (a plain-text variable is removed by the next deploy): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (from the existing project), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET`, `INTERNAL_JOB_SECRET` (long, random), `APP_URL` (`https://carvo.co.ke`), `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`, `GOOGLE_PLACES_API_KEY`. Never set `PAUSE_SECOND_FACTOR`. Delete the unused `SENTRY_DSN`.
+`carvo-api` → Settings → Variables and Secrets, each as type **Secret** (a plain-text variable is removed by the next deploy): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` (the `sb_publishable_...` and `sb_secret_...` keys from Supabase → Settings → API Keys; never the legacy `anon` and `service_role` keys, which stop working at the end of 2026), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET`, `INTERNAL_JOB_SECRET` (long, random), `APP_URL` (`https://carvo.co.ke`), `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`, `GOOGLE_PLACES_API_KEY`. Never set `PAUSE_SECOND_FACTOR`. Delete the unused `SENTRY_DSN`.
 
 **Do step 6 before saving the Supabase keys**, or queued test emails are sent.
 
@@ -85,7 +85,7 @@ git switch -c main && git push -u origin main
 | Deploy command | `npm run deploy -w @carvo/api` | `npm run release:production -w @carvo/web` |
 | Builds for other branches | off | off |
 
-Build variables for `carvo-web` (Settings → Build → Variables and secrets; all public): `NODE_VERSION=22`, `API_URL=https://api.carvo.co.ke`, `NEXT_PUBLIC_SITE_URL=https://carvo.co.ke`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, `NEXT_PUBLIC_POSTHOG_KEY`. The service role key never goes here. Runtime values for the API are step 3.
+Build variables for `carvo-web` (Settings → Build → Variables and secrets; all public): `NODE_VERSION=22`, `API_URL=https://api.carvo.co.ke`, `NEXT_PUBLIC_SITE_URL=https://carvo.co.ke`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, `NEXT_PUBLIC_POSTHOG_KEY`. The secret key never goes here. Runtime values for the API are step 3.
 
 What the deploy creates from the wrangler files, so none of it is clicked by hand:
 - Custom domains: `api.carvo.co.ke` (API); `carvo.co.ke` and `www.carvo.co.ke` (web). The domain's DNS must be on Cloudflare and those names free.

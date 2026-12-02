@@ -160,6 +160,19 @@ describe('the operator console: fleet and classes', () => {
     ).toBe(404)
   })
 
+  it('moves a deleted car to the trash, restores it, and keeps it from other companies', async () => {
+    const [one, two] = await Promise.all([newOperator('API Trash A'), newOperator('API Trash B')])
+    const { id } = (await mine(one, 'POST', '/vehicles', vehicle('TRASH-1'))).body.data
+    expect(errorOf(await mine(two, 'DELETE', `/vehicles/${id}`))[0]).toBe(404)
+    expect((await mine(one, 'DELETE', `/vehicles/${id}`)).status).toBe(200)
+    expect((await mine(one, 'GET', '/vehicles')).body.data).toHaveLength(0)
+    const trash = (await mine(one, 'GET', '/vehicles/deleted')).body.data
+    expect(trash.map((car) => car.id)).toEqual([id])
+    expect(Date.parse(trash[0].erase_after)).toBeGreaterThan(Date.parse(trash[0].deleted_at))
+    expect((await mine(one, 'POST', `/vehicles/${id}/restore`)).body.data.status).toBe('active')
+    expect((await mine(one, 'GET', '/vehicles')).body.data).toHaveLength(1)
+  })
+
   it("chooses from the platform's classes and cannot add or price one", async () => {
     const token = await newOperator('API Console Classes')
     const listed = (await mine(token, 'GET', '/classes')).body.data.map((item) => item.slug)

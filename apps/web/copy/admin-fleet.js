@@ -74,6 +74,15 @@ export const adminFleet = {
   },
   vehicle: {
     back: 'Back to the fleet',
+    deleteTitle: 'Delete this car',
+    deleteHint: 'It leaves your fleet and the site at once. You can restore it from Deleted cars.',
+    deleteAction: 'Delete car',
+    confirmDelete: {
+      title: 'Delete this car?',
+      text: 'Renters stop seeing it. You can restore it for 30 days; after that it is erased, unless it has bookings or reports, which are kept.',
+      yes: 'Yes, delete car',
+      no: 'No, keep car',
+    },
     edit: 'Edit car and pricing',
     detailsTitle: 'Details',
     noDetails: 'No details yet. Renters choose faster when they can see seats, gearbox and fuel.',

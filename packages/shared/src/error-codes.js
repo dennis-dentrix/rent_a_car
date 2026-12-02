@@ -8,6 +8,10 @@ export const ERROR_CODES = {
     status: 422,
     message: 'That is lower than the last reading. Add a note saying why.',
   },
+  VEHICLE_HAS_OPEN_BOOKINGS: {
+    status: 422,
+    message: 'This car has bookings that are not finished. Finish or cancel them first.',
+  },
   NOT_FOUND: { status: 404, message: 'We could not find that.' },
   CONFLICT: { status: 409, message: 'This request conflicts with an earlier one.' },
   BOOKING_OVERLAP: { status: 409, message: 'This vehicle is booked for those dates.' },

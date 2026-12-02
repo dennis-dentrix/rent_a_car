@@ -47,7 +47,7 @@ function CardLinks({ name, pagePath, panelPath, isChosen }) {
   )
 }
 
-// Whether the car can be had: free for the chosen dates, or how a booking of it is answered.
+// Whether the car can be had: available for the chosen dates, or how a booking of it is answered.
 function Availability({ car }) {
   if (car.booking_mode === 'request') return <StatusPill tone="info">{text.onRequest}</StatusPill>
   const label = car.total_kes === undefined ? text.instant : text.free
