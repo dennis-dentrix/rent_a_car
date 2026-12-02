@@ -9,6 +9,7 @@ import {
   ratesResponseSchema,
   reviewListResponseSchema,
 } from '@carvo/shared'
+import { allPages } from '@/lib/all-pages'
 import { apiGet } from '@/lib/api'
 import { listedTypes, shownTypes } from '@/lib/live-cars'
 import { classPhoto } from '@/lib/photos'
@@ -38,21 +39,8 @@ export const getVehicles = (search = {}) =>
     schema: carListResponseSchema,
   })
 
-// One sitemap may list 50,000 addresses; this many pages of cars is far inside that.
-const SITEMAP_PAGES = 20
-
-/** Every listed car, a page at a time, for the sitemap. Stops where the API stops answering. */
-export async function getAllVehicles() {
-  const cars = []
-  let cursor
-  for (let page = 0; page < SITEMAP_PAGES; page += 1) {
-    const found = await getVehicles({ cursor })
-    cars.push(...(found.data ?? []))
-    cursor = found.meta?.next_cursor
-    if (!cursor) break
-  }
-  return cars
-}
+/** Every listed car, a page at a time, for the sitemap. */
+export const getAllVehicles = () => allPages((cursor) => getVehicles({ cursor }))
 
 /** What the filters offer: each car type with its count and price range. */
 export const getCarFacets = ({ from, to } = {}) =>

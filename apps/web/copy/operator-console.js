@@ -116,6 +116,23 @@ export const operatorConsole = {
         address: 'Address',
         phone: 'Phone, with country code (+254…)',
         email: 'Email',
+        about: 'About your company',
+      },
+      logo: {
+        picture: 'Logo',
+        add: 'Add a logo',
+        change: 'Change logo',
+        remove: 'Remove logo',
+        working: 'Saving…',
+        pictureHelper:
+          'JPEG, PNG, or WebP, up to 2 MB. It is shown on your company page, which search engines can find.',
+        errors: {
+          type: 'Choose a JPEG, PNG, or WebP picture.',
+          size: 'That picture is over 2 MB. Choose a smaller one.',
+          upload: 'The logo could not be sent. Check your connection and try again.',
+          save: 'The logo was sent but could not be saved. Try again.',
+          remove: 'The logo could not be removed. Try again.',
+        },
       },
     },
   },

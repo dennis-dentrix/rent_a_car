@@ -1,8 +1,10 @@
 import { Router } from 'express'
 import {
+  createLogoUploadSchema,
   milestoneSchema,
   placeIdSchema,
   setOperatorServicesSchema,
+  setLogoSchema,
   setPlaceServedSchema,
   updateCompanySchema,
 } from '@carvo/shared'
@@ -15,6 +17,7 @@ import {
   recordMilestone,
   companyOutcomes,
 } from '../services/booking-journey.js'
+import { createLogoUpload, removeLogo, setLogo } from '../services/company-logo.js'
 import { OPERATOR_RESOURCES } from '../services/operator-data.js'
 import {
   getCompany,
@@ -61,6 +64,23 @@ operatorRouter.get(
 operatorRouter.patch(
   '/company',
   data((req) => updateCompany(req.auth, req.auth.operatorId, updateCompanySchema.parse(req.body))),
+)
+
+// The logo: ask for an upload link, send the file to it, then save it as the logo.
+operatorRouter.post(
+  '/company/logo-upload',
+  handle(async (req) => ({
+    data: await createLogoUpload(req.auth.operatorId, createLogoUploadSchema.parse(req.body)),
+    status: 201,
+  })),
+)
+operatorRouter.put(
+  '/company/logo',
+  data((req) => setLogo(req.auth, req.auth.operatorId, setLogoSchema.parse(req.body))),
+)
+operatorRouter.delete(
+  '/company/logo',
+  data((req) => removeLogo(req.auth, req.auth.operatorId)),
 )
 
 operatorRouter.get(

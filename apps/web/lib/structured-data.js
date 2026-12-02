@@ -62,6 +62,23 @@ const ratingJsonLd = (rating) =>
       }
     : {}
 
+/** A rental company, described with the text its page shows. Its place is marked up only when it has pinned one. */
+export const companyJsonLd = ({ name, description, path, pin, imageUrl, logoUrl }) => ({
+  '@context': CONTEXT,
+  '@type': 'AutoRental',
+  name,
+  description,
+  url: absoluteUrl(path),
+  areaServed: { '@type': 'Country', name: 'Kenya' },
+  ...(imageUrl ? { image: imageUrl } : {}),
+  ...(logoUrl ? { logo: logoUrl } : {}),
+  ...(pin
+    ? {
+        geo: { '@type': 'GeoCoordinates', latitude: pin.latitude, longitude: pin.longitude },
+      }
+    : {}),
+})
+
 /** A car or car type with its daily rate, as one offer priced per day, and its renters' rating when there is one. */
 export const productJsonLd = ({ name, description, path, priceKes, rating }) => ({
   '@context': CONTEXT,

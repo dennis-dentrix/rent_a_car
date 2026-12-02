@@ -45,7 +45,7 @@ function s3() {
 // Blog images, profile pictures, and car photos are public (search engines, share previews, and every page that shows a face must
 // fetch them), so everything under these folders lives in the public bucket. Every other file is private. The key
 // alone says which, so no caller can choose wrongly.
-const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/']
+const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/', 'logos/']
 const isPublicKey = (key) => PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix))
 const bucket = (key) => (isPublicKey(key) ? process.env.R2_PUBLIC_BUCKET : process.env.R2_BUCKET)
 
@@ -57,6 +57,9 @@ export const blogImageKey = (postId, imageId, contentType) =>
 
 export const avatarKey = (userId, fileId, contentType) =>
   `avatars/${userId}/${fileId}.${EXTENSIONS[contentType]}`
+
+export const companyLogoKey = (operatorId, fileId, contentType) =>
+  `logos/${operatorId}/${fileId}.${EXTENSIONS[contentType]}`
 
 export const vehiclePhotoKey = (vehicleId, fileId, contentType) =>
   `vehicles/${vehicleId}/${fileId}.${EXTENSIONS[contentType]}`

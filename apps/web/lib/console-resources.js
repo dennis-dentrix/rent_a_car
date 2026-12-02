@@ -96,6 +96,8 @@ export const CONSOLE_RESOURCES = {
       { name: 'address', type: 'text' },
       { name: 'phone', type: 'text' },
       { name: 'email', type: 'text' },
+      // Shown on the company's public page: the text a search engine reads about it.
+      { name: 'about', type: 'textarea', isClearable: true },
     ],
   },
 }

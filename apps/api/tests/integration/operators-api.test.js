@@ -2,22 +2,23 @@ import { describe, expect, it } from 'vitest'
 import {
   IDS,
   accounts,
+  admin,
   call,
   errorOf,
   DATES,
   query,
   get,
+  mine,
+  newOperator,
   putFile,
   sampleFile,
   signUpCustomer,
+  start,
+  vehicle,
   withApi,
 } from './api-client.js'
 
 withApi()
-
-const admin = (method, path, body) => call(method, path, { body, token: accounts.admin })
-const start = (token, name = 'API Fleet One') =>
-  call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
 
 describe('starting a company', () => {
   it('turns a new customer into the first person of a pending company, shown by /me', async () => {
@@ -92,20 +93,6 @@ describe('who may review', () => {
       'FORBIDDEN',
     ])
   })
-})
-
-// Only an approved company may write, so the console is tried with one the admin has passed.
-const newOperator = async (name) => {
-  const { token } = await signUpCustomer()
-  const { id } = (await start(token, name)).body.data
-  await admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
-  return token
-}
-const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
-const vehicle = (suffix) => ({
-  registration: `API-${suffix}`,
-  chassis_number: `API-CHASSIS-${suffix}`,
-  class_id: IDS.SEDAN,
 })
 
 describe('the operator console', () => {

@@ -14,7 +14,7 @@ export const BOOK_ID = 'book-this-car'
 function Company({ car, query }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-separator pb-4">
-      <ApprovedBy name={car.operator_name} className="min-w-0" />
+      <ApprovedBy name={car.operator_name} slug={car.company_slug} className="min-w-0" />
       <Button
         href={withParams('/account/messages/new', { car: car.id, ...carriedChoices(query) })}
         variant="tonal"

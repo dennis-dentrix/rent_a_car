@@ -34,18 +34,20 @@ async function byCar(db, view, ids) {
   return new Map(rows.map(({ vehicle_id: id, ...rest }) => [id, rest]))
 }
 
-// Each car with its class, its company's pinned place, and what renters rated it, where there are any.
+// Each car with its class, its company's pinned place and page address, and what renters rated it, where there are any.
 async function shownCars(db, cars) {
   const ids = cars.map((car) => car.id)
-  const [classed, pins, ratings] = await Promise.all([
+  const [classed, pins, ratings, companies] = await Promise.all([
     withClasses(db, cars),
     byCar(db, 'public_car_pins', ids),
     byCar(db, 'public_car_ratings', ids),
+    byCar(db, 'public_company_cars', ids),
   ])
   return classed.map((car) => ({
     ...car,
     pin: pins.get(car.id) ?? null,
     rating: ratings.get(car.id) ?? null,
+    company_slug: companies.get(car.id)?.company_slug ?? null,
   }))
 }
 

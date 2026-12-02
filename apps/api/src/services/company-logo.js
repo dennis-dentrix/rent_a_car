@@ -1,0 +1,48 @@
+import { randomUUID } from 'node:crypto'
+import { fieldError } from '../lib/errors.js'
+import {
+  assertUploaded,
+  companyLogoKey,
+  createUploadUrl,
+  removeStoredFiles,
+} from '../lib/storage.js'
+import { COMPANY_COLUMNS } from './operator-console.js'
+import { findOne, updateOne } from './records.js'
+
+/** A signed link to send the company's logo to. The file goes straight to the public bucket. */
+export async function createLogoUpload(
+  operatorId,
+  { content_type: contentType, size_bytes: size },
+) {
+  const key = companyLogoKey(operatorId, randomUUID(), contentType)
+  return { storage_path: key, ...(await createUploadUrl({ key, contentType, sizeBytes: size })) }
+}
+
+// Saves the new path (or none), then deletes the file it replaced, so a failed save never loses the working logo.
+async function replaceLogo(db, operatorId, nextPath) {
+  const { logo_path: oldPath } = await findOne(db, 'operators', 'id, logo_path', operatorId)
+  const company = await updateOne(db, 'operators', COMPANY_COLUMNS, operatorId, {
+    logo_path: nextPath,
+  })
+  if (oldPath) await removeStoredFiles([oldPath])
+  return company
+}
+
+/** Makes an uploaded file the company's logo, after checking it is what it claims. */
+export async function setLogo({ db }, operatorId, input) {
+  if (!input.storage_path.startsWith(`logos/${operatorId}/`)) {
+    throw fieldError(
+      'storage_path',
+      'That file is not your company’s. Request an upload link first.',
+    )
+  }
+  await assertUploaded(input.storage_path, {
+    sizeBytes: input.size_bytes,
+    contentType: input.content_type,
+    purpose: 'company_logo',
+  })
+  return replaceLogo(db, operatorId, input.storage_path)
+}
+
+/** Takes the logo away, and deletes its file. */
+export const removeLogo = ({ db }, operatorId) => replaceLogo(db, operatorId, null)

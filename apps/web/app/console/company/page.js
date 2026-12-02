@@ -1,10 +1,12 @@
 import AdminPage from '@/components/AdminPage'
 import CompanyPin from '@/components/CompanyPin'
 import HandoverSwitches from '@/components/HandoverSwitches'
+import LogoForm from '@/components/LogoForm'
 import Panel from '@/components/Panel'
 import ResourceForm from '@/components/ResourceForm'
 import { copy } from '@/copy/en'
 import { CONSOLE_RESOURCES } from '@/lib/console-resources'
+import { avatarUrl } from '@/lib/avatar'
 import { consoleGet, requireOperator } from '@/lib/console'
 
 const text = copy.operatorConsole.resources.company
@@ -16,6 +18,7 @@ export default async function ConsoleCompanyPage() {
   const { data, error } = await consoleGet('/operator/company', token)
   return (
     <AdminPage title={text.title} subtitle={text.subtitle} isNarrow hasError={Boolean(error)}>
+      {data && <LogoForm name={data.business_name} src={avatarUrl(data.logo_path)} />}
       {data && <CompanyPin company={data} />}
       {data && <HandoverSwitches company={data} />}
       {data && (

@@ -34,6 +34,7 @@ import { privacy } from './privacy.js'
 import { servicePages } from './service-pages.js'
 import { settings } from './settings.js'
 import { services } from './services.js'
+import { companies } from './companies.js'
 
 export const copy = {
   alerts,
@@ -67,6 +68,7 @@ export const copy = {
   trip,
   blog: blogCopy,
   operators,
+  companies,
   privacy,
   classPage,
   services,
@@ -100,6 +102,7 @@ export const copy = {
     message: 'Message us',
     operators: 'For rental companies',
     guides: 'Guides',
+    companies: 'Rental companies',
     privacy: 'Privacy policy',
     maker: (company) => `A product of ${company}`,
   },

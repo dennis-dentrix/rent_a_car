@@ -327,3 +327,21 @@ export const reviewDocument = (id, review) => staff('PATCH', `/staff/documents/$
 
 /** The status and error code of a response, for asserting a refused request in one line. */
 export const errorOf = ({ status, body }) => [status, body.error?.code]
+
+export const admin = (method, path, body) => call(method, path, { body, token: accounts.admin })
+export const start = (token, name = 'API Fleet One') =>
+  call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
+
+// Only an approved company may write, so the console is tried with one the admin has passed.
+export async function newOperator(name) {
+  const { token } = await signUpCustomer()
+  const { id } = (await start(token, name)).body.data
+  await admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
+  return token
+}
+export const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
+export const vehicle = (suffix) => ({
+  registration: `API-${suffix}`,
+  chassis_number: `API-CHASSIS-${suffix}`,
+  class_id: IDS.SEDAN,
+})

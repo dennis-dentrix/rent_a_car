@@ -27,6 +27,25 @@ export async function setHandoverAction(name, isOn) {
   return true
 }
 
+// The company's logo. Each step answers { data } or { error }, as the upload helper expects.
+/** A link the browser can send the logo to. */
+export const requestLogoUploadAction = (declaration) =>
+  adminSend('POST', '/operator/company/logo-upload', declaration)
+
+/** Makes the file that was just sent the company's logo. */
+export async function setLogoAction(logo) {
+  const result = await adminSend('PUT', '/operator/company/logo', logo)
+  if (!result.error) revalidatePath('/console/company')
+  return result
+}
+
+/** Takes the logo away. */
+export async function removeLogoAction() {
+  const result = await adminSend('DELETE', '/operator/company/logo')
+  if (!result.error) revalidatePath('/console/company')
+  return result
+}
+
 // One tap on a booking. Resolves true when the server kept it, so the button can say when it did not.
 async function tap(bookingId, path, body) {
   const result = await adminSend(

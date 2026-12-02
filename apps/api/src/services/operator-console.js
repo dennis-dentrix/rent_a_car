@@ -5,9 +5,9 @@ import { unwrap } from '../lib/supabase.js'
 import { getToday } from './operator-today.js'
 import { findOne, updateOne } from './records.js'
 
-const COMPANY_COLUMNS =
+export const COMPANY_COLUMNS =
   'id, business_name, slug, registration_number, kra_pin, address, phone, email, status, status_reason, ' +
-  'offers_dropoff, offers_pickup, latitude, longitude'
+  'offers_dropoff, offers_pickup, latitude, longitude, about, logo_path'
 
 /** The company's own record, for its Company page. */
 export const getCompany = ({ db }, operatorId) =>

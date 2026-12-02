@@ -24,6 +24,7 @@ import {
   listLocations,
 } from '../services/catalogue.js'
 import { createPublicEnquiry } from '../services/enquiries.js'
+import { getPublicCompany, listPublicCompanies } from '../services/public-companies.js'
 import { getPublicVehicle, listPublicVehicles } from '../services/public-vehicles.js'
 import { verifySealedReport } from '../services/inspection-lists.js'
 import { createQuote } from '../services/quotes.js'
@@ -42,6 +43,17 @@ const hasDates = (req) => Boolean(req.query.from || req.query.to)
 catalogueRouter.get(
   '/vehicles',
   handle((req) => listPublicVehicles(createAnonClient(), vehiclesQuerySchema.parse(req.query))),
+)
+
+// A company's page shows its cars with their prices, so these are never cached either.
+catalogueRouter.get(
+  '/companies',
+  handle((req) => listPublicCompanies(createAnonClient(), listQuerySchema.parse(req.query))),
+)
+
+catalogueRouter.get(
+  '/companies/:slug',
+  handle(async (req) => ({ data: await getPublicCompany(createAnonClient(), req.params.slug) })),
 )
 
 catalogueRouter.get(

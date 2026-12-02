@@ -15,6 +15,22 @@ export const carResponseSchema = z.looseObject({
   rating: z.looseObject({ average: z.number(), count: z.int() }).nullish(),
 })
 export const carListResponseSchema = z.array(carResponseSchema)
+const companySummary = {
+  id: z.string(),
+  business_name: z.string(),
+  slug: z.string(),
+  car_count: z.int(),
+  latitude: z.number().nullish(),
+  longitude: z.number().nullish(),
+  about: z.string().nullish(),
+  logo_path: z.string().nullish(),
+  services: z.array(z.string()).optional(),
+}
+export const companyListResponseSchema = z.array(z.looseObject(companySummary))
+export const companyResponseSchema = z.looseObject({
+  ...companySummary,
+  cars: carListResponseSchema,
+})
 export const quoteResponseSchema = z.looseObject({ id: z.string(), total_kes: kes })
 export const bookingResponseSchema = z.looseObject({ id: z.string() })
 export const carFacetsResponseSchema = z.array(

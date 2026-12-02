@@ -18,9 +18,11 @@ function PageLink({ href, label }) {
 }
 
 const hireItems = () =>
-  [...topLinks, { href: '/#how', label: copy.nav.how }].map((link) => (
-    <PageLink key={link.href} {...link} />
-  ))
+  [
+    ...topLinks,
+    { href: '/rental-companies', label: copy.footer.companies },
+    { href: '/#how', label: copy.nav.how },
+  ].map((link) => <PageLink key={link.href} {...link} />)
 
 const helpItems = () => [
   <AskButton key="ask" className={ITEM}>
