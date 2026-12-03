@@ -1,5 +1,5 @@
 import { formatShortDate } from '@carvo/shared'
-import { Star } from 'lucide-react'
+import { Star } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 
@@ -12,7 +12,8 @@ export function Stars({ rating }) {
         <Star
           key={n}
           size={16}
-          className={cx(n <= rating ? 'fill-mark-pin text-mark-pin' : 'text-separator')}
+          isFilled={n <= rating}
+          className={cx(n <= rating ? 'text-mark-pin' : 'text-separator')}
           aria-hidden="true"
         />
       ))}

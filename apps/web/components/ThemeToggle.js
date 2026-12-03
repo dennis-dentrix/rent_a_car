@@ -1,6 +1,6 @@
 'use client'
 
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Monitor, Moon, Sun } from '@/components/icons'
 import Menu from '@/components/Menu'
 import { copy } from '@/copy/en'
 import { useThemeMode } from '@/lib/use-theme-mode'

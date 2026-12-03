@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert } from '@/components/icons'
 import { cx } from '@/lib/cx'
 
 // The size of text typed or picked in a field: 16 px on phones, because iOS zooms the page for anything smaller.

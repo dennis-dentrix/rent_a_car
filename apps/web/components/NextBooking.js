@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle } from '@/components/icons'
 import BookingThumb from '@/components/BookingThumb'
 import Button from '@/components/Button'
 import StatusBadge from '@/components/StatusBadge'

@@ -1,4 +1,4 @@
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck } from '@/components/icons'
 import { notFound } from 'next/navigation'
 import Badge from '@/components/Badge'
 import Breadcrumbs from '@/components/Breadcrumbs'

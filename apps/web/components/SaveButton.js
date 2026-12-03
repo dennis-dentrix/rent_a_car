@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
-import { Heart } from 'lucide-react'
+import { Heart } from '@/components/icons'
 import IconSwap from '@/components/IconSwap'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
@@ -26,7 +26,7 @@ function Hearts({ isSaved }) {
   return (
     <IconSwap
       isOn={isSaved}
-      on={<Heart size={22} className="fill-error text-error" />}
+      on={<Heart size={22} isFilled className="text-error" />}
       off={<Heart size={22} className="text-label-3" />}
     />
   )

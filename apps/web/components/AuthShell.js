@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@/components/icons'
 import { brand } from '@carvo/shared/brand'
 import ArcBackdrop from '@/components/ArcBackdrop'
 import Logo from '@/components/Logo'

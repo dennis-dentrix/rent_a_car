@@ -63,9 +63,11 @@ const light = {
   'on-viewer': '#F2F4FA',
   'viewer-glass': 'rgba(255,255,255,0.16)',
   hero: brand.navy,
+  // The gradient's own middle: the button colour turns pale in the dark theme.
+  'hero-mid': brand.primary,
   'hero-to': brand.accent,
   'on-hero': '#FFFFFF',
-  'on-hero-2': 'rgba(255,255,255,0.76)',
+  'on-hero-2': 'rgba(255,255,255,0.9)',
   'hero-glass': 'rgba(255,255,255,0.12)',
   ...statusColors(status.light, 0.12),
 }
@@ -99,9 +101,10 @@ const dark = {
   'on-viewer': '#F2F4FA',
   'viewer-glass': 'rgba(255,255,255,0.16)',
   hero: '#0A2350',
+  'hero-mid': '#1B437F',
   'hero-to': '#2B5DAA',
   'on-hero': '#FFFFFF',
-  'on-hero-2': 'rgba(255,255,255,0.76)',
+  'on-hero-2': 'rgba(255,255,255,0.9)',
   'hero-glass': 'rgba(255,255,255,0.1)',
   ...statusColors(status.dark, 0.2),
 }
@@ -177,7 +180,7 @@ export const shadow = {
   },
 }
 
-// The one typeface, Nunito Sans, loaded by next/font in app/layout.js and exposed as --font-sans (the name
+// The one typeface, Hanken Grotesk, loaded by next/font in app/layout.js and exposed as --font-sans (the name
 // Tailwind uses for the default family). The system sans stack is the fallback while it loads.
 export const fontFamily = {
   sans: 'var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',

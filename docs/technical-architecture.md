@@ -4,22 +4,22 @@
 
 ## 1. Stack
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Language | Javascript, strict mode (confirm before first commit) | Catches errors in pricing and access code |
-| Framework | Next.js, App Router | Server rendering for search; one project for site, account, and staff |
-| UI | React, Tailwind CSS, shadcn/ui as a base | Widely used; accessible primitives |
-| Data and auth | Supabase: Postgres, Auth, Storage, RLS | One vendor for data, identity, and files; RLS enforced in the database |
-| Data access | Supabase JavaScript client; SQL migrations in the repo | Mainstream, documented, reviewable |
-| Validation | Zod | One schema shared by API and forms |
-| Hosting | Oracle Cloud Docker container (app), Cloudflare (DNS, firewall, rate limits) | Full Node.js runtime; edge security through Cloudflare |
-| Payments | Tingg by Cellulant (card, M-PESA, bank) | One integration for several methods |
-| Email and SMS | ZeptoMail; Mobile Sasa | Local SMS delivery |
-| Maps | Google Maps Embed and directions links | Familiar to customers |
-| Analytics | PostHog (proposed, pending privacy review) | Product funnels; self-serve |
-| Errors | Sentry | Server and browser errors |
-| Scheduled jobs | Cloudflare Cron Triggers | Expiry, reminders, rate refresh |
-| CI | GitHub Actions | Lint, type check, tests, Lighthouse |
+| Layer          | Choice                                                                       | Why                                                                    |
+| -------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Language       | Javascript, strict mode (confirm before first commit)                        | Catches errors in pricing and access code                              |
+| Framework      | Next.js, App Router                                                          | Server rendering for search; one project for site, account, and staff  |
+| UI             | React, Tailwind CSS, shadcn/ui as a base                                     | Widely used; accessible primitives                                     |
+| Data and auth  | Supabase: Postgres, Auth, Storage, RLS                                       | One vendor for data, identity, and files; RLS enforced in the database |
+| Data access    | Supabase JavaScript client; SQL migrations in the repo                       | Mainstream, documented, reviewable                                     |
+| Validation     | Zod                                                                          | One schema shared by API and forms                                     |
+| Hosting        | Oracle Cloud Docker container (app), Cloudflare (DNS, firewall, rate limits) | Full Node.js runtime; edge security through Cloudflare                 |
+| Payments       | Tingg by Cellulant (card, M-PESA, bank)                                      | One integration for several methods                                    |
+| Email and SMS  | ZeptoMail; Mobile Sasa                                                       | Local SMS delivery                                                     |
+| Maps           | Google Maps Embed and directions links                                       | Familiar to customers                                                  |
+| Analytics      | PostHog (proposed, pending privacy review)                                   | Product funnels; self-serve                                            |
+| Errors         | Sentry                                                                       | Server and browser errors                                              |
+| Scheduled jobs | Cloudflare Cron Triggers                                                     | Expiry, reminders, rate refresh                                        |
+| CI             | GitHub Actions                                                               | Lint, type check, tests, Lighthouse                                    |
 
 ## 2. Application structure
 
@@ -36,13 +36,13 @@ Dependency direction: routes call services; services call `domain`, `lib`, and t
 
 ## 3. Rendering strategy
 
-| Page type | Method | Revalidation |
-| --- | --- | --- |
-| Homepage, service pages, FAQ, about | Static generation | On deploy, plus on content change |
-| City, airport, office, and class pages | Incremental static regeneration | Every 6 hours, and on rate change |
-| Vehicle page | Incremental static regeneration with availability fetched on the client | Availability not cached |
-| Quote, booking, account, company, staff | Dynamic, server-rendered | Never cached |
-| Sitemap | Generated from the database | Daily |
+| Page type                               | Method                                                                  | Revalidation                      |
+| --------------------------------------- | ----------------------------------------------------------------------- | --------------------------------- |
+| Homepage, service pages, FAQ, about     | Static generation                                                       | On deploy, plus on content change |
+| City, airport, office, and class pages  | Incremental static regeneration                                         | Every 6 hours, and on rate change |
+| Vehicle page                            | Incremental static regeneration with availability fetched on the client | Availability not cached           |
+| Quote, booking, account, company, staff | Dynamic, server-rendered                                                | Never cached                      |
+| Sitemap                                 | Generated from the database                                             | Daily                             |
 
 Availability and prices shown in the quote are always fetched fresh. Static pages show a "from" price with the date it was set.
 
@@ -64,15 +64,15 @@ The browser never reports that a payment succeeded. It only reads the booking st
 
 ## 6. Background jobs
 
-| Job | Schedule | Action |
-| --- | --- | --- |
-| Expire holds | Every 5 minutes | Quotes and pending bookings past their expiry become `expired` |
-| Reminders | Hourly | Pickup reminders 24 hours ahead; delivery windows |
-| Review requests | Hourly | Requests one day after handover or return |
-| Exchange rates | Daily | Refresh display rates from the approved source |
-| Reconciliation | Daily | Compare payments with Tingg records |
-| Tax receipts (when enabled) | Every 10 minutes | Retry pending submissions with backoff |
-| Backup check | Weekly | Confirm backup status; report |
+| Job                         | Schedule         | Action                                                         |
+| --------------------------- | ---------------- | -------------------------------------------------------------- |
+| Expire holds                | Every 5 minutes  | Quotes and pending bookings past their expiry become `expired` |
+| Reminders                   | Hourly           | Pickup reminders 24 hours ahead; delivery windows              |
+| Review requests             | Hourly           | Requests one day after handover or return                      |
+| Exchange rates              | Daily            | Refresh display rates from the approved source                 |
+| Reconciliation              | Daily            | Compare payments with Tingg records                            |
+| Tax receipts (when enabled) | Every 10 minutes | Retry pending submissions with backoff                         |
+| Backup check                | Weekly           | Confirm backup status; report                                  |
 
 Each job is idempotent and logs its result. A failing job alerts through Sentry.
 
@@ -100,12 +100,12 @@ Each job is idempotent and logs its result. A failing job alerts through Sentry.
 
 ## 9. Environments
 
-| Environment | Purpose | Database | Payments |
-| --- | --- | --- | --- |
-| Local | Development | Local Supabase with seed data | Tingg test keys |
-| Preview | Each pull request | Supabase branch with seed data | Tingg test keys |
-| Staging | Client testing | Anonymised copy of seed data | Tingg sandbox |
-| Production | Live | Supabase Pro, daily backups | Tingg live keys |
+| Environment | Purpose           | Database                       | Payments        |
+| ----------- | ----------------- | ------------------------------ | --------------- |
+| Local       | Development       | Local Supabase with seed data  | Tingg test keys |
+| Preview     | Each pull request | Supabase branch with seed data | Tingg test keys |
+| Staging     | Client testing    | Anonymised copy of seed data   | Tingg sandbox   |
+| Production  | Live              | Supabase Pro, daily backups    | Tingg live keys |
 
 ## 10. Observability
 
@@ -136,20 +136,20 @@ Flags live in the `settings` table: currency selector, eTIMS, reviews display, r
 
 Each component runs where it fits best. Vercel is not used. Supabase remains the managed database and auth service.
 
-| Component | Platform | Reason |
-| --- | --- | --- |
-| DNS, TLS, WAF, rate limits, bot protection | Cloudflare | Edge protection before traffic reaches the servers |
-| Public site, customer account, staff workspace, API | Oracle Cloud, Docker container (Next.js standalone build) | Full Node.js runtime; long-running server; no Workers limits |
-| Reverse proxy and TLS to the app | Oracle Cloud VM, Caddy container | Automatic certificates; simple configuration |
-| Static assets and cached pages | Cloudflare cache | Fast delivery across Kenya |
-| Scheduled jobs | Cloudflare Cron Triggers, which call a protected internal job endpoint on the app | Schedules managed at the edge; the job logic stays in the app |
-| Retries for email, SMS, and tax receipts | Cloudflare Queues, consumed by a Worker that calls the app | Failed messages retry without blocking bookings |
-| Private documents and vehicle photos | Cloudflare R2, private bucket, signed URLs | No egress fees on document views; private by default |
-| Blog and guide images | Cloudflare R2, public bucket on the media domain, uploaded on signed links | Search engines and share previews must fetch them; the key prefix `blog/` is the only thing that selects this bucket |
-| Payment webhook receiver | Oracle app endpoint, behind the Cloudflare WAF | Signature check and idempotency stay in one codebase |
-| Database, auth, row-level security | Supabase (managed) | Unchanged from the earlier decision |
-| Off-site backup copy | Oracle Cloud Object Storage | Second copy of database exports, outside the primary provider |
-| Errors and uptime | Sentry; Cloudflare health checks | Alerts for failed payments and failed jobs |
+| Component                                           | Platform                                                                          | Reason                                                                                                               |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| DNS, TLS, WAF, rate limits, bot protection          | Cloudflare                                                                        | Edge protection before traffic reaches the servers                                                                   |
+| Public site, customer account, staff workspace, API | Oracle Cloud, Docker container (Next.js standalone build)                         | Full Node.js runtime; long-running server; no Workers limits                                                         |
+| Reverse proxy and TLS to the app                    | Oracle Cloud VM, Caddy container                                                  | Automatic certificates; simple configuration                                                                         |
+| Static assets and cached pages                      | Cloudflare cache                                                                  | Fast delivery across Kenya                                                                                           |
+| Scheduled jobs                                      | Cloudflare Cron Triggers, which call a protected internal job endpoint on the app | Schedules managed at the edge; the job logic stays in the app                                                        |
+| Retries for email, SMS, and tax receipts            | Cloudflare Queues, consumed by a Worker that calls the app                        | Failed messages retry without blocking bookings                                                                      |
+| Private documents and vehicle photos                | Cloudflare R2, private bucket, signed URLs                                        | No egress fees on document views; private by default                                                                 |
+| Blog and guide images                               | Cloudflare R2, public bucket on the media domain, uploaded on signed links        | Search engines and share previews must fetch them; the key prefix `blog/` is the only thing that selects this bucket |
+| Payment webhook receiver                            | Oracle app endpoint, behind the Cloudflare WAF                                    | Signature check and idempotency stay in one codebase                                                                 |
+| Database, auth, row-level security                  | Supabase (managed)                                                                | Unchanged from the earlier decision                                                                                  |
+| Off-site backup copy                                | Oracle Cloud Object Storage                                                       | Second copy of database exports, outside the primary provider                                                        |
+| Errors and uptime                                   | Sentry; Cloudflare health checks                                                  | Alerts for failed payments and failed jobs                                                                           |
 
 **Traffic path.** Browser to Cloudflare (WAF, rate limits), to the Oracle VM (Caddy), to the Next.js container. Payment webhooks follow the same path.
 
@@ -190,21 +190,21 @@ A pre-commit hook scans staged files for key patterns and blocks the commit. CI 
 
 **Security controls**
 
-| Area | Control |
-| --- | --- |
-| Access to data | Row Level Security on every table (access control matrix, section 13 of the pack) |
-| Privileged keys | The Supabase service key is used only in server code and scheduled jobs; each use is logged |
-| Sessions | Short-lived tokens; staff sessions expire sooner; multi-factor authentication for staff and admin |
-| Input | Zod validation on every API route and webhook |
-| Payments | Amounts calculated on the server; webhook signatures checked; duplicate events ignored |
-| Documents | Private storage; signed links that expire after 10 minutes; every staff view logged |
-| Traffic | Cloudflare WAF and rate limits on login, OTP, quotes, and bookings |
-| Web headers | Content Security Policy, HSTS, frame restrictions, `Referrer-Policy`, `X-Content-Type-Options` |
-| Dependencies | Lockfile committed; Dependabot alerts; exact versions pinned; each new package recorded in the third-party register |
-| Containers | Minimal base image; the container runs as a non-root user; image scanned in CI before deployment |
-| Backups | Daily database backups; restore tested quarterly; copy held in Oracle Object Storage |
-| Logging | No personal data or keys in logs; errors sent to Sentry with personal fields removed |
-| Incidents | Written plan with named owners; customers and the data protection regulator notified within the legal period |
+| Area            | Control                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Access to data  | Row Level Security on every table (access control matrix, section 13 of the pack)                                   |
+| Privileged keys | The Supabase service key is used only in server code and scheduled jobs; each use is logged                         |
+| Sessions        | Short-lived tokens; staff sessions expire sooner; multi-factor authentication for staff and admin                   |
+| Input           | Zod validation on every API route and webhook                                                                       |
+| Payments        | Amounts calculated on the server; webhook signatures checked; duplicate events ignored                              |
+| Documents       | Private storage; signed links that expire after 10 minutes; every staff view logged                                 |
+| Traffic         | Cloudflare WAF and rate limits on login, OTP, quotes, and bookings                                                  |
+| Web headers     | Content Security Policy, HSTS, frame restrictions, `Referrer-Policy`, `X-Content-Type-Options`                      |
+| Dependencies    | Lockfile committed; Dependabot alerts; exact versions pinned; each new package recorded in the third-party register |
+| Containers      | Minimal base image; the container runs as a non-root user; image scanned in CI before deployment                    |
+| Backups         | Daily database backups; restore tested quarterly; copy held in Oracle Object Storage                                |
+| Logging         | No personal data or keys in logs; errors sent to Sentry with personal fields removed                                |
+| Incidents       | Written plan with named owners; customers and the data protection regulator notified within the legal period        |
 
 **Checks before launch**
 

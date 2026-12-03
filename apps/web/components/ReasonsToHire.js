@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, CarFront, PartyPopper, Plane } from 'lucide-react'
+import { ArrowRight, CarFront, PartyPopper, Plane } from '@/components/icons'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
 

@@ -8,7 +8,7 @@ import {
   PackageCheck,
   Undo2,
   Ban,
-} from 'lucide-react'
+} from '@/components/icons'
 
 // Each booking status gets a tone and an icon, so it never relies on colour alone. The words come
 // from copy.status. Keys follow BOOKING_STATUSES in @carvo/shared.

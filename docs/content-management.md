@@ -4,33 +4,33 @@ How guides are written, stored, published, and shown, and how their images are h
 
 ## 1. Decisions
 
-| Decision | Ruling | Why |
-| --- | --- | --- |
-| Where guides live | A `posts` table in Supabase, read and written through the API | One source of truth, no new vendor, publish without a deploy. The web app never queries the database, so it reads `GET /posts`. |
-| Who writes | Admin only for now (`/admin/posts`) | Admin already needs a second factor, and every change is in the audit log. Staff access is a one-line policy change later. |
-| Shape of a guide | Structured fields, not free Markdown: intro, sections (heading, paragraphs, list items, optional image), FAQ, related links | The FAQ feeds `FAQPage` markup, the section headings feed the contents list, and a test already checks the keyword rule. Free text would lose all three. |
-| Links in text | `[text](/path)` to pages on this site only | Unchanged from the file-based guides. The schema refuses any other address. |
-| Images | Public R2 bucket on the media address; the browser uploads straight to it on a signed link | Search engines and social previews must fetch them. Identity documents stay in the private bucket. |
-| Resizing | `next/image` resizes on demand and caches | No extra cost. Cloudflare Image Resizing stays an option if the VM is loaded. |
-| Freshness | The public pages revalidate every 60 seconds | A published guide shows within a minute with no deploy. |
+| Decision          | Ruling                                                                                                                      | Why                                                                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where guides live | A `posts` table in Supabase, read and written through the API                                                               | One source of truth, no new vendor, publish without a deploy. The web app never queries the database, so it reads `GET /posts`.                          |
+| Who writes        | Admin only for now (`/admin/posts`)                                                                                         | Admin already needs a second factor, and every change is in the audit log. Staff access is a one-line policy change later.                               |
+| Shape of a guide  | Structured fields, not free Markdown: intro, sections (heading, paragraphs, list items, optional image), FAQ, related links | The FAQ feeds `FAQPage` markup, the section headings feed the contents list, and a test already checks the keyword rule. Free text would lose all three. |
+| Links in text     | `[text](/path)` to pages on this site only                                                                                  | Unchanged from the file-based guides. The schema refuses any other address.                                                                              |
+| Images            | Public R2 bucket on the media address; the browser uploads straight to it on a signed link                                  | Search engines and social previews must fetch them. Identity documents stay in the private bucket.                                                       |
+| Resizing          | `next/image` resizes on demand and caches                                                                                   | No extra cost. Cloudflare Image Resizing stays an option if the VM is loaded.                                                                            |
+| Freshness         | The public pages revalidate every 60 seconds                                                                                | A published guide shows within a minute with no deploy.                                                                                                  |
 
 ## 2. Data
 
 `posts`
 
-| Column | Notes |
-| --- | --- |
-| `id`, `created_at`, `updated_at` | Standard. |
-| `slug` | Unique, lowercase words joined by hyphens. The address is `/blog/{slug}`. Never changed after publishing, because the address is indexed. |
-| `keyword` | The main search term. Must appear in the title and the opening paragraph before publishing. |
-| `title`, `description`, `intro` | Text. |
-| `sections` | JSON array of `{ id, heading, paragraphs[], items[]?, image_id? }`. |
-| `faq` | JSON array of `{ q, a }`. |
-| `related` | JSON array of `{ label, href }`, site addresses only. They become the buttons under the article. |
-| `cover_image_id` | Optional, one of the post's own images. Used on cards, the article header, `Article` markup, and the share preview. |
-| `status` | `draft` or `published`. |
-| `published_at` | Set the first time a post is published; kept when it is unpublished and published again. |
-| `created_by` | The admin who created it. |
+| Column                           | Notes                                                                                                                                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `created_at`, `updated_at` | Standard.                                                                                                                                 |
+| `slug`                           | Unique, lowercase words joined by hyphens. The address is `/blog/{slug}`. Never changed after publishing, because the address is indexed. |
+| `keyword`                        | The main search term. Must appear in the title and the opening paragraph before publishing.                                               |
+| `title`, `description`, `intro`  | Text.                                                                                                                                     |
+| `sections`                       | JSON array of `{ id, heading, paragraphs[], items[]?, image_id? }`.                                                                       |
+| `faq`                            | JSON array of `{ q, a }`.                                                                                                                 |
+| `related`                        | JSON array of `{ label, href }`, site addresses only. They become the buttons under the article.                                          |
+| `cover_image_id`                 | Optional, one of the post's own images. Used on cards, the article header, `Article` markup, and the share preview.                       |
+| `status`                         | `draft` or `published`.                                                                                                                   |
+| `published_at`                   | Set the first time a post is published; kept when it is unpublished and published again.                                                  |
+| `created_by`                     | The admin who created it.                                                                                                                 |
 
 `post_images`: `id`, `post_id` (cascade delete), `storage_path` (unique), `content_type`, `size_bytes`, `width`, `height`, `alt_text` (required), `caption`, `created_at`.
 
@@ -97,12 +97,12 @@ These are the rules the unit test in `apps/web/lib/blog.test.js` used to check o
 
 One rule, one test, at the layer that owns it.
 
-| Rule | Where |
-| --- | --- |
-| Readiness checks, slug and link rules, reading time, link splitting, what the schemas accept | `packages/shared/src/posts.test.js` |
-| WebP and other file signatures | `apps/api/src/lib/file-sniff.test.js` |
+| Rule                                                                                                                                          | Where                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Readiness checks, slug and link rules, reading time, link splitting, what the schemas accept                                                  | `packages/shared/src/posts.test.js`          |
+| WebP and other file signatures                                                                                                                | `apps/api/src/lib/file-sniff.test.js`        |
 | Public sees only published posts and their images; only admin writes; the publication date; the locked address; the cover rule; the audit log | `tests/integration/posts.test.js` (database) |
-| Routes: auth, status codes, a refused publish, an image that is not what it claims, an image saved against the wrong post, removal | `tests/integration/posts-api.test.js` |
+| Routes: auth, status codes, a refused publish, an image that is not what it claims, an image saved against the wrong post, removal            | `tests/integration/posts-api.test.js`        |
 
 The database and API tests are two files for one area, as with `fleet.test.js` and `fleet-api.test.js`.
 

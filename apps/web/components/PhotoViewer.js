@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Minus, Plus, X } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import Overlay from '@/components/Overlay'
 import { copy } from '@/copy/en'

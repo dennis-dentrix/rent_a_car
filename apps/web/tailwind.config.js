@@ -42,7 +42,7 @@ export default {
     extend: {
       maxWidth,
       backgroundImage: {
-        hero: 'linear-gradient(135deg, var(--color-hero) 0%, var(--color-primary) 55%, var(--color-hero-to) 120%)',
+        hero: 'linear-gradient(135deg, var(--color-hero) 0%, var(--color-hero-mid) 55%, var(--color-hero-to) 120%)',
       },
       keyframes: {
         // The arc fades in as it starts, so its round end does not appear out of nowhere.

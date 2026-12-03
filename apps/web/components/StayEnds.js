@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ChevronDown, Download, Upload } from 'lucide-react'
+import { ChevronDown, Download, Upload } from '@/components/icons'
 import { DatesSheet } from '@/components/DatesField'
 import { copy } from '@/copy/en'
 import { formatStayRange } from '@/lib/stay-range'

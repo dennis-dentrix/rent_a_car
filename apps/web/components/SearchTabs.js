@@ -1,6 +1,6 @@
 'use client'
 
-import { CarFront, PartyPopper, Plane } from 'lucide-react'
+import { CarFront, PartyPopper, Plane } from '@/components/icons'
 import { SERVICE_GROUP_IDS } from '@carvo/shared'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

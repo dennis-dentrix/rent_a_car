@@ -1369,13 +1369,13 @@ The owner reviewed the "Kenya Car Rental Marketplace" product spec (22 November 
 
 **25.1 Name and model**
 
-| Topic | Ruling | Status | Replaces |
-| --- | --- | --- | --- |
-| Platform name | Carvo. The logo, domain, and support contacts are still to be supplied. | Decided | Placeholder "Car Rental" in `packages/shared/src/brand.js` |
-| Legal owner | Carvo is a product of Dirant Technologies, the registered business, which also owns another product, Diraschool. The registered name's suffix (for example "Ltd") is still to be confirmed. | Decided | |
-| Model | A marketplace that connects renters with operators. An operator is a rental company with its own fleet. The platform does not run its own fleet for the marketplace. | Decided | "Owned fleet first" (section 23.1, fleet model row; section 24.10 wording) |
-| Operator onboarding | An operator is listed only after admin review of its registration, KRA PIN, address, insurance certificate, and vehicle logbooks, as in the spec. | Working assumption | |
-| Renter view | Renters see the operator company's fleet. An individual owner behind a vehicle never appears to renters. The operator is the lessor on the rental agreement. | Decided | |
+| Topic               | Ruling                                                                                                                                                                                      | Status             | Replaces                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------- |
+| Platform name       | Carvo. The logo, domain, and support contacts are still to be supplied.                                                                                                                     | Decided            | Placeholder "Car Rental" in `packages/shared/src/brand.js`                 |
+| Legal owner         | Carvo is a product of Dirant Technologies, the registered business, which also owns another product, Diraschool. The registered name's suffix (for example "Ltd") is still to be confirmed. | Decided            |                                                                            |
+| Model               | A marketplace that connects renters with operators. An operator is a rental company with its own fleet. The platform does not run its own fleet for the marketplace.                        | Decided            | "Owned fleet first" (section 23.1, fleet model row; section 24.10 wording) |
+| Operator onboarding | An operator is listed only after admin review of its registration, KRA PIN, address, insurance certificate, and vehicle logbooks, as in the spec.                                           | Working assumption |                                                                            |
+| Renter view         | Renters see the operator company's fleet. An individual owner behind a vehicle never appears to renters. The operator is the lessor on the rental agreement.                                | Decided            |                                                                            |
 
 **25.2 Vehicle ownership and owner records**
 
@@ -1391,17 +1391,17 @@ The owner reviewed the "Kenya Car Rental Marketplace" product spec (22 November 
 
 The owner asked that bookings work as they do on Booking.com and Airbnb. **Decided as the direction.** The mechanics below were proposed in review and are working assumptions.
 
-| Pattern | Carvo rule |
-| --- | --- |
-| Confirmation | Per vehicle, the operator chooses Instant or Request. Instant creates a confirmed booking. Request waits for the operator to accept within a set response time (the spec suggests 2 hours, configurable) and expires if no answer comes. |
-| Statuses | Add `requested`, `declined`, and `expired` (for requests), and `disputed`. The 30-minute payment hold in section 23.3 item 7 no longer applies to the default flow. |
-| Date blocking | Only confirmed bookings block a vehicle's dates. The existing database overlap rule rejects a second confirmation. |
-| Payment | Pay at handover by default, recorded by the operator (cash or M-PESA reference). Online booking fees or deposits come only with a payment partner (section 25.5). |
-| Cancellation | The operator picks one of three platform policies (flexible, moderate, strict). The 24-hour rule in section 23.1 becomes the Flexible policy. Exact terms of the other two are open. |
-| Reviews | From completed bookings only, shown after both sides review or a set window passes. |
-| Contact details | Kept inside the platform until a booking is confirmed. |
-| Disputes | Opened within a set window after return. The pickup and return inspection reports are the evidence. Payouts are not built, so the hold in the spec applies only once money flows through the platform. |
-| Operator reliability | Response rate and operator cancellations feed search ranking and suspension. |
+| Pattern              | Carvo rule                                                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Confirmation         | Per vehicle, the operator chooses Instant or Request. Instant creates a confirmed booking. Request waits for the operator to accept within a set response time (the spec suggests 2 hours, configurable) and expires if no answer comes. |
+| Statuses             | Add `requested`, `declined`, and `expired` (for requests), and `disputed`. The 30-minute payment hold in section 23.3 item 7 no longer applies to the default flow.                                                                      |
+| Date blocking        | Only confirmed bookings block a vehicle's dates. The existing database overlap rule rejects a second confirmation.                                                                                                                       |
+| Payment              | Pay at handover by default, recorded by the operator (cash or M-PESA reference). Online booking fees or deposits come only with a payment partner (section 25.5).                                                                        |
+| Cancellation         | The operator picks one of three platform policies (flexible, moderate, strict). The 24-hour rule in section 23.1 becomes the Flexible policy. Exact terms of the other two are open.                                                     |
+| Reviews              | From completed bookings only, shown after both sides review or a set window passes.                                                                                                                                                      |
+| Contact details      | Kept inside the platform until a booking is confirmed.                                                                                                                                                                                   |
+| Disputes             | Opened within a set window after return. The pickup and return inspection reports are the evidence. Payouts are not built, so the hold in the spec applies only once money flows through the platform.                                   |
+| Operator reliability | Response rate and operator cancellations feed search ranking and suspension.                                                                                                                                                             |
 
 **25.4 Revenue**
 
@@ -1432,13 +1432,13 @@ The owner asked that bookings work as they do on Booking.com and Airbnb. **Decid
 
 **25.8 Still open**
 
-| # | Item |
-| --- | --- |
-| 1 | Corporate accounts: the spec has them in its Phase 2; the build plan has them in Phase 5. Not decided. |
-| 2 | How free-period operators move to paid (section 25.4). |
-| 3 | Terms of the moderate and strict cancellation policies, and the default response time. |
-| 4 | Registered-name suffix for Dirant Technologies, and the logo, domain, and support contacts for Carvo. |
-| 5 | Whether the spec's Phase 1 table is adopted whole, or the build plan's phases still lead. |
+| #   | Item                                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------ |
+| 1   | Corporate accounts: the spec has them in its Phase 2; the build plan has them in Phase 5. Not decided. |
+| 2   | How free-period operators move to paid (section 25.4).                                                 |
+| 3   | Terms of the moderate and strict cancellation policies, and the default response time.                 |
+| 4   | Registered-name suffix for Dirant Technologies, and the logo, domain, and support contacts for Carvo.  |
+| 5   | Whether the spec's Phase 1 table is adopted whole, or the build plan's phases still lead.              |
 
 **25.9 What this changes in the build**
 

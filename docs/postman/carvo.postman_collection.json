@@ -255,12 +255,8 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/classes?from={{start_at}}&to={{end_at_3d}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "classes"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["classes"],
               "query": [
                 {
                   "key": "from",
@@ -291,12 +287,8 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/classes?currency=USD",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "classes"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["classes"],
               "query": [
                 {
                   "key": "currency",
@@ -359,12 +351,8 @@
             "method": "GET",
             "url": {
               "raw": "{{base_url}}/availability?class_id={{class_id}}&start_at={{start_at}}&end_at={{end_at_3d}}",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "availability"
-              ],
+              "host": ["{{base_url}}"],
+              "path": ["availability"],
               "query": [
                 {
                   "key": "class_id",
@@ -807,9 +795,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"]
               }
             }
           ]
@@ -1107,9 +1093,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('400: only one change', () => pm.response.to.have.status(400))"
-                ]
+                "exec": ["pm.test('400: only one change', () => pm.response.to.have.status(400))"]
               }
             }
           ]
@@ -1183,9 +1167,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('422', () => pm.response.to.have.status(422))"
-                ]
+                "exec": ["pm.test('422', () => pm.response.to.have.status(422))"]
               }
             }
           ]
@@ -1514,9 +1496,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403))"]
               }
             }
           ]
@@ -1653,9 +1633,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('400', () => pm.response.to.have.status(400))"
-                ]
+                "exec": ["pm.test('400', () => pm.response.to.have.status(400))"]
               }
             }
           ]
@@ -1729,9 +1707,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('409 already signed', () => pm.response.to.have.status(409))"
-                ]
+                "exec": ["pm.test('409 already signed', () => pm.response.to.have.status(409))"]
               }
             }
           ]
@@ -1833,9 +1809,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('201', () => pm.response.to.have.status(201))"
-                ]
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201))"]
               }
             }
           ]
@@ -1939,9 +1913,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('409 already converted', () => pm.response.to.have.status(409))"
-                ]
+                "exec": ["pm.test('409 already converted', () => pm.response.to.have.status(409))"]
               }
             }
           ]
@@ -1997,9 +1969,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200))"
-                ]
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200))"]
               }
             }
           ]
@@ -2178,9 +2148,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200))"
-                ]
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200))"]
               }
             }
           ]
@@ -2245,9 +2213,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"]
               }
             }
           ]
@@ -2569,9 +2535,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"]
               }
             }
           ]
@@ -2764,9 +2728,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('201', () => pm.response.to.have.status(201))"
-                ]
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201))"]
               }
             }
           ]
@@ -2869,9 +2831,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403 FORBIDDEN', () => pm.response.to.have.status(403))"]
               }
             }
           ]
@@ -2990,9 +2950,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('409 overlap', () => pm.response.to.have.status(409))"
-                ]
+                "exec": ["pm.test('409 overlap', () => pm.response.to.have.status(409))"]
               }
             }
           ]
@@ -3066,9 +3024,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('201', () => pm.response.to.have.status(201))"
-                ]
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201))"]
               }
             }
           ]
@@ -3104,9 +3060,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('201', () => pm.response.to.have.status(201))"
-                ]
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201))"]
               }
             }
           ]
@@ -3142,9 +3096,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('201', () => pm.response.to.have.status(201))"
-                ]
+                "exec": ["pm.test('201', () => pm.response.to.have.status(201))"]
               }
             }
           ]
@@ -3209,9 +3161,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200))"
-                ]
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200))"]
               }
             }
           ]
@@ -3247,9 +3197,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('400', () => pm.response.to.have.status(400))"
-                ]
+                "exec": ["pm.test('400', () => pm.response.to.have.status(400))"]
               }
             }
           ]
@@ -3285,9 +3233,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('200', () => pm.response.to.have.status(200))"
-                ]
+                "exec": ["pm.test('200', () => pm.response.to.have.status(200))"]
               }
             }
           ]
@@ -3323,9 +3269,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('403', () => pm.response.to.have.status(403))"
-                ]
+                "exec": ["pm.test('403', () => pm.response.to.have.status(403))"]
               }
             }
           ]

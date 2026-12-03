@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { ImagePlus, X } from 'lucide-react'
+import { ImagePlus, X } from '@/components/icons'
 import { MIN_INSPECTION_PHOTOS } from '@carvo/shared'
 import { copy } from '@/copy/en'
 

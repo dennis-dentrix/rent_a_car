@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { CarFront } from 'lucide-react'
+import { CarFront } from '@/components/icons'
 import StatusPill from '@/components/StatusPill'
 import { copy } from '@/copy/en'
 

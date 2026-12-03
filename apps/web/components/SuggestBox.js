@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CarFront, MapPin, Search, Tag } from 'lucide-react'
+import { CarFront, MapPin, Search, Tag } from '@/components/icons'
 import { TYPED_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

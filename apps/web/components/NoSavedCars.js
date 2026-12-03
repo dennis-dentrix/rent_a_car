@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react'
+import { Heart } from '@/components/icons'
 import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'
 import { copy } from '@/copy/en'

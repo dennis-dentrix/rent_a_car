@@ -1,7 +1,7 @@
 import OfflineNotice from '@/components/OfflineNotice'
 import './globals.css'
 import './motion.css'
-import { Nunito_Sans } from 'next/font/google'
+import { Hanken_Grotesk } from 'next/font/google'
 import { brand } from '@carvo/shared/brand'
 import AlertsProvider from '@/components/AlertsProvider'
 import { AnalyticsProvider } from '@/components/AnalyticsProvider'
@@ -12,7 +12,7 @@ import { SITE_URL } from '@/lib/site'
 import { organizationJsonLd } from '@/lib/structured-data'
 import { themeInitScript } from '@/lib/theme'
 
-const nunitoSans = Nunito_Sans({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-sans',
@@ -37,7 +37,12 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-KE" className={nunitoSans.variable} data-theme="light" suppressHydrationWarning>
+    <html
+      lang="en-KE"
+      className={hankenGrotesk.variable}
+      data-theme="light"
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

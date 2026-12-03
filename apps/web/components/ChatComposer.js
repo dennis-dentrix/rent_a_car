@@ -1,6 +1,6 @@
 'use client'
 
-import { SendHorizontal } from 'lucide-react'
+import { SendHorizontal } from '@/components/icons'
 import { TYPED_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import DeliveryProgress from '@/components/DeliveryProgress'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@/components/icons'
 import Logo from '@/components/Logo'
 import MenuChoices from '@/components/MenuChoices'
 import MobileMenu from '@/components/MobileMenu'

@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, Tag } from 'lucide-react'
+import { ChevronDown, Tag } from '@/components/icons'
 import { SERVICE_GROUPS } from '@carvo/shared'
 import { PICKER_TEXT } from '@/components/Field'
 import Options from '@/components/Options'

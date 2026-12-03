@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CarFront } from 'lucide-react'
+import { CarFront } from '@/components/icons'
 import CarPhoto from '@/components/CarPhoto'
 import Price from '@/components/Price'
 import StatusBadge from '@/components/StatusBadge'

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Image from 'next/image'
-import { CarFront, Check, ChevronDown } from 'lucide-react'
+import { CarFront, Check, ChevronDown } from '@/components/icons'
 import Dropdown from '@/components/Dropdown'
 import { PICKER_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'

@@ -1,4 +1,4 @@
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle } from '@/components/icons'
 import Assurances from '@/components/Assurances'
 import Button from '@/components/Button'
 import CarCover from '@/components/CarCover'

@@ -1,4 +1,4 @@
-import { Pencil } from 'lucide-react'
+import { Pencil } from '@/components/icons'
 import CarSearchBar from '@/components/CarSearchBar'
 import FoldedSearch from '@/components/FoldedSearch'
 import HeroSearch from '@/components/HeroSearch'

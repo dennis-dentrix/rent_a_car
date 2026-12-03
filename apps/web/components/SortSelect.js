@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@/components/icons'
 import Spinner from '@/components/Spinner'
 import { usePush } from '@/lib/use-push'
 import { VEHICLE_SORTS } from '@carvo/shared'

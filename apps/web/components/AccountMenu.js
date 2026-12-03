@@ -4,7 +4,14 @@ import Spinner from '@/components/Spinner'
 import Link from 'next/link'
 import { useCallback, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { CalendarDays, LayoutDashboard, LogIn, LogOut, MessageSquare, Settings } from 'lucide-react'
+import {
+  CalendarDays,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MessageSquare,
+  Settings,
+} from '@/components/icons'
 import { signOutAction } from '@/app/auth/actions'
 import Avatar from '@/components/Avatar'
 import Button from '@/components/Button'

@@ -47,13 +47,13 @@ What to set up before running the API against real services. Everything so far h
 
 Set these in the Cloudflare dashboard, `carvo-api` → Settings → Variables and Secrets, as type Secret. For local work use `apps/api/.env.local`. The template is `apps/api/.env.example`.
 
-| Value | Where it comes from |
-| --- | --- |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase, Settings, API |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET` | Cloudflare R2: the private bucket, and the public one for guide images |
-| `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM` | ZeptoMail: the Send Mail token, and a sender address on a verified domain. Without them emails stay queued. |
-| `INTERNAL_JOB_SECRET` | A long random string. The cron call must send it as `x-job-secret`. |
-| `REQUIRE_STAFF_MFA` | `true`. Only the local file sets it to `false`. |
+| Value                                                                                        | Where it comes from                                                                                         |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`                            | Supabase, Settings, API                                                                                     |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET` | Cloudflare R2: the private bucket, and the public one for guide images                                      |
+| `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`                                                          | ZeptoMail: the Send Mail token, and a sender address on a verified domain. Without them emails stay queued. |
+| `INTERNAL_JOB_SECRET`                                                                        | A long random string. The cron call must send it as `x-job-secret`.                                         |
+| `REQUIRE_STAFF_MFA`                                                                          | `true`. Only the local file sets it to `false`.                                                             |
 
 Leave `R2_ENDPOINT` and `R2_REGION` out: they are only for the local stand-in. The API then uses `https://<account>.r2.cloudflarestorage.com`.
 

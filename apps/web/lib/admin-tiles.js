@@ -1,4 +1,10 @@
-import { Building2, CalendarArrowDown, CalendarArrowUp, FileCheck, KeyRound } from 'lucide-react'
+import {
+  Building2,
+  CalendarArrowDown,
+  CalendarArrowUp,
+  FileCheck,
+  KeyRound,
+} from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const text = copy.admin.overview

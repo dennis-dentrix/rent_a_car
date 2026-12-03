@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeft } from '@/components/icons'
 import Avatar from '@/components/Avatar'
 import ConversationList from '@/components/ConversationList'
 import { copy } from '@/copy/en'

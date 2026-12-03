@@ -1,4 +1,4 @@
-import { FileText, X } from 'lucide-react'
+import { FileText, X } from '@/components/icons'
 import Button from '@/components/Button'
 import ProgressBar from '@/components/ProgressBar'
 import Waiting from '@/components/Waiting'

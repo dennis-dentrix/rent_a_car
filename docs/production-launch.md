@@ -6,30 +6,30 @@
 
 One hosted environment: production. Testing is on this computer against the local Supabase, and on GitHub (CI).
 
-| Part | Production |
-| --- | --- |
-| Branches | `staging`: work, deploys nothing. `main`: deploys everything |
-| Web Worker | `carvo-web`, `carvo.co.ke` and `www.carvo.co.ke` |
-| API Worker | `carvo-api`, `api.carvo.co.ke` |
-| Database | the existing Supabase project `exbyqsrapbsnnmsbdaru` |
-| Migrations | the Supabase GitHub integration, from `main` |
-| Values | each Worker's dashboard; none in Git |
+| Part       | Production                                                   |
+| ---------- | ------------------------------------------------------------ |
+| Branches   | `staging`: work, deploys nothing. `main`: deploys everything |
+| Web Worker | `carvo-web`, `carvo.co.ke` and `www.carvo.co.ke`             |
+| API Worker | `carvo-api`, `api.carvo.co.ke`                               |
+| Database   | the existing Supabase project `exbyqsrapbsnnmsbdaru`         |
+| Migrations | the Supabase GitHub integration, from `main`                 |
+| Values     | each Worker's dashboard; none in Git                         |
 
 Cost: Cloudflare Workers Paid (required: the web Worker is about 3.1 MiB compressed, over the free limit, and uses more processor time than the free plan allows). Supabase stays free until the first real customer, then Pro.
 
 ## 2. Open items
 
-| # | Item | State |
-| --- | --- | --- |
-| O1 | `carvo-api` has an invalid Supabase key, so data requests answer 500 | Step 3 |
-| O2 | No `carvo-web` Worker yet | Step 4 |
-| O3 | `carvo-private` has no upload rule yet; `carvo-web-cache` exists | Step 2 |
-| O4 | Booking emails are queued and never sent (12 on 1 December); `staff_alert_email` is empty; no DMARC record | Steps 3 and 5 |
-| O5 | The project holds test accounts, bookings, and queued emails to test addresses | Step 6 |
-| O6 | Privacy policy and rental agreement are drafts; retention periods and Data Protection Commissioner registration are open | Owner, lawyer |
-| O7 | No backups on the free Supabase plan | Until Pro: export weekly |
-| O8 | Two tests in `admin-data.test.js` failed once and passed on rerun | Code |
-| O9 | No error tracking or uptime check; no restore practised | Step 7 |
+| #   | Item                                                                                                                     | State                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| O1  | `carvo-api` has an invalid Supabase key, so data requests answer 500                                                     | Step 3                   |
+| O2  | No `carvo-web` Worker yet                                                                                                | Step 4                   |
+| O3  | `carvo-private` has no upload rule yet; `carvo-web-cache` exists                                                         | Step 2                   |
+| O4  | Booking emails are queued and never sent (12 on 1 December); `staff_alert_email` is empty; no DMARC record               | Steps 3 and 5            |
+| O5  | The project holds test accounts, bookings, and queued emails to test addresses                                           | Step 6                   |
+| O6  | Privacy policy and rental agreement are drafts; retention periods and Data Protection Commissioner registration are open | Owner, lawyer            |
+| O7  | No backups on the free Supabase plan                                                                                     | Until Pro: export weekly |
+| O8  | Two tests in `admin-data.test.js` failed once and passed on rerun                                                        | Code                     |
+| O9  | No error tracking or uptime check; no restore practised                                                                  | Step 7                   |
 
 Smaller: `GOOGLE_PLACES_API_KEY` is unset, so place suggestions are empty; there is no USD rate while the currency switch is on; `vat_percent` is 0 (confirm with the accountant); leaked-password protection is a Pro feature; 3 moderate audit warnings in the Cloudflare adapter; Cloudflare now recommends vinext for Next.js and lists OpenNext only for existing apps, warning that Node middleware (our `proxy.js`) is not supported there. It works in our tests, but run `npx vinext check` after launch to see whether to move; `technical-architecture.md` and the root `CLAUDE.md` still describe an Oracle VM (the root file also points at the deleted `docs/deployment.md`).
 
@@ -46,13 +46,14 @@ Docs: [R2 buckets](https://developers.cloudflare.com/r2/buckets/create-buckets/)
 1. Upgrade to Workers Paid.
 2. R2 → Create bucket, location Western Europe, three buckets:
 
-   | Bucket | Holds | Public address |
-   | --- | --- | --- |
-   | `carvo-private` | ID and licence files, inspection files | **None, ever** |
-   | `media` | car photos, guide images | `media.carvo.co.ke` (bucket Settings → Custom Domains) |
-   | `carvo-web-cache` | the web app's page cache | None |
+   | Bucket            | Holds                                  | Public address                                         |
+   | ----------------- | -------------------------------------- | ------------------------------------------------------ |
+   | `carvo-private`   | ID and licence files, inspection files | **None, ever**                                         |
+   | `media`           | car photos, guide images               | `media.carvo.co.ke` (bucket Settings → Custom Domains) |
+   | `carvo-web-cache` | the web app's page cache               | None                                                   |
 
    Delete `carvo-web-cache-staging`.
+
 3. R2 → Manage API Tokens → Create token: Object Read & Write, limited to `carvo-private` and `media`. Keep the Access Key ID and Secret (shown once) and the account ID.
 4. CORS, per bucket (Settings → CORS Policy, or `npx wrangler r2 bucket cors set NAME --file cors.json`). Changes take up to 30 seconds.
    - `carvo-private`: origins `https://carvo.co.ke`, `https://www.carvo.co.ke`, `http://localhost:3000`; methods `PUT`, `GET`, `HEAD`; headers `Content-Type`, `Content-Length`; max age 3600.
@@ -77,17 +78,18 @@ git switch -c main && git push -u origin main
 
 **Each Worker:** Workers & Pages → Create → Import a repository (GitHub) → this repository. The project name must be the Worker's `name` in its wrangler file, or the build refuses it.
 
-| | `carvo-api` | `carvo-web` |
-| --- | --- | --- |
-| Production branch | `main` | `main` |
-| Root directory | `/` | `/` |
-| Build command | none | `npm run build:production -w @carvo/web` |
-| Deploy command | `npm run deploy -w @carvo/api` | `npm run release:production -w @carvo/web` |
-| Builds for other branches | off | off |
+|                           | `carvo-api`                    | `carvo-web`                                |
+| ------------------------- | ------------------------------ | ------------------------------------------ |
+| Production branch         | `main`                         | `main`                                     |
+| Root directory            | `/`                            | `/`                                        |
+| Build command             | none                           | `npm run build:production -w @carvo/web`   |
+| Deploy command            | `npm run deploy -w @carvo/api` | `npm run release:production -w @carvo/web` |
+| Builds for other branches | off                            | off                                        |
 
 Build variables for `carvo-web` (Settings → Build → Variables and secrets; all public): `NODE_VERSION=22`, `API_URL=https://api.carvo.co.ke`, `NEXT_PUBLIC_SITE_URL=https://carvo.co.ke`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`, `NEXT_PUBLIC_POSTHOG_KEY`. The secret key never goes here. Runtime values for the API are step 3.
 
 What the deploy creates from the wrangler files, so none of it is clicked by hand:
+
 - Custom domains: `api.carvo.co.ke` (API); `carvo.co.ke` and `www.carvo.co.ke` (web). The domain's DNS must be on Cloudflare and those names free.
 - The API's cron trigger, `* * * * *` (every minute, UTC). Per the docs, a Wrangler-managed Worker's cron triggers come only from `apps/api/wrangler.toml`: never add or edit one in the dashboard, and the next deploy replaces it. Check it ran: `carvo-api` → Settings → Trigger Events → View events (the last 100), or Workers Logs. Locally: `npm run dev:worker -w @carvo/api`, then `curl "http://localhost:8787/cdn-cgi/local/scheduled"`.
 - The web page cache: the R2 binding to `carvo-web-cache`, the queue (a Durable Object, which needs the paid plan), and the Worker's reference to itself. If the very first deploy complains that `carvo-web` does not exist, run the build again.

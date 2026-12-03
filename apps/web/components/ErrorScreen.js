@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { TriangleAlert } from 'lucide-react'
+import { TriangleAlert } from '@/components/icons'
 import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'
 import { copy } from '@/copy/en'

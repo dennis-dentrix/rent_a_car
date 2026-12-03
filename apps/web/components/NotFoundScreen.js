@@ -1,4 +1,4 @@
-import { SearchX } from 'lucide-react'
+import { SearchX } from '@/components/icons'
 import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'
 import { copy } from '@/copy/en'

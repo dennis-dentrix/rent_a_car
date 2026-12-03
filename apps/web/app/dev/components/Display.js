@@ -1,4 +1,4 @@
-import { CarFront, Inbox, ShieldCheck } from 'lucide-react'
+import { CarFront, Inbox, ShieldCheck } from '@/components/icons'
 import Alert from '@/components/Alert'
 import Badge from '@/components/Badge'
 import Button from '@/components/Button'

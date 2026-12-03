@@ -9,7 +9,7 @@ const TAB_CLEARANCE =
   'pb-[calc(theme(spacing.tabbar)+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-rail'
 
 /** Public and account pages: the rail or the phone tab bar, the header, content, and footer. */
-export default function PublicShell({ suggestions, children }) {
+export default function PublicShell({ suggestions, carMenu, children }) {
   return (
     <div className={TAB_CLEARANCE}>
       <a
@@ -19,7 +19,7 @@ export default function PublicShell({ suggestions, children }) {
         {copy.nav.skip}
       </a>
       <SiteRail />
-      <Header suggestions={suggestions} />
+      <Header suggestions={suggestions} carMenu={carMenu} />
       <main
         id="main"
         tabIndex={-1}

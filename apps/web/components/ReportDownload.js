@@ -2,7 +2,7 @@
 
 import { attempt } from '@/lib/attempt'
 import { useState, useTransition } from 'react'
-import { Download } from 'lucide-react'
+import { Download } from '@/components/icons'
 import { reportLinkAction } from '@/app/inspections/actions'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'

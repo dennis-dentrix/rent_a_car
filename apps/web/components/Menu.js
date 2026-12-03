@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import { cx } from '@/lib/cx'
 import { useDismiss } from '@/lib/use-dismiss'

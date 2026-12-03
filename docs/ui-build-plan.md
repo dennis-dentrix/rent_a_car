@@ -10,21 +10,21 @@
 
 Where a design conflicts with our rulings, the rulings win.
 
-| Design shows | Ruling | What we do |
-| --- | --- | --- |
+| Design shows                                                    | Ruling                                                                              | What we do                                                                                                                  |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Escrow ("SafeReserve"), M-PESA STK push, card, wire at checkout | Payments deferred; pay at handover, recorded by the operator (§25.3, §25.5, §24.12) | Price breakdown and a "Refundable deposit" line. No payment picker, no escrow wording; copy says how the deposit is handled |
-| Armoured B6, armed escort, diplomatic convoy | Out of scope; claims we cannot verify | Drop from classes, filters, badges |
-| NTSA, DCI, eCitizen API match, RSA-4096 and SHA-256 claims | Documents stored and reviewed by hand (§25.1, §25.7); no registry integrations | Admin sees uploaded documents beside entered details, with approve or reject and a required reason |
-| Ratings, "314 missions", named testimonials, live stats | No reviews until completed bookings exist (§25.3) | No ratings or testimonials at launch; stat strips show only real API numbers |
-| Live telematics, speed, fuel, GPS map | Trackers recorded, not integrated (§24.10) | Show tracker presence only |
-| Flight number and ADS-B tracking | Not planned | Optional "flight number" text field |
-| Escrow bonds, custody limits, owner yield settlement | Payouts and escrow not built (§24.10) | Omit. Owner records keep the commission percent as a stored figure |
-| WhatsApp as the main CTA | Allowed as contact; guests submit an enquiry (§24.6) | WhatsApp is secondary; the primary action is the enquiry or request |
-| Plus Jakarta Sans (PRD), Inter (`DESIGN.md`) | Nunito Sans, owner ruling | Nunito Sans only |
-| Nav: Explore Fleet, Chauffeur, Airport Transfer, B2B Corporate | B2B deferred | Cars, Airport transfers, Chauffeur, How it works |
-| Executive, VIP, diplomatic wording; 4x4, S-Class, Alphard fleet | Carvo serves all renters and operators | Classes run from economy and compact (Demio, Vitz, Note) through sedans, SUVs, vans, pickups, premium |
-| Fixed hubs (JKIA VIP, Gigiri, Karen) | Locations come from the `locations` table | Pickup choices read from the API |
-| Daily rate and "3 days" framing | Weekly, monthly, longer discounts are rules (§3) | Per-day price plus a "weekly and monthly rates" line; the quote shows the named discount |
+| Armoured B6, armed escort, diplomatic convoy                    | Out of scope; claims we cannot verify                                               | Drop from classes, filters, badges                                                                                          |
+| NTSA, DCI, eCitizen API match, RSA-4096 and SHA-256 claims      | Documents stored and reviewed by hand (§25.1, §25.7); no registry integrations      | Admin sees uploaded documents beside entered details, with approve or reject and a required reason                          |
+| Ratings, "314 missions", named testimonials, live stats         | No reviews until completed bookings exist (§25.3)                                   | No ratings or testimonials at launch; stat strips show only real API numbers                                                |
+| Live telematics, speed, fuel, GPS map                           | Trackers recorded, not integrated (§24.10)                                          | Show tracker presence only                                                                                                  |
+| Flight number and ADS-B tracking                                | Not planned                                                                         | Optional "flight number" text field                                                                                         |
+| Escrow bonds, custody limits, owner yield settlement            | Payouts and escrow not built (§24.10)                                               | Omit. Owner records keep the commission percent as a stored figure                                                          |
+| WhatsApp as the main CTA                                        | Allowed as contact; guests submit an enquiry (§24.6)                                | WhatsApp is secondary; the primary action is the enquiry or request                                                         |
+| Plus Jakarta Sans (PRD), Inter (`DESIGN.md`)                    | Nunito Sans, owner ruling                                                           | Nunito Sans only                                                                                                            |
+| Nav: Explore Fleet, Chauffeur, Airport Transfer, B2B Corporate  | B2B deferred                                                                        | Cars, Airport transfers, Chauffeur, How it works                                                                            |
+| Executive, VIP, diplomatic wording; 4x4, S-Class, Alphard fleet | Carvo serves all renters and operators                                              | Classes run from economy and compact (Demio, Vitz, Note) through sedans, SUVs, vans, pickups, premium                       |
+| Fixed hubs (JKIA VIP, Gigiri, Karen)                            | Locations come from the `locations` table                                           | Pickup choices read from the API                                                                                            |
+| Daily rate and "3 days" framing                                 | Weekly, monthly, longer discounts are rules (§3)                                    | Per-day price plus a "weekly and monthly rates" line; the quote shows the named discount                                    |
 
 The PRD in the design folder is a design-tool brief. It does not replace `prd.md`.
 
@@ -62,14 +62,13 @@ Gate: every component renders in light and dark; contrast checks pass for every 
 
 **Service pages: built (23 November 2026).** `/car-hire`, `/transfers`, and `/events` exist, each with its own content (`copy/service-pages.js`), `Service`, `FAQPage` and `BreadcrumbList` markup, a canonical and share image, a sitemap entry, links from the header, footer, and home service cards, and the search preset to that line. What each must contain is below, as built. **Still open:** per-page images and real photos, the services each page lists coming from the operators who offer them, and live "from" prices on the transfer and event pages (only car hire shows rates today). One page per service line, each with its own content, structured data, and place in the sitemap, modelled on how the Abboss site gives each service its own page. Each answers one intent (`docs/growth-seo.md` §4), links into the search with the service preselected, and shows only what is true of this product.
 
-| Page | Address | Intent | Must contain | Markup |
-| --- | --- | --- | --- | --- |
-| Car hire | `/car-hire` | Hire a car by the day, week, or month, self-drive or with a driver | What is included; self-drive vs chauffeur-driven; the price lines (hire, longer-hire discount, delivery, refundable deposit); documents needed; cancellation and date-change rules; live "from" prices per car type; FAQ | `Service`, `FAQPage`, `BreadcrumbList` |
-| Transfers | `/transfers` | Airport and corporate transfers with a driver | Airport pickup steps, corporate transfers, what to tell us (flight number, passengers, drop-off); the search preset to transfers; FAQ | `Service`, `FAQPage`, `BreadcrumbList` |
-| Events | `/events` | Wedding cars, video-shoot vehicles, convoys, corporate transport | Each event service in its own section with what it covers; how many cars and how far ahead to ask; the search preset to events; FAQ | `Service`, `FAQPage`, `BreadcrumbList` |
+| Page      | Address      | Intent                                                             | Must contain                                                                                                                                                                                                             | Markup                                 |
+| --------- | ------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| Car hire  | `/car-hire`  | Hire a car by the day, week, or month, self-drive or with a driver | What is included; self-drive vs chauffeur-driven; the price lines (hire, longer-hire discount, delivery, refundable deposit); documents needed; cancellation and date-change rules; live "from" prices per car type; FAQ | `Service`, `FAQPage`, `BreadcrumbList` |
+| Transfers | `/transfers` | Airport and corporate transfers with a driver                      | Airport pickup steps, corporate transfers, what to tell us (flight number, passengers, drop-off); the search preset to transfers; FAQ                                                                                    | `Service`, `FAQPage`, `BreadcrumbList` |
+| Events    | `/events`    | Wedding cars, video-shoot vehicles, convoys, corporate transport   | Each event service in its own section with what it covers; how many cars and how far ahead to ask; the search preset to events; FAQ                                                                                      | `Service`, `FAQPage`, `BreadcrumbList` |
 
 Rules for these pages: no invented prices, ratings, or testimonials; a rental company's services appear only if it has chosen them; each page has a unique title, description, canonical, and share image through `lib/seo.js`; add the three addresses to `app/sitemap.js` and link them from the header, the footer, and the service cards on the home page; the top navigation shows Airport transfers and Events once these pages exist.
-
 
 **Photos (owner, 23 November 2026):** car types show a real photograph wherever one exists, and the drawing only where it does not. A photo is found in this order: the first path stored on the car type (`photo_paths`, which the API returns as `image_url`), joined to `NEXT_PUBLIC_MEDIA_BASE_URL` when it is a storage path; then a file named after the car type's slug in `apps/web/public/car-photos/` (`sedan.jpg`, `suv.webp`; webp, jpg, jpeg, or png). Photos are served through `next/image`, sized for the screen, lazy except the car type page's main photo. They appear on the cards, the car type page, and the car type dropdown. **Not built:** uploading photos (an admin or operator screen, and image hosting, which is the open R2 item), and per-vehicle photos (`/vehicles/[id]`). Real vehicle photos should come from the rental companies, and class photos must show a real car of that type, not an illustration passed off as a fleet photo. **Example images (owner, 23 November 2026):** until companies supply photos, `public/example-photos/` holds an AI-generated example (`minibus`; a generic van, no brands or plates); real photos go in `public/car-photos/` (`economy`, `sedan`, `suv`, `van`, `luxury` and `tour-van` are real photos supplied by the owner, named after the slugs the owner's data uses; `tour-van` waits for an admin to create that car type) and win over an example of the same name. Any photo served from the examples folder carries an "Example image" badge (`CarPhoto`, text in `copy.cars.exampleImage`); a real photo, from `car-photos`, the API or the media base address, does not. Replace an example by adding the real photo to the car type, or deleting the file.
 
@@ -125,17 +124,17 @@ Gate: pack §20.6 performance targets; Playwright journeys green in CI.
 
 ## 4. Screen-to-phase map
 
-| Stitch screen | Phase | Notes |
-| --- | --- | --- |
-| Brand and logo system | 0 | Logo set and colour roles, simplified per `design-system.md` §8 and §14 |
-| Core component spec sheet | 0 | Checked against `ui-component-library.md` |
-| Renter homepage | 1 | Remove escrow and escort copy |
-| Fleet search and discovery | 1 | Drop armoured filters; keep chauffeur toggle, budget, category |
-| Vehicle detail and checkout | 1 (detail), 3 (checkout) | Detail page first, then quote and booking steps |
-| Operator fleet management | 4 | Remove live telematics and yield settlement |
-| Operator bookings inbox | 4 | Keep accept and decline with timer; drop escrow lock |
-| Chauffeur and driver registry | 4 | Operator-entered checklist and attestation replace the "5-pillar engine" |
-| Admin operator review queue | 5 | Documents plus entered details, reason required |
+| Stitch screen                 | Phase                    | Notes                                                                    |
+| ----------------------------- | ------------------------ | ------------------------------------------------------------------------ |
+| Brand and logo system         | 0                        | Logo set and colour roles, simplified per `design-system.md` §8 and §14  |
+| Core component spec sheet     | 0                        | Checked against `ui-component-library.md`                                |
+| Renter homepage               | 1                        | Remove escrow and escort copy                                            |
+| Fleet search and discovery    | 1                        | Drop armoured filters; keep chauffeur toggle, budget, category           |
+| Vehicle detail and checkout   | 1 (detail), 3 (checkout) | Detail page first, then quote and booking steps                          |
+| Operator fleet management     | 4                        | Remove live telematics and yield settlement                              |
+| Operator bookings inbox       | 4                        | Keep accept and decline with timer; drop escrow lock                     |
+| Chauffeur and driver registry | 4                        | Operator-entered checklist and attestation replace the "5-pillar engine" |
+| Admin operator review queue   | 5                        | Documents plus entered details, reason required                          |
 
 ## 5. Working assumptions (change if you disagree)
 

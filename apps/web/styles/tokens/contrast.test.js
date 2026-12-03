@@ -77,10 +77,13 @@ describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
     expect(ratio(c.accent, c['accent-subtle'], c.bg)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('reads white and soft white text on the navy hero', () => {
-    expect(ratio(c['on-hero'], c.hero, c.bg)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(c['on-hero-2'], c.hero, c.bg)).toBeGreaterThanOrEqual(4.5)
-  })
+  it.each(['hero', 'hero-mid', 'hero-to'])(
+    'reads white and soft white text on the %s stop of the hero',
+    (stop) => {
+      expect(ratio(c['on-hero'], c[stop], c.bg)).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(c['on-hero-2'], c[stop], c.bg)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
 
   it('shows a control that is off at 3:1 or better on a panel', () => {
     expect(ratio(c['control-off'], c.surface, c.bg)).toBeGreaterThanOrEqual(3)

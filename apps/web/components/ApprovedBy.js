@@ -1,4 +1,4 @@
-import { BadgeCheck } from 'lucide-react'
+import { BadgeCheck } from '@/components/icons'
 import Link from 'next/link'
 import Badge from '@/components/Badge'
 import { copy } from '@/copy/en'

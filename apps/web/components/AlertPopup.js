@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent } from 'react'
 import Link from 'next/link'
-import { BellRing, X } from 'lucide-react'
+import { BellRing, X } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const text = copy.alerts

@@ -1,4 +1,4 @@
-import { Car } from 'lucide-react'
+import { CarFront } from '@/components/icons'
 import AskButton from '@/components/AskButton'
 import Button from '@/components/Button'
 import CarCard from '@/components/CarCard'
@@ -6,10 +6,12 @@ import CarPanel from '@/components/CarPanel'
 import DistanceButton from '@/components/DistanceButton'
 import EmptyState from '@/components/EmptyState'
 import FilterRail from '@/components/FilterRail'
+import ComingSoon from '@/components/ComingSoon'
 import ResultsGrid from '@/components/ResultsGrid'
 import SortSelect from '@/components/SortSelect'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
+import { isListFilling } from '@/lib/live-cars'
 import { withParams } from '@/lib/query'
 import { carriedChoices } from '@/lib/stay-query'
 
@@ -18,7 +20,7 @@ const text = copy.liveCars
 function NoCars() {
   return (
     <EmptyState
-      icon={Car}
+      icon={CarFront}
       title={copy.cars.emptyTitle}
       message={copy.cars.emptyText}
       action={
@@ -79,6 +81,7 @@ function Results({ cars, params, panel }) {
  * (`{ car, query, closePath }`), if any.
  */
 export default function LiveCars({ cars, facets, params, page, panel }) {
+  const isFilling = isListFilling({ cars, params, page })
   return (
     <div
       className={cx(
@@ -95,8 +98,9 @@ export default function LiveCars({ cars, facets, params, page, panel }) {
             <SortSelect params={params} />
           </div>
         </div>
-        {cars.length === 0 && <NoCars />}
+        {cars.length === 0 && !isFilling && <NoCars />}
         <Results cars={cars} params={params} panel={panel} />
+        {isFilling && <ComingSoon text={text.moreSoon} icon={CarFront} />}
         <Pages params={params} page={page} />
       </section>
       {panel && <CarPanel {...panel} />}

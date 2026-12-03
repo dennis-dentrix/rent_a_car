@@ -50,43 +50,43 @@ Each request has checks (the **Tests** tab). A green result means the response w
 
 Endpoints in the collection:
 
-| Request | Shows |
-| --- | --- |
-| List classes, with dates, in USD | Rates, live availability count, display-only USD |
-| Get one class, List locations, Check availability | Catalogue reads |
-| Quote: office pickup, 3 days | Price from the rate table, 30 percent refundable deposit |
-| Quote: delivery with chauffeur | The pack's worked example: KES 45,000 total, KES 13,500 deposit |
-| Quote: 7 days in USD | Weekly discount applied; USD amount and rate fixed on the quote |
-| Quote: 1-day rental, airport transfer | A rental shorter than 2 days is charged as 2 days; an airport transfer (`"service": "airport_transfer"`) can be 1 day |
-| Sign in (local test customer) | Gets an access token from the local Supabase and stores it for the other requests |
-| Create booking from the last quote | Turns the 3-day quote into a `pending_payment` booking that holds a vehicle for 30 minutes |
-| Create booking without signing in | 401 UNAUTHENTICATED |
-| List my bookings, one per page | Only your own bookings, newest first, with a cursor for the next page |
-| Get one booking | The booking with its timeline (Quote done, Deposit paid current), documents, payments, handover |
-| Admin: add a vehicle, add a duplicate chassis number | Chassis number is required and unique (409 on a repeat) |
-| Admin: add a private owner, agreement, tracker | Owner records, the commission agreement that makes a partner vehicle, and the vehicle's tracker |
-| Staff: view the vehicle | Partner flag, owner (no private details), trackers. Staff can read but not write |
-| Staff: record a pickup inspection | A report with photos and a document, saved together; file paths never returned |
-| Guest: send an enquiry | A visitor's enquiry; only an id comes back, and the source is always `form` |
-| Staff: book the enquiry for a walk-in | Staff create a booking for a customer without an account (one is created), from quote fields; no 30-minute expiry; the enquiry is marked converted |
-| Staff: inbox, view the booking | Bookings with customer and vehicle, filters for status, date and handover type; full status history with who made each change |
-| Staff: confirm by hand, try ready, assign, cancel | Status changes with their rules: a note to confirm by hand, verified documents before ready, an inspection before active and returned |
-| Sign up (a brand new customer), Me | Sign-up goes to Supabase Auth, which creates the profile automatically; `/me` shows and updates your own profile |
-| Admin: invite, list, switch off a team member | Team accounts are managed by an admin; the role cannot be set by the person themselves |
-| Cancel and change a booking | See the refund before confirming (24-hour rule), one date change that re-prices from the rate table, cancel with a reason (a request not yet answered can be withdrawn), and the refusals |
-| Documents | Start an upload, send the file to the signed link, confirm it, then staff review, open (with a logged reason), and verify |
-| Agreement | Read the terms, get the PDF, sign (typed name, tick, optional drawing), see the refusals, and staff see who signed and from where |
-| Admin data | An admin adds a class, its daily rate, a discount, an extra, a delivery zone; changes a setting; sets the USD rate. Overlapping rates and bad values are refused |
-| Expire unpaid holds, Send queued emails | The jobs Cloudflare will run every 5 minutes; they need the `x-job-secret` header |
-| Errors | Past dates, a client-sent total, an unknown class |
+| Request                                              | Shows                                                                                                                                                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List classes, with dates, in USD                     | Rates, live availability count, display-only USD                                                                                                                                          |
+| Get one class, List locations, Check availability    | Catalogue reads                                                                                                                                                                           |
+| Quote: office pickup, 3 days                         | Price from the rate table, 30 percent refundable deposit                                                                                                                                  |
+| Quote: delivery with chauffeur                       | The pack's worked example: KES 45,000 total, KES 13,500 deposit                                                                                                                           |
+| Quote: 7 days in USD                                 | Weekly discount applied; USD amount and rate fixed on the quote                                                                                                                           |
+| Quote: 1-day rental, airport transfer                | A rental shorter than 2 days is charged as 2 days; an airport transfer (`"service": "airport_transfer"`) can be 1 day                                                                     |
+| Sign in (local test customer)                        | Gets an access token from the local Supabase and stores it for the other requests                                                                                                         |
+| Create booking from the last quote                   | Turns the 3-day quote into a `pending_payment` booking that holds a vehicle for 30 minutes                                                                                                |
+| Create booking without signing in                    | 401 UNAUTHENTICATED                                                                                                                                                                       |
+| List my bookings, one per page                       | Only your own bookings, newest first, with a cursor for the next page                                                                                                                     |
+| Get one booking                                      | The booking with its timeline (Quote done, Deposit paid current), documents, payments, handover                                                                                           |
+| Admin: add a vehicle, add a duplicate chassis number | Chassis number is required and unique (409 on a repeat)                                                                                                                                   |
+| Admin: add a private owner, agreement, tracker       | Owner records, the commission agreement that makes a partner vehicle, and the vehicle's tracker                                                                                           |
+| Staff: view the vehicle                              | Partner flag, owner (no private details), trackers. Staff can read but not write                                                                                                          |
+| Staff: record a pickup inspection                    | A report with photos and a document, saved together; file paths never returned                                                                                                            |
+| Guest: send an enquiry                               | A visitor's enquiry; only an id comes back, and the source is always `form`                                                                                                               |
+| Staff: book the enquiry for a walk-in                | Staff create a booking for a customer without an account (one is created), from quote fields; no 30-minute expiry; the enquiry is marked converted                                        |
+| Staff: inbox, view the booking                       | Bookings with customer and vehicle, filters for status, date and handover type; full status history with who made each change                                                             |
+| Staff: confirm by hand, try ready, assign, cancel    | Status changes with their rules: a note to confirm by hand, verified documents before ready, an inspection before active and returned                                                     |
+| Sign up (a brand new customer), Me                   | Sign-up goes to Supabase Auth, which creates the profile automatically; `/me` shows and updates your own profile                                                                          |
+| Admin: invite, list, switch off a team member        | Team accounts are managed by an admin; the role cannot be set by the person themselves                                                                                                    |
+| Cancel and change a booking                          | See the refund before confirming (24-hour rule), one date change that re-prices from the rate table, cancel with a reason (a request not yet answered can be withdrawn), and the refusals |
+| Documents                                            | Start an upload, send the file to the signed link, confirm it, then staff review, open (with a logged reason), and verify                                                                 |
+| Agreement                                            | Read the terms, get the PDF, sign (typed name, tick, optional drawing), see the refusals, and staff see who signed and from where                                                         |
+| Admin data                                           | An admin adds a class, its daily rate, a discount, an extra, a delivery zone; changes a setting; sets the USD rate. Overlapping rates and bad values are refused                          |
+| Expire unpaid holds, Send queued emails              | The jobs Cloudflare will run every 5 minutes; they need the `x-job-secret` header                                                                                                         |
+| Errors                                               | Past dates, a client-sent total, an unknown class                                                                                                                                         |
 
 ## 3. Automated tests from the terminal
 
-| Command | What it runs | Needs |
-| --- | --- | --- |
-| `npm test` | Unit tests in the API and shared package: pricing, status table, money, dates, errors | Nothing |
-| `npm run test:db` | Database tests and API tests against the local stack | `npm run db:start` and `apps/api/.env.local` |
-| `npm run lint` | Code style rules | Nothing |
+| Command           | What it runs                                                                          | Needs                                        |
+| ----------------- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `npm test`        | Unit tests in the API and shared package: pricing, status table, money, dates, errors | Nothing                                      |
+| `npm run test:db` | Database tests and API tests against the local stack                                  | `npm run db:start` and `apps/api/.env.local` |
+| `npm run lint`    | Code style rules                                                                      | Nothing                                      |
 
 ## 4. Notes
 

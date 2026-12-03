@@ -1,6 +1,6 @@
 import LinkPending from '@/components/LinkPending'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight } from '@/components/icons'
 import { cx } from '@/lib/cx'
 
 // A row that leads to another page spins in place of its arrow while that page loads.

@@ -1,6 +1,6 @@
 'use client'
 
-import { Pencil } from 'lucide-react'
+import { Pencil } from '@/components/icons'
 import { useState } from 'react'
 import Button from '@/components/Button'
 import Drawer from '@/components/Drawer'

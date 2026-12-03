@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { mapsLink } from '@/lib/pin'
 

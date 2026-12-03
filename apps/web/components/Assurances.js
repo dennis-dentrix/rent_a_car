@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 /** What a renter can count on, said beside the price wherever a car is booked. */

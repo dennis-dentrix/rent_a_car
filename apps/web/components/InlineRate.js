@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, Pencil, X } from 'lucide-react'
+import { Check, Pencil, X } from '@/components/icons'
 import { useId, useState } from 'react'
 import { formatMoney } from '@carvo/shared'
 import { FIELD_CLASS } from '@/components/Field'

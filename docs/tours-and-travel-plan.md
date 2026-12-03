@@ -8,14 +8,14 @@
 
 Owner ruling (2 December 2026): when a company signs up it says whether it is a **rental company** or a **tours and travel company**.
 
-| #   | Decision                                                | Recommendation                                                                                                                                                                                              | Why                                                                                                                                       |
-| --- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | One type per company, or both                           | One type per company at launch. A business that does both starts with the type that is most of its work; admin can change the type, and "both" is revisited when a real company asks.                       | One account is one company today, and every console screen would otherwise need two modes. Simple first.                                  |
-| 2   | Can the company change its own type                     | No. Admin changes it, with an audit entry.                                                                                                                                                                  | The type decides what is checked at approval and which listings are allowed.                                                              |
-| 3   | What a tours company is checked on                      | Business registration and KRA PIN as for rental companies, plus a tourism licence number. The licensing body and the exact licence name to be confirmed with the owner and a lawyer before the form is built. | Renters trust "approved company"; the check must mean the same thing for both types.                                                      |
-| 4   | Where the safari pages sit                              | `/safaris` is a page like `/car-hire`, `/transfers`, and `/events`: a tab in the search and a section on the home page, not a navigation place (ruling of 30 November 2026).                                 | Keeps the navigation rulings intact.                                                                                                      |
-| 5   | Can a tour be booked online at launch                   | No. A tour is first an enquiry or a message to the company. A booking engine for departures is a later phase with its own design.                                                                          | Bookings today are built around one vehicle and its dates; tours need seats, departures, and per-person prices (see the earlier review).  |
-| 6   | Who writes safari guides                                | Admin only, as now. Operators may supply facts and photos, which the owner approves.                                                                                                                        | `content-management.md` rules; avoids unchecked claims.                                                                                   |
+| #   | Decision                              | Recommendation                                                                                                                                                                                                | Why                                                                                                                                      |
+| --- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | One type per company, or both         | One type per company at launch. A business that does both starts with the type that is most of its work; admin can change the type, and "both" is revisited when a real company asks.                         | One account is one company today, and every console screen would otherwise need two modes. Simple first.                                 |
+| 2   | Can the company change its own type   | No. Admin changes it, with an audit entry.                                                                                                                                                                    | The type decides what is checked at approval and which listings are allowed.                                                             |
+| 3   | What a tours company is checked on    | Business registration and KRA PIN as for rental companies, plus a tourism licence number. The licensing body and the exact licence name to be confirmed with the owner and a lawyer before the form is built. | Renters trust "approved company"; the check must mean the same thing for both types.                                                     |
+| 4   | Where the safari pages sit            | `/safaris` is a page like `/car-hire`, `/transfers`, and `/events`: a tab in the search and a section on the home page, not a navigation place (ruling of 30 November 2026).                                  | Keeps the navigation rulings intact.                                                                                                     |
+| 5   | Can a tour be booked online at launch | No. A tour is first an enquiry or a message to the company. A booking engine for departures is a later phase with its own design.                                                                             | Bookings today are built around one vehicle and its dates; tours need seats, departures, and per-person prices (see the earlier review). |
+| 6   | Who writes safari guides              | Admin only, as now. Operators may supply facts and photos, which the owner approves.                                                                                                                          | `content-management.md` rules; avoids unchecked claims.                                                                                  |
 
 ## 2. Part A: company type at sign-up
 
@@ -64,12 +64,12 @@ Owner ruling (2 December 2026): when a company signs up it says whether it is a 
 
 The marketing in Part C needs something to point at. In order, each with its own gate:
 
-| Phase | Build                                                                                                                                                                           | Gate                                                                 |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| T0    | Company type at sign-up, admin filter and licence check, `safari` service group, a tours section on `/operators`, the analytics events.                                          | Sign-up tests pass for both types; admin can approve a tours company. |
-| T1    | `/safaris` page that says honestly what exists, an enquiry form that saves an enquiry, the `topic` field on guides, the first guides (Part D), operator recruitment (Part C).    | Pages indexed; first guides published; at least a few approved companies. |
-| T2    | Tour listings in the console (package, itinerary, inclusions, from-price, photos), public tour pages with a message-the-company button and enquiry.                              | A real company has published a real listing.                          |
-| T3    | Departures, seats, per-person and per-group pricing, booking and payment. Separate design document and owner decisions first (decisions 5 and the open items in section 7).     | Double-booking and pricing tests pass, as for cars.                   |
+| Phase | Build                                                                                                                                                                         | Gate                                                                      |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| T0    | Company type at sign-up, admin filter and licence check, `safari` service group, a tours section on `/operators`, the analytics events.                                       | Sign-up tests pass for both types; admin can approve a tours company.     |
+| T1    | `/safaris` page that says honestly what exists, an enquiry form that saves an enquiry, the `topic` field on guides, the first guides (Part D), operator recruitment (Part C). | Pages indexed; first guides published; at least a few approved companies. |
+| T2    | Tour listings in the console (package, itinerary, inclusions, from-price, photos), public tour pages with a message-the-company button and enquiry.                           | A real company has published a real listing.                              |
+| T3    | Departures, seats, per-person and per-group pricing, booking and payment. Separate design document and owner decisions first (decisions 5 and the open items in section 7).   | Double-booking and pricing tests pass, as for cars.                       |
 
 ## 4. Part C: marketing plan
 
@@ -85,15 +85,15 @@ Two audiences, worked in this order: companies first (nothing to sell without li
 
 ### 4.2 Travellers (demand)
 
-| Channel                | What to do                                                                                                                                                                                      | When          |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| Search (organic)       | `/safaris` hub, one page per destination, and the guides in Part D. Same rules as `growth-seo.md`: one page owns each term, no doorway pages, nothing indexed for places no listed company serves. | From T1       |
-| Cross-selling cars     | Safari pages link to tour vans, 4x4s, and airport transfers; car pages and transfer guides link back to safaris. Already a strength of one platform.                                            | From T1       |
-| Google Business        | Listing wording and photos updated once safari enquiries are live.                                                                                                                              | T1            |
-| Email                  | A single message to existing renters who opted in, when the first approved companies are listed. Never to anyone who has not opted in.                                                          | T2            |
-| Social                 | Photo-led posts from approved companies' own pictures, with their permission. No invented testimonials.                                                                                         | T2            |
-| Hotels and airports    | The existing partner list (`growth-seo.md` section 9): add safari companies as a reason to talk.                                                                                                | T2            |
-| Paid                   | Not before 90 days of organic data (existing rule).                                                                                                                                             | After T2      |
+| Channel             | What to do                                                                                                                                                                                         | When     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Search (organic)    | `/safaris` hub, one page per destination, and the guides in Part D. Same rules as `growth-seo.md`: one page owns each term, no doorway pages, nothing indexed for places no listed company serves. | From T1  |
+| Cross-selling cars  | Safari pages link to tour vans, 4x4s, and airport transfers; car pages and transfer guides link back to safaris. Already a strength of one platform.                                               | From T1  |
+| Google Business     | Listing wording and photos updated once safari enquiries are live.                                                                                                                                 | T1       |
+| Email               | A single message to existing renters who opted in, when the first approved companies are listed. Never to anyone who has not opted in.                                                             | T2       |
+| Social              | Photo-led posts from approved companies' own pictures, with their permission. No invented testimonials.                                                                                            | T2       |
+| Hotels and airports | The existing partner list (`growth-seo.md` section 9): add safari companies as a reason to talk.                                                                                                   | T2       |
+| Paid                | Not before 90 days of organic data (existing rule).                                                                                                                                                | After T2 |
 
 ### 4.3 Free tools (extends `growth-seo.md` section 6.1)
 
@@ -120,16 +120,16 @@ Safari page views, enquiries sent per page, enquiries answered by a company with
 
 Confirm each term in Search Console and a keyword tool before writing (existing rule). Facts on seasons, fees, entry rules, and health must be checked against official sources and dated; anything that changes is on a refresh list.
 
-| #   | Working title                                          | Term it owns                            | Notes                                                                                           |
-| --- | ------------------------------------------------------ | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1   | Kenya safari: how to choose where to go                | kenya safari                            | Parks compared in plain words; links to the chooser tool.                                       |
-| 2   | Best time to go on safari in Kenya                     | best time for safari in kenya           | Seasons and what each means for wildlife and crowds; verify before publishing.                  |
-| 3   | Day trips from Nairobi                                 | day trips from nairobi                  | Links to car hire and transfers.                                                                |
-| 4   | Safari by road: tour package, driver, or self-drive    | self drive safari kenya                 | The bridge to car hire; honest about what each costs and risks.                                 |
-| 5   | What to expect on a game drive, and what to pack       | what to pack for a safari               | Supports the packing list tool.                                                                 |
-| 6   | How to choose a tour company, and what a licence means | how to choose a safari company          | Supports the trust story. Written after decision 3 is settled.                                  |
-| 7   | Entry rules and health advice for visiting Kenya       | documents needed to visit kenya         | High risk of being wrong: official sources linked, legal review, dated, refreshed.             |
-| 8   | What a Kenya safari costs                              | safari cost kenya                       | Only after real quotes from listed companies exist (no invented numbers). Written last.         |
+| #   | Working title                                          | Term it owns                    | Notes                                                                                   |
+| --- | ------------------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Kenya safari: how to choose where to go                | kenya safari                    | Parks compared in plain words; links to the chooser tool.                               |
+| 2   | Best time to go on safari in Kenya                     | best time for safari in kenya   | Seasons and what each means for wildlife and crowds; verify before publishing.          |
+| 3   | Day trips from Nairobi                                 | day trips from nairobi          | Links to car hire and transfers.                                                        |
+| 4   | Safari by road: tour package, driver, or self-drive    | self drive safari kenya         | The bridge to car hire; honest about what each costs and risks.                         |
+| 5   | What to expect on a game drive, and what to pack       | what to pack for a safari       | Supports the packing list tool.                                                         |
+| 6   | How to choose a tour company, and what a licence means | how to choose a safari company  | Supports the trust story. Written after decision 3 is settled.                          |
+| 7   | Entry rules and health advice for visiting Kenya       | documents needed to visit kenya | High risk of being wrong: official sources linked, legal review, dated, refreshed.      |
+| 8   | What a Kenya safari costs                              | safari cost kenya               | Only after real quotes from listed companies exist (no invented numbers). Written last. |
 
 ### 5.3 Process
 
@@ -140,13 +140,13 @@ Confirm each term in Search Console and a keyword tool before writing (existing 
 
 ## 6. Risks
 
-| Risk                                                         | Handling                                                                                                                             |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Tours listed that the company cannot deliver                 | Licence check at approval; messages and reviews only from real enquiries and trips; admin can suspend, as for rental companies.      |
-| Wrong travel facts in a guide                                | Official sources, dates on every guide, owner approval, refresh list.                                                                |
-| A site that promises more than exists                        | The `/safaris` page says what is available now. No claim about booking or payment until T3.                                          |
-| The car engine is disturbed while adding tours               | Tours get their own tables in T2 and T3; the car booking engine is not changed to fit them.                                          |
-| Photo rights                                                 | Licence recorded per image; nothing published without it.                                                                            |
+| Risk                                           | Handling                                                                                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Tours listed that the company cannot deliver   | Licence check at approval; messages and reviews only from real enquiries and trips; admin can suspend, as for rental companies. |
+| Wrong travel facts in a guide                  | Official sources, dates on every guide, owner approval, refresh list.                                                           |
+| A site that promises more than exists          | The `/safaris` page says what is available now. No claim about booking or payment until T3.                                     |
+| The car engine is disturbed while adding tours | Tours get their own tables in T2 and T3; the car booking engine is not changed to fit them.                                     |
+| Photo rights                                   | Licence recorded per image; nothing published without it.                                                                       |
 
 ## 7. Questions for the owner
 

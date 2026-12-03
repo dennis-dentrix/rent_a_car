@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Check, Users } from 'lucide-react'
+import { Check, Users } from '@/components/icons'
 import CarPhoto from '@/components/CarPhoto'
 import ListingCard from '@/components/ListingCard'
 import NoPhoto from '@/components/NoPhoto'

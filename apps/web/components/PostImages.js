@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import ConfirmButton from '@/components/ConfirmButton'

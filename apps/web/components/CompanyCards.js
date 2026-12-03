@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from '@/components/icons'
 import CompanyLogo from '@/components/CompanyLogo'
 import { copy } from '@/copy/en'
 import { companyPath } from '@/lib/companies'

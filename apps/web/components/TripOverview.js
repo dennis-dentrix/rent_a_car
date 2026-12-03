@@ -1,4 +1,4 @@
-import { CalendarPlus, MessageCircle } from 'lucide-react'
+import { CalendarPlus, MessageCircle } from '@/components/icons'
 import BookAgain from '@/components/BookAgain'
 import Button from '@/components/Button'
 import CarRules from '@/components/CarRules'
