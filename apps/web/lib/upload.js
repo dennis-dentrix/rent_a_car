@@ -1,4 +1,5 @@
 import { BLOG_IMAGE_CONTENT_TYPES } from '@carvo/shared'
+import { reencode } from '@/lib/image'
 
 // Sending a picture from the browser to a signed link, shared by guide pictures and profile pictures.
 
@@ -52,18 +53,21 @@ export async function sendToLink(link, file, { onProgress, signal } = {}) {
 }
 
 /**
- * Sends a picture in three steps: ask for a link, send the file, save it. Resolves to { data } with what saving
+ * Sends a public picture: draw it afresh to `shape` (see `reencode`), ask for a link, send it, save it. Resolves to { data } with what saving
  * returned, or { error: 'type' | 'size' | 'upload' | 'save', message } with the server's reason when it gave one.
  * `onStage` is told 'uploading' (with a percentage) and 'processing' as the steps happen.
  */
-export async function uploadPicture(file, { maxBytes, request, save, onStage, signal }) {
+export async function uploadPicture(file, options) {
+  const { maxBytes, shape, request, save, onStage, signal } = options
   const problem = checkPicture(file, maxBytes)
   if (problem) return { error: problem }
-  const declaration = { content_type: file.type, size_bytes: file.size }
+  const picture = await reencode(file, shape).catch(() => null)
+  if (!picture) return { error: 'type' }
+  const declaration = { content_type: picture.type, size_bytes: picture.size }
   const link = await request(declaration)
   if (link.error) return { error: 'upload', message: link.error }
   const onProgress = onStage && ((percent) => onStage('uploading', percent))
-  if (!(await sendToLink(link.data, file, { onProgress, signal }))) return { error: 'upload' }
+  if (!(await sendToLink(link.data, picture, { onProgress, signal }))) return { error: 'upload' }
   onStage?.('processing')
   const saved = await save({ ...declaration, storage_path: link.data.storage_path })
   return saved.error ? { error: 'save', message: saved.error } : { data: saved.data }

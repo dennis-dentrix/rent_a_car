@@ -22,7 +22,7 @@ import { journey } from './journey.js'
 import { liveCars } from './live-cars.js'
 import { editor } from './editor.js'
 import { booking } from './booking.js'
-import { hire } from './hire.js'
+import { agreementFile, hire } from './hire.js'
 import { home } from './home.js'
 import { calendar, today } from './today.js'
 import { messages } from './messages.js'
@@ -30,6 +30,7 @@ import { trip } from './trip.js'
 import { inspections } from './inspections.js'
 import { blogCopy } from './blog/index.js'
 import { operators } from './operators.js'
+import { pictureReport } from './picture-reports.js'
 import { privacy } from './privacy.js'
 import { servicePages } from './service-pages.js'
 import { settings } from './settings.js'
@@ -60,6 +61,7 @@ export const copy = {
   settings,
   editor,
   booking,
+  agreementFile,
   hire,
   calendar,
   today,
@@ -70,6 +72,7 @@ export const copy = {
   operators,
   companies,
   privacy,
+  pictureReport,
   classPage,
   services,
   servicePages,
@@ -190,9 +193,9 @@ export const copy = {
     airport: 'Airport or airstrip',
     chooseAirport: 'Choose an airport or airstrip',
     carType: 'Car type',
-    carTypeTitle: 'Which car types would suit you?',
+    carTypeTitle: 'Which car type would suit you?',
+    clear: 'Clear',
     anyCarType: 'Any',
-    carTypesMore: (first, more) => `${first} +${more}`,
     eventPlace: 'Event location',
     eventPlacePlaceholder: 'Where is it?',
     dates: 'Dates and times',
@@ -211,7 +214,6 @@ export const copy = {
     passengerCount: (count) => `${count} ${count === 1 ? 'passenger' : 'passengers'}`,
     carsNeeded: 'Cars needed',
     carCount: (count) => `${count} ${count === 1 ? 'car' : 'cars'}`,
-    clear: 'Clear car types',
     days: (count) => `${count} ${count === 1 ? 'day' : 'days'}`,
     summary: (days, from, to) => `${days} · ${from} to ${to}`,
     done: 'Use these dates',

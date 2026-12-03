@@ -1,3 +1,5 @@
+import { missingCompanyDetails } from '@carvo/shared'
+import { AppError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
@@ -23,8 +25,18 @@ export function listOperators(db, { status, limit, cursor }) {
 
 export const getOperator = (db, id) => findOne(db, 'operators', DETAIL_COLUMNS, id)
 
+// A company's agreements are headed with its legal details, so it is not approved without them.
+async function assertDetailsGiven(db, id) {
+  const missing = missingCompanyDetails(await getOperator(db, id))
+  if (missing.length) {
+    const message = `Before approval the company must add its ${missing.join(', ')}.`
+    throw new AppError('VALIDATION_FAILED', { message })
+  }
+}
+
 /** An admin approves, rejects, or suspends a company. The database checks the move is allowed and a "no" has a reason. */
 export async function reviewOperator(db, id, { to, reason }) {
+  if (to === 'approved') await assertDetailsGiven(db, id)
   return unwrap(
     await db.rpc('review_operator', {
       p_operator_id: id,

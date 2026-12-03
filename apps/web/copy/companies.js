@@ -28,6 +28,8 @@ export const companies = {
   },
   cars: carCount,
   open: (name) => `See the cars of ${name}`,
+  view: 'View profile',
+  more: (count) => `+${count} more`,
   page: {
     title: (name) => `${name}: car hire in Kenya`,
     description: (name, count) =>

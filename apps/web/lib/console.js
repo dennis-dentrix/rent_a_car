@@ -17,7 +17,6 @@ export const consoleRail = [
   { ...run('/console/bookings', text.bookings, 'requests'), badge: 'waiting_requests' },
   { ...run('/console/messages', copy.messages.title, 'messages'), badge: 'unread_messages' },
   run('/console/calendar', copy.calendar.title, 'calendar'),
-  run('/console/inspections', copy.inspections.title, 'inspections'),
   fleet('/console/fleet', text.fleet, 'fleet'),
   fleet('/console/owners', text.owners, 'owners'),
   business('/console/company', text.company, 'company'),
@@ -54,4 +53,10 @@ export async function getOperatorClassNames(token) {
 export async function loadForOperator(path) {
   const { token } = await requireOperator()
   return orNotFound(await consoleGet(path, token))
+}
+
+/** The report a page's address names, for the pages that show or correct it. */
+export async function loadInspection(params) {
+  const { id } = await params
+  return { id, ...(await loadForOperator(`/operator/inspections/${id}`)) }
 }

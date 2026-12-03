@@ -10,7 +10,7 @@ const text = copy.hire.request
 /** A renter's request, to accept or decline before it expires. */
 export default function RequestAnswer({ booking }) {
   return (
-    <Panel title={text.title} hint={text.hint(momentText(booking.hold_expires_at))}>
+    <Panel isCollapsible title={text.title} hint={text.hint(momentText(booking.hold_expires_at))}>
       <AdminDecision
         action={answerRequestAction}
         id={booking.id}

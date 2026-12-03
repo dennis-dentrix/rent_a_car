@@ -26,10 +26,13 @@ function SiteLink() {
   return (
     <Link
       href="/"
+      target="_blank"
+      rel="noopener"
       className="state-layer inline-flex min-h-compact items-center gap-2 rounded-control px-3 text-cell text-label-2"
     >
       <ExternalLink size={18} aria-hidden="true" />
       {copy.consoleUi.viewSite}
+      <span className="sr-only">{copy.consoleUi.newTab}</span>
     </Link>
   )
 }

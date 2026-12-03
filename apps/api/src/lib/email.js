@@ -8,6 +8,13 @@ const TIMEOUT_MS = 10_000
 export const emailConfigured = () =>
   Boolean(process.env.ZEPTOMAIL_TOKEN) && Boolean(process.env.ZEPTOMAIL_FROM)
 
+// The service's status and its own short codes, which say why. Its words are left out: they can repeat an address.
+async function refusalOf(response) {
+  const { error } = await response.json().catch(() => ({}))
+  const codes = [error?.code, error?.details?.[0]?.code].filter(Boolean).join(' ')
+  return `Mail service answered ${response.status} ${codes}`.trim()
+}
+
 /**
  * Send one email through ZeptoMail. Gives up after ten seconds. Throws an Error whose message says what
  * went wrong (without the token) so the caller can record it and try again later.
@@ -32,5 +39,5 @@ export async function sendEmail({ to, subject, text, html, attachments }) {
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
-  if (!response.ok) throw new Error(`Mail service answered ${response.status}`)
+  if (!response.ok) throw new Error(await refusalOf(response))
 }

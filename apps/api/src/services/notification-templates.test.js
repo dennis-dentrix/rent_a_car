@@ -57,6 +57,8 @@ describe('what an email offers the reader', () => {
     )
     const message = { payload: { conversation_id: 'c1', to_company: false } }
     expect(renderEmail('message_received', message).text).toContain('/account/messages/c1')
+    const toSign = { payload: { inspection_id: 'r1' }, booking, bookingId: 'b1' }
+    expect(renderEmail('report_to_sign', toSign).text).toContain('/account/inspections/r1')
     vi.unstubAllEnvs()
   })
 

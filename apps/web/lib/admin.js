@@ -24,6 +24,7 @@ export const adminRail = [
   work('/admin/enquiries', text.enquiries, 'inbox'),
   work('/admin/bookings', text.bookings, 'requests'),
   work('/admin/documents', text.documents, 'documents'),
+  work('/admin/picture-reports', copy.pictureReport.admin.nav, 'documents'),
   supply('/admin/operators', text.companies, 'companies'),
   supply('/admin/setup/drivers', fleet.nav.drivers, 'drivers'),
   price('/admin/setup/classes', setup.nav.classes, 'classes'),

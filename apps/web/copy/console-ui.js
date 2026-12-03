@@ -2,6 +2,7 @@
 export const consoleUi = {
   close: 'Close',
   viewSite: 'View the website',
+  newTab: '(opens in a new tab)',
   search: 'Search',
   filter: 'Filter',
   edit: 'Edit',

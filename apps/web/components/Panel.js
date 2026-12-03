@@ -1,9 +1,58 @@
+import { ChevronDown } from '@/components/icons'
 import { cx } from '@/lib/cx'
 
-/** A white card with an optional heading row. `isFlush` lets a table or list run to its edges. */
-export default function Panel({ title, hint, action, isFlush = false, children }) {
+// The browser's own disclosure: it works from the keyboard and needs no script. It starts open, and a page refreshed
+// underneath it leaves it as the person set it.
+function Disclosure({ title, hint, className, headClass, children }) {
   return (
-    <section className="overflow-hidden rounded-panel border border-separator bg-surface shadow-1">
+    <details open className={cx('group', className)}>
+      <summary
+        className={cx(
+          'flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden',
+          headClass,
+        )}
+      >
+        <span>
+          <h2 className="text-section">{title}</h2>
+          {hint && <span className="block text-meta text-label-2">{hint}</span>}
+        </span>
+        <ChevronDown
+          size={20}
+          className="shrink-0 text-label-2 transition-transform duration-fast group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      {children}
+    </details>
+  )
+}
+
+const CARD = 'overflow-hidden rounded-panel border border-separator bg-surface shadow-1'
+
+/** A section with no card of its own, such as a list that already is one, that can be folded away. */
+export function Fold({ title, children }) {
+  return (
+    <Disclosure title={title}>
+      <div className="pt-3">{children}</div>
+    </Disclosure>
+  )
+}
+
+/**
+ * A white card with an optional heading row. `isFlush` lets a table or list run to its edges. `isCollapsible` lets
+ * the person fold the card down to its heading.
+ */
+export default function Panel({ title, hint, action, isFlush = false, isCollapsible, children }) {
+  const body = <div className={cx(!isFlush && 'p-5', isFlush && title && 'pt-3')}>{children}</div>
+  if (isCollapsible) {
+    return (
+      <Disclosure title={title} hint={hint} className={CARD} headClass="px-5 py-3">
+        {body}
+      </Disclosure>
+    )
+  }
+  return (
+    <section className={CARD}>
       {title && (
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4">
           <div>
@@ -13,7 +62,7 @@ export default function Panel({ title, hint, action, isFlush = false, children }
           {action}
         </header>
       )}
-      <div className={cx(!isFlush && 'p-5', isFlush && title && 'pt-3')}>{children}</div>
+      {body}
     </section>
   )
 }

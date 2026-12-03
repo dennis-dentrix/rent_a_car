@@ -95,6 +95,5 @@ export const booking = {
     email: 'Your account has no email address we can use. Add one in Settings.',
     checkFields: 'Check the details marked below.',
     priceChanged: 'The price has changed. Check the new total, then confirm again.',
-    generic: 'We could not make the booking. Try again.',
   },
 }

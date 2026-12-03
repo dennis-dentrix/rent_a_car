@@ -55,11 +55,12 @@ function delivery({ booking, milestones }) {
   return has('en_route') ? 'en_route' : 'waiting'
 }
 
-/** The one thing the company can record next with a tap, or null. Status changes are made elsewhere. */
+/**
+ * The one thing the company can record next with a tap, or null: the way of a delivery. Status changes, such as marking
+ * the car ready, are made elsewhere.
+ */
 function companyAction({ booking, milestones }) {
   const has = (step) => milestones.some((entry) => entry.step === step)
-  const isPreparing = ['confirmed', 'ready'].includes(booking.status)
-  if (isPreparing && !has('car_prepared')) return 'car_prepared'
   if (booking.status !== 'ready' || booking.handover_type !== 'delivery') return null
   if (!has('en_route')) return 'en_route'
   return has('arrived') ? null : 'arrived'

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   IDS,
   accounts,
@@ -140,23 +140,23 @@ describe('staff must use a second factor', () => {
   })
 })
 
-describe('a profile picture', () => {
-  const declared = { content_type: 'image/jpeg', size_bytes: 2048 }
-  const send = async (token, bytes = sampleFile('image/jpeg', 2048)) => {
-    const link = (await call('POST', '/me/avatar-upload', { body: declared, token })).body.data
-    await putFile(link, bytes)
-    return {
-      link,
-      saved: await call('PUT', '/me/avatar', {
-        body: { ...declared, storage_path: link.storage_path },
-        token,
-      }),
-    }
+const declared = { content_type: 'image/jpeg', size_bytes: 2048 }
+const sendPicture = async (token, bytes = sampleFile('image/jpeg', 2048)) => {
+  const link = (await call('POST', '/me/avatar-upload', { body: declared, token })).body.data
+  await putFile(link, bytes)
+  return {
+    link,
+    saved: await call('PUT', '/me/avatar', {
+      body: { ...declared, storage_path: link.storage_path },
+      token,
+    }),
   }
+}
 
+describe('a profile picture', () => {
   it('is uploaded on a signed link, saved, shown by /me, and then removed', async () => {
     const { id, token } = await signUpCustomer()
-    const { link, saved } = await send(token)
+    const { link, saved } = await sendPicture(token)
     expect(link.storage_path).toMatch(new RegExp(`^avatars/${id}/`))
     expect(saved.body.data.avatar_path).toBe(link.storage_path)
     expect((await me(token)).body.data.avatar_path).toBe(link.storage_path)
@@ -166,15 +166,50 @@ describe('a profile picture', () => {
 
   it('refuses a file that is not the picture it claims, and a file in someone else’s folder', async () => {
     const { token } = await signUpCustomer()
-    const fake = await send(token, sampleFile('application/pdf', 2048))
+    const fake = await sendPicture(token, sampleFile('application/pdf', 2048))
     expect(fake.saved.status).toBe(400)
     const other = await signUpCustomer()
-    const theirs = await send(other.token)
+    const theirs = await sendPicture(other.token)
     const stolen = await call('PUT', '/me/avatar', {
       body: { ...declared, storage_path: theirs.link.storage_path },
       token,
     })
     expect(stolen.status).toBe(400)
+  })
+})
+
+describe('a public picture when screening is on', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+  // Only Google is stood in for; storage and the database are real.
+  const googleSays = (adult) => {
+    const real = globalThis.fetch
+    const verdict = { adult, violence: 'UNLIKELY', racy: 'UNLIKELY' }
+    vi.stubEnv('GOOGLE_VISION_API_KEY', 'key')
+    vi.stubGlobal('fetch', (url, options) =>
+      String(url).startsWith('https://vision.googleapis.com')
+        ? Promise.resolve(Response.json({ responses: [{ safeSearchAnnotation: verdict }] }))
+        : real(url, options),
+    )
+  }
+
+  it('is not saved when it is refused', async () => {
+    const { token } = await signUpCustomer()
+    googleSays('VERY_LIKELY')
+    const { saved } = await sendPicture(token)
+    expect(saved.status).toBe(400)
+    expect((await me(token)).body.data.avatar_path).toBeNull()
+  })
+
+  it('is saved, when it passes, under a name the upload link cannot write to', async () => {
+    const { id, token } = await signUpCustomer()
+    googleSays('VERY_UNLIKELY')
+    const { link, saved } = await sendPicture(token)
+    const path = saved.body.data.avatar_path
+    expect(path).toMatch(new RegExp(`^avatars/${id}/.+\\.jpg$`))
+    expect(path).not.toBe(link.storage_path)
   })
 })
 

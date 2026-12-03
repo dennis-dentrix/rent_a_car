@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { fieldError } from '../lib/errors.js'
 import {
-  assertUploaded,
   companyLogoKey,
   createUploadUrl,
+  publishPicture,
   removeStoredFiles,
 } from '../lib/storage.js'
 import { COMPANY_COLUMNS } from './operator-console.js'
@@ -36,12 +36,12 @@ export async function setLogo({ db }, operatorId, input) {
       'That file is not your company’s. Request an upload link first.',
     )
   }
-  await assertUploaded(input.storage_path, {
+  const path = await publishPicture(input.storage_path, {
     sizeBytes: input.size_bytes,
     contentType: input.content_type,
     purpose: 'company_logo',
   })
-  return replaceLogo(db, operatorId, input.storage_path)
+  return replaceLogo(db, operatorId, path)
 }
 
 /** Takes the logo away, and deletes its file. */

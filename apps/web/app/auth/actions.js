@@ -28,6 +28,7 @@ import { homeFor, landingFor } from '@/lib/auth/roles'
 import { nextStep } from '@/lib/auth/session'
 import { anonAuthClient, currentSession, signedInClient } from '@/lib/auth/supabase'
 import { isFromRecentEmailLink, readClaims, safeNext } from '@/lib/auth/token'
+import { authProblem, problemFor, signInProblem } from '@/lib/problem'
 
 const text = copy.auth
 const LINK_EXPIRED = '/auth?notice=link-expired'
@@ -38,10 +39,13 @@ const LINK_TYPES = ['recovery', 'signup', 'email', 'invite', 'magiclink', 'email
 
 const field = (formData, name) => formData.get(name) ?? ''
 
-const accountError = () =>
-  process.env.NODE_ENV === 'production'
-    ? text.errors.account
-    : `${text.errors.account} ${text.errors.accountDev}`
+// In development the form also says where to look, which differs with how the call failed.
+function accountError({ error, reference }) {
+  if (process.env.NODE_ENV === 'production') {
+    return `${text.errors.account} ${problemFor({ error, reference })}`
+  }
+  return `${text.errors.account} ${text.errors.accountDev(error, reference)}`
+}
 
 // The page that takes the sign-up code. The address travels in a cookie, never in the link.
 async function goToCodePage(email, formData) {
@@ -64,19 +68,16 @@ export async function signInAction(_state, formData) {
   const { data, error } = await anonAuthClient().auth.signInWithPassword(input.data)
   // The password was right but the address was never confirmed: send a new code and go to where it is entered.
   if (error?.code === 'email_not_confirmed') return unconfirmed(input.data.email, formData)
-  if (error || !data.session) return { error: text.errors.credentials, values }
-  const { data: profile } = await apiGet('/me', { token: data.session.access_token })
-  // The password was right, but the API would not accept the session (it is down, or it uses a different Supabase
-  // project from the website). Saying so beats landing on a page that treats the person as signed out.
-  if (!profile) return { error: accountError(), values }
+  if (error || !data.session) return { error: signInProblem(error), values }
+  const me = await apiGet('/me', { token: data.session.access_token })
+  // The password was right, but the account did not load. Saying so beats landing on a page that treats the person
+  // as signed out.
+  if (!me.data) return { error: accountError(me), values }
+  const profile = me.data
   writeSession(await cookies(), data.session)
   const next = landingFor(profile.role, safeNext(formData.get('next'), ''))
   redirect(nextStep(profile, next))
 }
-
-const signUpMessage = (error) =>
-  ({ user_already_exists: text.errors.exists, weak_password: text.errors.weak })[error.code] ??
-  text.errors.generic
 
 /**
  * The account exists and is signed in. A rental company's person then starts their company, which waits for the
@@ -113,7 +114,7 @@ async function submitSignUp(formData, { schema, names, extra = {} }) {
     password,
     options: { data: { ...details, ...extra } },
   })
-  if (error) return { error: signUpMessage(error), values }
+  if (error) return { error: authProblem(error), values }
   if (!data.session) return goToCodePage(email, formData)
   return finishSignUp(data.session, data.user, safeNext(formData.get('next'), ''))
 }
@@ -141,8 +142,8 @@ export async function registerCompanyAction(_state, formData) {
   if (!input.success) return { errors: fieldErrors(input.error), values }
   const token = readTokens(await cookies()).accessToken
   if (!token) redirect('/auth?next=/auth/operator/company')
-  const { error } = await apiSend('POST', '/me/operator', { token, body: input.data })
-  if (error && error !== 'CONFLICT') return { error: text.errors.generic, values }
+  const result = await apiSend('POST', '/me/operator', { token, body: input.data })
+  if (result.error && result.error !== 'CONFLICT') return { error: problemFor(result), values }
   redirect(homeFor('operator'))
 }
 
@@ -208,13 +209,15 @@ export async function confirmLinkAction(formData) {
 // Someone with an authenticator app enters its code too, then comes back: an email alone cannot change their password.
 function refusedReset(error) {
   if (error.code === 'insufficient_aal') redirect('/auth/verify?next=/auth/reset')
-  const known = { same_password: text.errors.sameAsOld, weak_password: text.errors.weak }
-  return { error: known[error.code] ?? text.errors.generic }
+  return { error: authProblem(error) }
 }
 
 /** Saves the new password, then ends every session of the account, so the person signs in again with it. */
 export async function resetPasswordAction(_state, formData) {
-  const input = resetPasswordSchema.safeParse({ password: field(formData, 'password') })
+  const input = resetPasswordSchema.safeParse({
+    password: field(formData, 'password'),
+    confirm_password: field(formData, 'confirm_password'),
+  })
   if (!input.success) return { errors: fieldErrors(input.error) }
   const store = await cookies()
   const tokens = readTokens(store)

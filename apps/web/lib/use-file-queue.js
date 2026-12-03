@@ -16,8 +16,9 @@ function useLeaveWarning(isBusy) {
   }, [isBusy])
 }
 
-function useStaged(check) {
-  const [items, dispatch] = useReducer(queueReducer, [])
+/** Files chosen on this device, each with a preview, to mark and take out. */
+export function useStaged(check, initial = []) {
+  const [items, dispatch] = useReducer(queueReducer, initial)
   const latest = useRef(items)
   latest.current = items
   useEffect(() => () => latest.current.forEach((item) => URL.revokeObjectURL(item.url)), [])

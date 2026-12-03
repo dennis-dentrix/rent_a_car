@@ -25,6 +25,7 @@ const companySummary = {
   about: z.string().nullish(),
   logo_path: z.string().nullish(),
   services: z.array(z.string()).optional(),
+  cover_paths: z.array(z.string()).optional(),
 }
 export const companyListResponseSchema = z.array(z.looseObject(companySummary))
 export const companyResponseSchema = z.looseObject({

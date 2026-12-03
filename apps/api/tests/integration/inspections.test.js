@@ -4,33 +4,30 @@ import { sendQueuedNotifications } from '../../src/services/notifications.js'
 import {
   IDS,
   accounts,
-  bookNewQuote,
   call,
   errorOf,
   putFile,
-  realPng,
   sampleFile,
   signUpCustomer,
   staff,
   uploadInspectionFiles,
   withApi,
 } from './api-client.js'
+import {
+  asCompany,
+  asRenter,
+  companyHandover,
+  companyPhotos,
+  newBookingId,
+  recorded,
+  report,
+  signature,
+} from './inspections-helpers.js'
 
 const db = withApi()
 
-const report = (bookingId, files, overrides = {}) => ({
-  booking_id: bookingId,
-  type: 'pickup',
-  fuel_level: 'full',
-  mileage_km: 12000,
-  condition_notes: 'Small scratch on the rear bumper.',
-  damage_noted: true,
-  files,
-  ...overrides,
-})
 const inspect = (body, token = accounts.staff) =>
   call('POST', '/staff/inspections', { body, token })
-const newBookingId = async () => (await bookNewQuote()).body.data.id
 const threeFiles = (bookingId) =>
   uploadInspectionFiles(bookingId, [
     { label: 'front' },
@@ -179,58 +176,6 @@ describe('inspection report validation', () => {
   })
 })
 
-// A rental company with one car, and a renter's booking moved onto that car: what a handover needs.
-async function companyHandover(name) {
-  const renter = await signUpCustomer('API Company Owner')
-  const operator = renter.token
-  await call('POST', '/me/operator', { body: { business_name: name }, token: operator })
-  const company = await asCompany(operator, 'GET', '/company')
-  await call('POST', `/admin/operators/${company.body.data.id}/review`, {
-    body: { to: 'approved' },
-    token: accounts.admin,
-  })
-  const car = await asCompany(operator, 'POST', '/vehicles', {
-    registration: `API-${name.slice(-6)}`,
-    chassis_number: `API-CHASSIS-${name.slice(-6)}`,
-    class_id: IDS.SEDAN,
-  })
-  const bookingId = await newBookingId()
-  await staff('POST', `/staff/bookings/${bookingId}/assign`, { vehicle_id: car.body.data.id })
-  return { operator, bookingId }
-}
-
-const asCompany = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
-const asRenter = (method, path, body, token = accounts.customer) =>
-  call(method, `/renter${path}`, { body, token })
-
-async function companyPhotos({ operator, bookingId }, count) {
-  const files = Array.from({ length: count }, () => ({
-    kind: 'photo',
-    content_type: 'image/png',
-    size_bytes: realPng(64, 48).length,
-  }))
-  const path = `/bookings/${bookingId}/inspection-uploads`
-  const links = (await asCompany(operator, 'POST', path, { files })).body.data
-  await Promise.all(links.map((link) => putFile(link, realPng(64, 48))))
-  return links.map((link, index) => ({ storage_path: link.storage_path, ...files[index] }))
-}
-
-// A recorded pickup report, ready to sign.
-async function recorded(name) {
-  const setup = await companyHandover(name)
-  const files = await companyPhotos(setup, 4)
-  const body = report(setup.bookingId, files, { checklist: { tyres: 'ok', lights: 'issue' } })
-  const created = await asCompany(setup.operator, 'POST', '/inspections', body)
-  const read = await asCompany(setup.operator, 'GET', `/inspections/${created.body.data.id}`)
-  return { ...setup, id: created.body.data.id, sha: read.body.data.report_sha256 }
-}
-
-const signature = (sha, name = 'Test Signer') => ({
-  signed_name: name,
-  signature_image: realPng().toString('base64'),
-  report_sha256: sha,
-})
-
 describe('a company handover is signed and sealed', () => {
   it('needs at least four photos', async () => {
     const setup = await companyHandover('API Inspect Photos')
@@ -270,6 +215,71 @@ describe('a company handover is signed and sealed', () => {
     ])
     const listed = (await asRenter('GET', '/inspections')).body.data
     expect(listed[0]).toMatchObject({ id, signed_by: expect.arrayContaining(['renter']) })
+  }, 40_000)
+})
+
+describe('the code emailed to a renter', () => {
+  it('says why a code was not emailed, and lets it be sent again at once', async () => {
+    const { operator, id } = await recorded('API Inspect Mail Down')
+    vi.stubEnv('ZEPTOMAIL_TOKEN', 'test')
+    vi.stubEnv('ZEPTOMAIL_FROM', 'no-reply@example.test')
+    const realFetch = globalThis.fetch
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) =>
+      String(url).includes('zeptomail')
+        ? Promise.resolve(new Response('{}', { status: 401 }))
+        : realFetch(url, options),
+    )
+    const send = () => asCompany(operator, 'POST', `/inspections/${id}/renter-code`)
+    expect(errorOf(await send())).toEqual([502, 'EMAIL_NOT_SENT'])
+    expect(errorOf(await send())).toEqual([502, 'EMAIL_NOT_SENT'])
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
+  }, 30_000)
+})
+
+const readReport = async (operator, id) =>
+  (await asCompany(operator, 'GET', `/inspections/${id}`)).body.data
+
+// The report again, with a new fuel reading, keeping the photos named.
+const correction = (kept, files = []) => ({
+  fuel_level: 'half',
+  mileage_km: 12000,
+  damage_noted: false,
+  keep_file_ids: kept.map((file) => file.id),
+  files,
+})
+
+describe('correcting a handover report', () => {
+  it('replaces a photo and asks for the signature already given again', async () => {
+    const { operator, bookingId, id, sha } = await recorded('API Inspect Correct')
+    await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    const [dropped, ...kept] = (await readReport(operator, id)).files
+    const [added] = await companyPhotos({ operator, bookingId }, 1)
+    const path = `/inspections/${id}`
+    const done = await asCompany(operator, 'PATCH', path, correction(kept, [added]))
+    expect(done.status).toBe(200)
+    const after = await readReport(operator, id)
+    expect(after).toMatchObject({ fuel_level: 'half', signatures: [] })
+    expect(after.files).toHaveLength(4)
+    expect(after.files.map((file) => file.id)).not.toContain(dropped.id)
+    expect(after.report_sha256).not.toBe(sha)
+  }, 40_000)
+
+  it('keeps four photos, keeps others out, and stops once both have signed', async () => {
+    const { operator, id, sha } = await recorded('API Inspect Locked')
+    const { files } = await readReport(operator, id)
+    const change = (kept, token = operator) =>
+      asCompany(token, 'PATCH', `/inspections/${id}`, correction(kept))
+    expect(errorOf(await change(files.slice(1)))).toEqual([400, 'VALIDATION_FAILED'])
+    const rival = await signUpCustomer('API Company Other')
+    await call('POST', '/me/operator', {
+      body: { business_name: 'API Other Cars' },
+      token: rival.token,
+    })
+    expect((await change(files, rival.token)).status).toBe(404)
+    await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    await asRenter('POST', `/inspections/${id}/sign`, signature(sha, 'Test Renter'))
+    expect(errorOf(await change(files))).toEqual([409, 'INSPECTION_SIGNED'])
   }, 40_000)
 })
 

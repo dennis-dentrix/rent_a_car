@@ -2,6 +2,7 @@ import { brand } from '@carvo/shared/brand'
 import Link from 'next/link'
 import AskButton from '@/components/AskButton'
 import ConsentLink from '@/components/ConsentLink'
+import CopyrightYear from '@/components/CopyrightYear'
 import Logo from '@/components/Logo'
 import ThemeToggle from '@/components/ThemeToggle'
 import { copy } from '@/copy/en'
@@ -66,7 +67,7 @@ export default function Footer() {
         </nav>
       </div>
       <p className="mx-auto max-w-page border-t border-separator px-gutter py-5 text-footnote text-label-2 md:px-6 lg:px-10">
-        {copy.footer.maker(brand.legalName)}
+        © <CopyrightYear /> · {copy.footer.maker(brand.legalName)}
       </p>
     </footer>
   )

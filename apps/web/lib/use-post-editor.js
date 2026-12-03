@@ -2,13 +2,16 @@ import { attempt } from '@/lib/attempt'
 import { useEffect, useState } from 'react'
 import { removeImageAction, savePostAction, updateImageAction } from '@/app/admin/posts/actions'
 import { copy } from '@/copy/en'
+import { problemFor } from '@/lib/problem'
 import { draftFromPost, payloadFromDraft, saveProblems, withoutImage } from '@/lib/post-editor'
 
 const text = copy.editor
 
 /** What the API said was wrong, as sentences: one per field, or a plain one when it said nothing. */
-const messagesFrom = (result) =>
-  result.details ? Object.values(result.details) : [text.errors.generic]
+const messagesFrom = (result) => {
+  const named = Object.values(result.details ?? {})
+  return named.length ? named : [problemFor(result)]
+}
 
 /** Warns before the tab is closed or reloaded while there is writing that has not been saved. */
 function useLeaveGuard(isActive) {

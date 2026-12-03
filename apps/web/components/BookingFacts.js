@@ -1,5 +1,6 @@
 import { formatMoney } from '@carvo/shared'
 import InsetList from '@/components/InsetList'
+import { Fold } from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { momentText, personName } from '@/lib/admin-format'
 import { tripFacts } from '@/lib/trip-facts'
@@ -31,7 +32,11 @@ const facts = (booking, className) => [
 
 /** Who, what car, when, and how much, as one list. Shared by the admin's and the operator's booking pages. */
 export default function BookingFacts({ booking, className }) {
-  return <InsetList items={facts(booking, className)} />
+  return (
+    <Fold title={text.factsTitle}>
+      <InsetList items={facts(booking, className)} />
+    </Fold>
+  )
 }
 
 /** The booking's status history. */
@@ -44,9 +49,8 @@ export function BookingTimeline({ events }) {
       .join(' · '),
   }))
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-section">{text.history}</h2>
+    <Fold title={text.history}>
       <InsetList items={items} />
-    </section>
+    </Fold>
   )
 }

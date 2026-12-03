@@ -28,7 +28,7 @@ export default async function AdminOverviewPage() {
     getClassNames(),
     adminGet('/admin/booking-outcomes', token),
   ])
-  if (overview.error) return <Alert tone="error" title={copy.admin.loadError} />
+  if (overview.error || pickups.error) return <Alert tone="error" title={copy.admin.loadError} />
   const dueToday = (pickups.data ?? []).filter((b) => PICKUP_STATUSES.includes(b.status))
   return (
     <AdminPage title={text.title} subtitle={text.greeting(profile.full_name)}>

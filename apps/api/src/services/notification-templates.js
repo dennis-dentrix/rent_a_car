@@ -107,6 +107,20 @@ export const TEMPLATES = {
       'Thank you for your enquiry. Our team will reply shortly with availability and a price.',
     ],
   },
+  picture_reported: {
+    subject: () => 'A picture was reported',
+    body: ({ payload }) => [
+      `A visitor reported a picture as ${String(payload.reason).replace('_', ' ')}.`,
+      'Remove it or keep it under Reported pictures in the admin area.',
+    ],
+  },
+  picture_removed: {
+    subject: () => 'We removed one of your pictures',
+    body: ({ payload }) => [
+      `We removed ${payload.what} after it was reported as ${String(payload.reason).replace('_', ' ')}.`,
+      'You can add a different picture.',
+    ],
+  },
   enquiry_alert: {
     subject: () => 'New enquiry from the website',
     body: (ctx) => enquiryDetails(ctx),
@@ -119,14 +133,19 @@ const escapeHtml = (text) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
   )
 
-// Where the reader can act: their booking or conversation. Left out when the site's address is not set.
-function pageLink(template, { bookingId, payload }) {
+// The most particular page the notice is about.
+function pageFor({ bookingId, payload }) {
+  if (payload.conversation_id) return `/messages/${payload.conversation_id}`
+  if (payload.inspection_id) return `/inspections/${payload.inspection_id}`
+  return bookingId && `/bookings/${bookingId}`
+}
+
+// Where the reader can act: their booking, report, or conversation. Left out when the site's address is not set.
+function pageLink(template, context) {
   const site = process.env.APP_URL
-  const isForCompany = template.isForCompany || payload.to_company
+  const isForCompany = template.isForCompany || context.payload.to_company
   const area = isForCompany ? '/console' : '/account'
-  const page = payload.conversation_id
-    ? `/messages/${payload.conversation_id}`
-    : bookingId && `/bookings/${bookingId}`
+  const page = pageFor(context)
   return site && page ? [`Open it: ${site}${area}${page}`] : []
 }
 

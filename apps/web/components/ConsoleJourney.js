@@ -12,7 +12,7 @@ export default async function ConsoleJourney({ bookingId, startAt, token }) {
   const { data: journey } = await consoleGet(`/operator/bookings/${bookingId}/journey`, token)
   if (!journey) return null
   return (
-    <Panel title={text.companyTitle} hint={text.live}>
+    <Panel isCollapsible title={text.companyTitle} hint={text.live}>
       <div className="flex flex-col gap-5">
         {!journey.ended && (
           <CompanyStep

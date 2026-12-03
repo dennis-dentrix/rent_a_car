@@ -78,13 +78,8 @@ export const profileFields = [
   },
 ]
 
-export const changePasswordFields = [
-  {
-    name: 'current_password',
-    label: settingsText.security.password.current,
-    type: 'password',
-    autoComplete: 'current-password',
-  },
+// A password that replaces an old one, typed twice. Settings and the reset link ask for the same two.
+const replacementPair = [
   {
     name: 'password',
     label: settingsText.security.password.next,
@@ -100,15 +95,17 @@ export const changePasswordFields = [
   },
 ]
 
-export const resetFields = [
+export const changePasswordFields = [
   {
-    name: 'password',
-    label: text.reset.password,
+    name: 'current_password',
+    label: settingsText.security.password.current,
     type: 'password',
-    autoComplete: 'new-password',
-    helper: text.signUp.passwordHelper,
+    autoComplete: 'current-password',
   },
+  ...replacementPair,
 ]
+
+export const resetFields = replacementPair
 
 // A code is typed once and sent as soon as the last digit is in, so it is drawn large and spaced, and focused on arrival.
 const codeField = (digits, label) => [

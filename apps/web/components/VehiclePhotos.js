@@ -23,6 +23,7 @@ const text = copy.adminFleet.photos
 const sender = (car) => (file, onStage, signal) =>
   uploadPicture(file, {
     maxBytes: MAX_VEHICLE_PHOTO_BYTES,
+    shape: { longestSide: 2000 },
     request: (declaration) => requestPhotoUploadAction(car, declaration),
     save: (photo) => addPhotoAction(car, photo),
     onStage,

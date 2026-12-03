@@ -78,8 +78,10 @@ export const signUpSchema = z
 /** Asking for a reset link needs only the email. */
 export const forgotPasswordSchema = z.strictObject({ email: emailField })
 
-/** Choosing a new password after following the reset link. */
-export const resetPasswordSchema = z.strictObject({ password: passwordSchema })
+/** Choosing a new password after following the reset link, typed twice so a slip does not lock them out. */
+export const resetPasswordSchema = z
+  .strictObject({ password: passwordSchema, confirm_password: z.string() })
+  .refine(...passwordsMatch)
 
 const businessName = z
   .string()

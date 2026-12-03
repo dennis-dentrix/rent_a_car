@@ -26,7 +26,9 @@ function usePictureActions({ text, upload, remove: removePicture, afterChange })
     setState({ isBusy: true, error: '' })
     const result = await attempt(() => upload(file), { error: 'upload' })
     input.current.value = ''
-    finish(result.error ? text.errors[result.error] : '')
+    // A picture the server would not save comes with its reason (it may have failed the automatic check).
+    const reason = result.error === 'save' && result.message
+    finish(result.error ? reason || text.errors[result.error] : '')
   }
 
   const remove = async () => {

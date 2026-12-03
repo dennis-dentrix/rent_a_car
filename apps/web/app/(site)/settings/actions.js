@@ -10,6 +10,7 @@ import { fieldErrors } from '@/lib/auth/fields'
 import { findVerifiedFactor, verifyCode } from '@/lib/auth/mfa'
 import { isSecondFactorRequired } from '@/lib/auth/roles'
 import { getCurrentUser } from '@/lib/auth/session'
+import { authProblem, problemFor } from '@/lib/problem'
 import { anonAuthClient, currentSession, signedInClient } from '@/lib/auth/supabase'
 
 const text = copy.settings
@@ -27,9 +28,9 @@ export async function updateProfileAction(_state, formData) {
     ...(values.phone.trim() ? { phone: values.phone } : {}),
   })
   if (!input.success) return { errors: fieldErrors(input.error), values }
-  const { error, details } = await call('PATCH', '/me', input.data)
-  if (details?.phone) return { errors: { phone: details.phone }, values }
-  if (error) return { error: authText.errors.generic, values }
+  const result = await call('PATCH', '/me', input.data)
+  if (result.details?.phone) return { errors: { phone: result.details.phone }, values }
+  if (result.error) return { error: problemFor(result), values }
   return { status: 'saved', values }
 }
 
@@ -38,10 +39,6 @@ export async function setMarketingAction(isOn) {
   const { data, error } = await call('PATCH', '/me', { marketing_opt_in: Boolean(isOn) })
   return error ? { error } : { isOn: data.marketing_opt_in }
 }
-
-const passwordMessage = (error) =>
-  ({ same_password: authText.errors.sameAsOld, weak_password: authText.errors.weak })[error.code] ??
-  authText.errors.generic
 
 /**
  * Changes the password. The current one is checked first (a session left open on a shared computer must not be able
@@ -65,7 +62,7 @@ export async function changePasswordAction(_state, formData) {
   const client = await signedInClient(readTokens(store))
   if (!client) redirect('/auth?next=/settings')
   const { error } = await client.auth.updateUser({ password: input.data.password })
-  if (error) return { error: passwordMessage(error) }
+  if (error) return { error: authProblem(error) }
   await client.auth.signOut({ scope: 'others' }).catch(() => {})
   writeSession(store, await currentSession(client))
   return { status: 'saved' }
@@ -91,7 +88,7 @@ export async function disableSecondFactorAction(_state, formData) {
   }
   const { error } = await client.auth.mfa.unenroll({ factorId: factor.id })
   writeSession(store, await currentSession(client))
-  return error ? { error: authText.errors.generic } : { status: 'saved' }
+  return error ? { error: authProblem(error) } : { status: 'saved' }
 }
 
 /** Ends every session of the account, on every device including this one. */

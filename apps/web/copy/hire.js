@@ -59,3 +59,29 @@ export const hire = {
     wrong: 'Enter an amount no larger than what is still owed.',
   },
 }
+
+export const agreementFile = {
+  title: 'Rental agreement',
+  signedOnline: (name, when) => `Signed online by ${name} on ${when}`,
+  signedOnPaper: (when) => `Signed on paper, accepted on ${when}`,
+  notSigned: 'The renter has not signed it yet.',
+  withIdentity:
+    'Your copy has the renter’s ID and licence behind it. Keep it safely: it holds their personal data.',
+  withoutIdentity: 'The ID and licence are no longer attached, because this hire is over.',
+  companyOnIt: (name) => `It carries your company’s signature, by ${name}.`,
+  company: {
+    title: 'Your signature on rental agreements',
+    intro:
+      'Read the agreement and sign it once. Your signature then goes on every agreement a renter signs.',
+    signed: (name, when) =>
+      `Signed by ${name} on ${when}. It goes on every agreement a renter signs. You are asked again only if the wording changes.`,
+    read: 'Read the agreement',
+    accept: 'I accept this agreement for my company.',
+    name: 'Your full name',
+    submit: 'Sign the agreement',
+    signing: 'Signing',
+    needTick: 'Tick the box to accept the agreement.',
+  },
+  open: 'Open agreement',
+  save: 'Download',
+}

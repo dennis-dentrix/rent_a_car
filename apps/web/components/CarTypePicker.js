@@ -8,31 +8,31 @@ import { PICKER_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 
-// "Any car type", the one chosen, or the first with a count of the rest.
-const summary = (options, chosen) => {
-  const names = options
-    .filter((option) => chosen.includes(option.value))
-    .map((option) => option.label)
-  if (names.length === 0) return copy.search.anyCarType
-  return names.length === 1 ? names[0] : copy.search.carTypesMore(names[0], names.length - 1)
-}
+const summary = (options, chosen) =>
+  options.find((option) => option.value === chosen[0])?.label ?? copy.search.anyCarType
 
-function TypeRow({ option, isSelected, onToggle }) {
+function TypeRow({ option, isSelected, onPick }) {
   return (
     <li
       role="option"
       aria-selected={isSelected}
       tabIndex={0}
-      onClick={onToggle}
-      onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && onToggle()}
+      onClick={onPick}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onPick()
+      }}
       className={cx(
         'state-layer flex min-h-touch cursor-pointer items-center gap-3 rounded-control px-2 text-body',
         isSelected && 'bg-accent-subtle',
       )}
     >
       <span className="relative flex h-11 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-control bg-fill">
-        {option.photo && (
+        {option.photo ? (
           <Image src={option.photo} alt="" fill sizes="72px" className="object-cover" />
+        ) : (
+          <CarFront size={22} className="text-label-3" aria-hidden="true" />
         )}
       </span>
       <span className="flex-1 truncate font-medium">{option.label}</span>
@@ -46,41 +46,35 @@ const PILL = cx(
   PICKER_TEXT,
 )
 
-function TypeList({ options, value, onChange }) {
-  const toggle = (slug) =>
-    onChange(value.includes(slug) ? value.filter((item) => item !== slug) : [...value, slug])
+// "Any" first, so a choice is undone the same way it is made.
+function TypeList({ options, chosen, onPick }) {
+  const rows = [{ value: '', label: copy.search.anyCarType }, ...options]
   return (
-    <>
-      <ul role="listbox" aria-multiselectable="true" aria-label={copy.search.carTypeTitle}>
-        {options.map((option) => (
-          <TypeRow
-            key={option.value}
-            option={option}
-            isSelected={value.includes(option.value)}
-            onToggle={() => toggle(option.value)}
-          />
-        ))}
-      </ul>
-      {value.length > 0 && (
-        <button
-          type="button"
-          onClick={() => onChange([])}
-          className="state-layer mt-1 min-h-touch w-full rounded-control px-2 text-left text-callout font-medium text-primary"
-        >
-          {copy.search.clear}
-        </button>
-      )}
-    </>
+    <ul role="listbox" aria-label={copy.search.carTypeTitle}>
+      {rows.map((option) => (
+        <TypeRow
+          key={option.value}
+          option={option}
+          isSelected={option.value === chosen}
+          onPick={() => onPick(option.value)}
+        />
+      ))}
+    </ul>
   )
 }
 
 /**
- * The car types a renter would take, as a pill beside the service: a dropdown of every type with a small drawing
- * of each. Choose one, several, or none for any. The same for car hire, transfers, and events.
+ * The car type a renter would take, as a pill beside the service: a dropdown of every type with a small picture of
+ * each, which closes on the pick. `value` is a list, as the search address takes it, holding one type or none.
  */
 export default function CarTypePicker({ options, value, onChange }) {
   const [isOpen, setIsOpen] = useState(false)
   const button = useRef(null)
+  const pick = (slug) => {
+    onChange(slug ? [slug] : [])
+    setIsOpen(false)
+    button.current.focus()
+  }
   if (options.length === 0) return null
   return (
     <>
@@ -98,7 +92,7 @@ export default function CarTypePicker({ options, value, onChange }) {
         <ChevronDown size={16} className="shrink-0 text-label-2" aria-hidden="true" />
       </button>
       <Dropdown isOpen={isOpen} onClose={() => setIsOpen(false)} anchorRef={button}>
-        <TypeList options={options} value={value} onChange={onChange} />
+        <TypeList options={options} chosen={value[0] ?? ''} onPick={pick} />
       </Dropdown>
     </>
   )

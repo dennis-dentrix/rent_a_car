@@ -333,10 +333,24 @@ export const start = (token, name = 'API Fleet One') =>
   call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
 
 // Only an approved company may write, so the console is tried with one the admin has passed.
+// What a company must say about itself before it can be approved.
+export const LEGAL_DETAILS = {
+  registration_number: 'PVT-TEST123',
+  kra_pin: 'P051234567X',
+  address: '1 Test Road, Nairobi',
+  phone: '+254700000000',
+  email: 'office@example.test',
+}
+
+export async function approveCompany(token, id) {
+  await call('PATCH', '/operator/company', { body: LEGAL_DETAILS, token })
+  return admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
+}
+
 export async function newOperator(name) {
   const { token } = await signUpCustomer()
   const { id } = (await start(token, name)).body.data
-  await admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
+  await approveCompany(token, id)
   return token
 }
 export const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })

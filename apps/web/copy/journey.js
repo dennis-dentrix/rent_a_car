@@ -39,7 +39,6 @@ export const journey = {
     arrived: 'Your car has arrived.',
   },
   actions: {
-    car_prepared: 'Mark car prepared',
     en_route: 'Mark car on its way',
     arrived: 'Mark car arrived',
   },

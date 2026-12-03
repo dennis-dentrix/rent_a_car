@@ -12,9 +12,10 @@ export const PICKER_TEXT = 'text-input font-medium md:text-callout md:font-mediu
 export const FIELD_CLASS = cx(
   'min-h-control w-full rounded-control border border-transparent bg-fill px-4 text-label',
   TYPED_TEXT,
+  // Focus is one thin accent line with a soft glow round it: clear to see, without reading as a heavy box.
   'placeholder:text-label-3 focus-visible:border-accent focus-visible:outline-none',
-  'focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40',
-  'aria-[invalid=true]:border-error aria-[invalid=true]:ring-error',
+  'focus-visible:ring-4 focus-visible:ring-accent-subtle disabled:opacity-40',
+  'aria-[invalid=true]:border-error aria-[invalid=true]:ring-error-bg',
 )
 
 /**

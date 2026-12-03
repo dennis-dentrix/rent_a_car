@@ -28,11 +28,21 @@ export const createInspectionSchema = z.strictObject({
   files: z.array(fileSchema).max(40).default([]),
 })
 
+export const PHOTOS_NEEDED = `Add at least ${MIN_INSPECTION_PHOTOS} photos of the car.`
+
 /** An inspection as a rental company records it: it needs photos, so both sides can see the car's condition. */
 export const createHandoverSchema = createInspectionSchema.refine(
   (report) => report.files.filter((file) => file.kind === 'photo').length >= MIN_INSPECTION_PHOTOS,
-  { message: `Add at least ${MIN_INSPECTION_PHOTOS} photos of the car.`, path: ['files'] },
+  { message: PHOTOS_NEEDED, path: ['files'] },
 )
+
+/**
+ * A correction to a report both sides have not yet signed: the whole report again. `files` are the new ones, and
+ * earlier files that stay are named by id. The booking, the type, and when it was inspected do not change.
+ */
+export const updateHandoverSchema = createInspectionSchema
+  .omit({ booking_id: true, type: true, customer_signature_path: true })
+  .extend({ keep_file_ids: z.array(z.uuid()).max(40) })
 
 const signature = {
   signed_name: z.string().trim().min(2).max(120),

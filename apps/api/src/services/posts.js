@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { publishProblems, readingMinutes } from '@carvo/shared'
 import { AppError, fieldError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
-import { assertUploaded, blogImageKey, createUploadUrl, removeStoredFiles } from '../lib/storage.js'
+import { blogImageKey, createUploadUrl, publishPicture, removeStoredFiles } from '../lib/storage.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne, insertOne, updateOne } from './records.js'
 
@@ -169,12 +169,13 @@ export async function addImage(db, postId, input) {
       'That file does not belong to this post. Request an upload link first.',
     )
   }
-  await assertUploaded(input.storage_path, {
+  const path = await publishPicture(input.storage_path, {
     sizeBytes: input.size_bytes,
     contentType: input.content_type,
     purpose: 'blog_image',
   })
-  return insertOne(db, 'post_images', IMAGE_COLUMNS, { post_id: postId, ...input })
+  const image = { post_id: postId, ...input, storage_path: path }
+  return insertOne(db, 'post_images', IMAGE_COLUMNS, image)
 }
 
 /** Change a picture's description or caption. It must be one of this post's own pictures. */

@@ -1,3 +1,4 @@
+import AgreementPanel from '@/components/AgreementPanel'
 import Alert from '@/components/Alert'
 import BookingHead from '@/components/BookingHead'
 import BookingFacts, { BookingTimeline } from '@/components/BookingFacts'
@@ -33,6 +34,7 @@ export default async function ConsoleBookingPage({ params }) {
         <HireNextStep booking={booking} />
       )}
       {showsDocuments(booking.status) && <RenterDocuments bookingId={id} token={token} />}
+      {booking.status !== 'requested' && <AgreementPanel bookingId={id} token={token} />}
       <ConsoleJourney bookingId={id} startAt={booking.start_at} token={token} />
       <BookingInspections bookingId={id} token={token} />
       <PaymentPanel booking={booking} />

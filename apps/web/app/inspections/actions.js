@@ -30,6 +30,15 @@ export async function createInspectionAction(report) {
   return result
 }
 
+export async function updateInspectionAction(id, bookingId, correction) {
+  const result = await send('PATCH', `/operator/inspections/${clean(id)}`, correction)
+  if (!result.error) {
+    revalidatePath(`/console/inspections/${id}`)
+    revalidatePath(`/console/bookings/${bookingId}`)
+  }
+  return result
+}
+
 export async function signInspectionAction(side, id, body) {
   const { path, page } = SIGNING[side]
   const result = await send('POST', path(clean(id)), body)

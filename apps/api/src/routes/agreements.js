@@ -6,6 +6,15 @@ import { getAgreement, getAgreementPdf, signAgreement } from '../services/agreem
 // The rental agreement of a booking. Mounted under /bookings/:id for customers and /staff/bookings/:id for staff;
 // the parent router has already checked sign-in and the role. Only the customer signs.
 
+// An agreement is private and is never kept by anything between the API and its reader.
+export function sendAgreement(res, { bytes, contentType = 'application/pdf' }) {
+  res
+    .type(contentType)
+    .set('Content-Disposition', 'inline; filename="rental-agreement.pdf"')
+    .set('Cache-Control', 'private, no-store')
+    .send(Buffer.from(bytes))
+}
+
 /** Read the agreement and get the PDF. Staff (`evidence: true`) also see who signed it and from where. */
 export function createAgreementReadRouter({ evidence }) {
   const router = Router({ mergeParams: true })
@@ -14,12 +23,7 @@ export function createAgreementReadRouter({ evidence }) {
     handle(async (req) => ({ data: await getAgreement(req.auth, req.params.id, { evidence }) })),
   )
   router.get('/agreement/pdf', async (req, res) => {
-    const bytes = await getAgreementPdf(req.auth, req.params.id)
-    res
-      .type('application/pdf')
-      .set('Content-Disposition', 'inline; filename="rental-agreement.pdf"')
-      .set('Cache-Control', 'private, no-store')
-      .send(Buffer.from(bytes))
+    sendAgreement(res, await getAgreementPdf(req.auth, req.params.id))
   })
   return router
 }

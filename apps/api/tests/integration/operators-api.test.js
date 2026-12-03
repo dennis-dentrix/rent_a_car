@@ -16,6 +16,7 @@ import {
   start,
   vehicle,
   withApi,
+  approveCompany,
 } from './api-client.js'
 
 withApi()
@@ -54,15 +55,17 @@ const pendingId = async (name) => {
 
 describe("the admin's review", () => {
   it('lists the companies waiting, approves one, and says why when it refuses one', async () => {
-    const approvedId = await pendingId('API Fleet Three')
+    const { token } = await signUpCustomer()
+    const approvedId = (await start(token, 'API Fleet Three')).body.data.id
     const rejectedId = await pendingId('API Fleet Four')
     const queue = await admin('GET', '/admin/operators?status=pending')
     expect(queue.body.data.map((row) => row.id)).toEqual(
       expect.arrayContaining([approvedId, rejectedId]),
     )
-    const approved = await admin('POST', `/admin/operators/${approvedId}/review`, {
-      to: 'approved',
-    })
+    const early = await admin('POST', `/admin/operators/${approvedId}/review`, { to: 'approved' })
+    expect(errorOf(early)).toEqual([400, 'VALIDATION_FAILED'])
+    expect(early.body.error.message).toContain('KRA PIN')
+    const approved = await approveCompany(token, approvedId)
     expect(approved.body.data).toMatchObject({ status: 'approved' })
     const noReason = await admin('POST', `/admin/operators/${rejectedId}/review`, {
       to: 'rejected',
@@ -108,7 +111,7 @@ describe('the operator console', () => {
     await mine(token, 'POST', '/vehicles', vehicle('CON-T'))
     const { body } = await mine(token, 'GET', '/overview')
     expect(body.data).toMatchObject({
-      company: { status: 'approved', is_complete: false },
+      company: { status: 'approved', is_complete: true },
       vehicles: 1,
       vehicles_total: 1,
       services: 0,

@@ -149,7 +149,6 @@ export const auth = {
     meta: { title: 'Choose a new password' },
     title: 'Choose a new password',
     subtitle: 'Pick a password you do not use anywhere else.',
-    password: 'New password',
     submit: 'Save password',
   },
   confirm: {
@@ -223,10 +222,17 @@ export const auth = {
     tooSoon: 'Please wait a moment before asking for another code.',
     exists: 'An account with this email already exists. Sign in instead, or reset your password.',
     weak: 'That password is too easy to guess. Try a longer one.',
+    tooMany: 'Too many tries in a short time. Wait a few minutes, then try again.',
     generic: 'Something went wrong on our side. Please try again in a moment.',
     account: 'You are signed in, but we could not load your account. Please try again in a moment.',
-    accountDev:
-      'Development: the API did not accept this sign-in. It must run against the same Supabase project as the website (npm run dev:api:local for the local one).',
+    accountDev: (code, reference) =>
+      ({
+        UNREACHABLE:
+          'Development: nothing answered at API_URL. Check it, and that the API is running.',
+        UNAUTHENTICATED:
+          'Development: the API refused this sign-in. It must use the same Supabase project as the website (npm run dev:api:local for the local one).',
+      })[code] ??
+      `Development: the API answered ${code}. Its terminal says why (request ${reference ?? 'unknown'}).`,
     sameAsOld: 'Choose a password you have not used on this account before.',
     linkGone: 'This link has expired or was already used. Ask for a new one.',
   },

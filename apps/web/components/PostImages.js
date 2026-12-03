@@ -37,7 +37,9 @@ function useUploadForm({ postId, onUploaded }) {
     if (!form.altText.trim()) return setState({ ...IDLE, altError: text.errors.alt })
     setState({ ...IDLE, isBusy: true })
     const result = await uploadPostImage({ postId, ...form })
-    if (result.error) return setState({ ...IDLE, error: text.errors[result.error] })
+    if (result.error) {
+      return setState({ ...IDLE, error: result.message ?? text.errors[result.error] })
+    }
     onUploaded(result.image)
     setForm(EMPTY)
     setRound(round + 1)

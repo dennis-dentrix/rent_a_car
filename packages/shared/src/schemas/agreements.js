@@ -18,3 +18,8 @@ export const signAgreementSchema = z.strictObject({
     .max(MAX_SIGNATURE_BASE64_LENGTH)
     .optional(),
 })
+
+/** A company signs the standard wording once. `terms_version` says which wording it read. */
+export const companySignatureSchema = signAgreementSchema
+  .omit({ terms_sha256: true })
+  .extend({ terms_version: z.string().min(1).max(40) })

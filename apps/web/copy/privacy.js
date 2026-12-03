@@ -6,7 +6,7 @@ export const privacy = {
   path: '/privacy',
   crumb: 'Privacy policy',
   title: 'Privacy policy',
-  updated: 'Last updated 25 November 2026',
+  updated: 'Last updated 3 December 2026',
   contents: 'In this policy',
   intro:
     'This policy explains what personal information Carvo collects, why, who sees it, and the choices you have. It covers this website and everything you do on it: asking about a car, booking, signing in, and uploading documents.',
@@ -71,6 +71,20 @@ export const privacy = {
       ],
     },
     {
+      id: 'public-pictures',
+      heading: 'Pictures that others can see',
+      paragraphs: [
+        'Profile pictures, company logos, and car photos are not private. Anyone with a picture’s link can open it, and logos and car photos appear on public pages that search engines can find.',
+      ],
+      items: [
+        'Before a picture is uploaded, the site redraws it at a smaller size. This removes the hidden details a camera saves inside a photo, including where it was taken.',
+        'A picture uploaded before this policy was last updated may still carry those details. Upload it again to remove them.',
+        'Google checks these pictures automatically for adult and violent content, and a picture that fails the check is not published.',
+        'Anyone can report a car photo or a company logo. We look at each report and may remove the picture. A report does not record who sent it.',
+        'None of this applies to your ID or driving licence. They are private, are kept as you send them, and are never sent for that check.',
+      ],
+    },
+    {
       id: 'who-sees-it',
       heading: 'Who sees your information',
       paragraphs: [
@@ -82,6 +96,7 @@ export const privacy = {
         'Supabase hosts our database and sign-in service, with servers in Ireland.',
         'Cloudflare delivers the site, stores uploaded files, and resizes pictures.',
         'ZeptoMail sends our emails.',
+        'Google Cloud Vision checks public pictures for adult and violent content. It receives only the picture.',
         'Google Places suggests places as you type a pick-up or drop-off place. It receives only the text you type, with no name or contact details.',
         'PostHog counts how the site is used, but only if you press Accept.',
         'Authorities, when the law requires us to share information.',

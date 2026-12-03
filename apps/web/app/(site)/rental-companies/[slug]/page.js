@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/Breadcrumbs'
 import Button from '@/components/Button'
 import CarCard from '@/components/CarCard'
 import CompanyLogo from '@/components/CompanyLogo'
+import ReportPicture from '@/components/ReportPicture'
 import CompanyMap from '@/components/CompanyMap'
 import JsonLd from '@/components/JsonLd'
 import LoadError from '@/components/LoadError'
@@ -56,6 +57,13 @@ function CompanyHead({ company }) {
         {copy.liveCars.approved}
       </Badge>
       <p className="text-body text-label-2">{text.summary(name, count)}</p>
+      {company.logo_path && (
+        <ReportPicture
+          path={company.logo_path}
+          label={copy.pictureReport.logoButton}
+          className="-ml-3 text-label-2"
+        />
+      )}
     </header>
   )
 }

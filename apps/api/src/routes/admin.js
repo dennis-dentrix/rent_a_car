@@ -6,6 +6,7 @@ import {
   listQuerySchema,
   updateStaffSchema,
   updateVehicleSchema,
+  decidePictureReportSchema,
 } from '@carvo/shared'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
@@ -16,6 +17,7 @@ import { adminOperatorsRouter } from './admin-operators.js'
 import { adminPostsRouter } from './posts.js'
 import { adminServicesRouter } from './admin-services.js'
 import { createOwner, getOwner, listOwners } from '../services/owners.js'
+import { decidePictureReport, listPictureReports } from '../services/picture-reports.js'
 import { inviteStaff, listStaff, updateStaff } from '../services/staff-accounts.js'
 import { createVehicle, updateVehicle } from '../services/vehicles.js'
 
@@ -29,6 +31,22 @@ adminRouter.use(adminServicesRouter)
 adminRouter.use(adminPostsRouter)
 adminRouter.use(adminOperatorsRouter)
 mountFleetDetails(adminRouter)
+
+adminRouter.get(
+  '/picture-reports',
+  handle(async (req) => ({ data: await listPictureReports(req.auth.db) })),
+)
+
+adminRouter.post(
+  '/picture-reports/:id/decide',
+  handle(async (req) => ({
+    data: await decidePictureReport(
+      req.auth.db,
+      req.params.id,
+      decidePictureReportSchema.parse(req.body),
+    ),
+  })),
+)
 
 adminRouter.post(
   '/vehicles',

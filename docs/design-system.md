@@ -125,6 +125,7 @@ The header shows the mark and "Carvo" only. The descriptor lines ("Mobility", "b
 ## 9. Focus, states, and interaction
 
 - Focus ring: 2 px accent outline, 2 px offset, always visible on keyboard focus.
+- Text fields and text areas instead take a 1 px accent border with a 4 px soft accent glow: clicking one counts as keyboard focus, and the full ring read as a heavy box (owner, 3 December 2026).
 - Every interactive component defines default, hover (pointer only), pressed, focus, disabled, loading, and error where relevant.
 - Pressed feedback: scale to 0.97 or a state layer (hover 8 percent, pressed 12 percent of the control's colour). Nothing depends on hover.
 - Disabled controls keep their label and show the reason nearby.

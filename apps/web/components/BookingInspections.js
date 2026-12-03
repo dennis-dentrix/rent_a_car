@@ -8,12 +8,29 @@ import { consoleGet } from '@/lib/console'
 
 const text = copy.inspections.forBooking
 
-/** A booking's reports, and the buttons to record the next one. */
+// Each report is recorded once; after that its button says so and can no longer be pressed.
+function RecordButton({ bookingId, type, isRecorded }) {
+  const look = { variant: type === 'pickup' ? 'primary' : 'tonal', size: 'compact' }
+  if (isRecorded) {
+    return (
+      <Button {...look} variant="tonal" disabled>
+        {text.recorded[type]}
+      </Button>
+    )
+  }
+  return (
+    <Button {...look} href={`/console/bookings/${bookingId}/inspection?type=${type}`}>
+      {text.record[type]}
+    </Button>
+  )
+}
+
+/** A booking's reports, and the buttons to record the ones still missing. */
 export default async function BookingInspections({ bookingId, token }) {
   const { data, error } = await consoleGet(`/operator/bookings/${bookingId}/inspections`, token)
   const reports = data ?? []
   return (
-    <Panel title={text.title} hint={text.hint}>
+    <Panel isCollapsible title={text.title} hint={text.hint}>
       <PanelList error={error} isEmpty={reports.length === 0} empty={text.none}>
         {reports.map((report) => (
           <li key={report.id} className="flex items-center justify-between gap-3 py-2">
@@ -31,14 +48,12 @@ export default async function BookingInspections({ bookingId, token }) {
       </PanelList>
       <div className="mt-4 flex flex-wrap gap-3">
         {['pickup', 'return'].map((type) => (
-          <Button
+          <RecordButton
             key={type}
-            href={`/console/bookings/${bookingId}/inspection?type=${type}`}
-            variant={type === 'pickup' ? 'primary' : 'tonal'}
-            size="compact"
-          >
-            {text.record[type]}
-          </Button>
+            bookingId={bookingId}
+            type={type}
+            isRecorded={reports.some((report) => report.type === type)}
+          />
         ))}
       </div>
     </Panel>

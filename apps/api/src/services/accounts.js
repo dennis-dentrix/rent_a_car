@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { AppError, fieldError } from '../lib/errors.js'
 import { hasVerifiedFactor } from '../lib/factors.js'
-import { assertUploaded, avatarKey, createUploadUrl, removeStoredFiles } from '../lib/storage.js'
+import { avatarKey, createUploadUrl, publishPicture, removeStoredFiles } from '../lib/storage.js'
 import { unwrap } from '../lib/supabase.js'
 import { updateOne } from './records.js'
 
@@ -48,14 +48,14 @@ export async function setAvatar({ db, user }, input) {
   if (!input.storage_path.startsWith(`avatars/${user.id}/`)) {
     throw fieldError('storage_path', 'That file is not yours. Request an upload link first.')
   }
-  await assertUploaded(input.storage_path, {
+  const path = await publishPicture(input.storage_path, {
     sizeBytes: input.size_bytes,
     contentType: input.content_type,
     purpose: 'avatar',
   })
   const before = await findProfile(db, user.id, 'avatar_path')
   const profile = await updateOne(db, 'profiles', PROFILE_COLUMNS, user.id, {
-    avatar_path: input.storage_path,
+    avatar_path: path,
   })
   if (before?.avatar_path) await removeStoredFiles([before.avatar_path])
   return profile

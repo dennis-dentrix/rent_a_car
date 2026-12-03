@@ -15,6 +15,13 @@ export class AppError extends Error {
   }
 }
 
+/**
+ * Why Supabase could not vouch for a token. 403 means the token itself was refused. Anything else (a wrong API key,
+ * Supabase not answering) is our fault, and must not send a signed-in person back to the sign-in page.
+ */
+export const authFailure = (error) =>
+  new AppError(error.status === 403 ? 'UNAUTHENTICATED' : 'INTERNAL_ERROR')
+
 /** A VALIDATION_FAILED error pointing at one field. */
 export const fieldError = (field, message) =>
   new AppError('VALIDATION_FAILED', { details: { [field]: message } })

@@ -26,6 +26,18 @@ export const ERROR_CODES = {
   },
   DOCUMENTS_NOT_VERIFIED: { status: 422, message: 'Documents must be verified first.' },
   INSPECTION_REQUIRED: { status: 422, message: 'An inspection report is needed first.' },
+  INSPECTION_EXISTS: {
+    status: 409,
+    message: 'This report is already recorded for the booking. Open it from the booking page.',
+  },
+  EMAIL_NOT_SENT: {
+    status: 502,
+    message: 'The email could not be sent. Try again in a few minutes.',
+  },
+  INSPECTION_SIGNED: {
+    status: 409,
+    message: 'Both sides have signed this report, so it cannot be changed.',
+  },
   INSPECTION_UNSIGNED: {
     status: 422,
     message: 'The company and the renter must both sign the pickup report first.',

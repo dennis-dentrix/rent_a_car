@@ -64,6 +64,7 @@ export const admin = {
     born: 'Date of birth, to check against ID',
     balance: 'Balance',
     history: 'History',
+    factsTitle: 'Booking details',
     documents: 'Documents',
     noDocuments: 'No documents yet.',
     moveTo: 'Move this booking to',

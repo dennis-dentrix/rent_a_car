@@ -109,6 +109,8 @@ export const operatorConsole = {
     company: {
       title: 'Company',
       subtitle: 'The details Carvo and renters see. Status and plan are set by Carvo.',
+      missing: (names) =>
+        `Add your ${names}. Your rental agreements are headed with these, and Carvo needs them to approve you.`,
       fields: {
         business_name: 'Company name',
         registration_number: 'Registration number',
@@ -154,5 +156,16 @@ export const operatorConsole = {
     subtitle: 'What you offer. Renters can filter by these.',
     saved: 'Saved.',
     failed: 'That did not save. Try again.',
+    offered: (on, total) => `${on} of ${total} offered`,
+    hints: {
+      self_drive: 'The renter drives. They upload their ID and driving licence.',
+      chauffeur_driven: 'Your driver drives. The driver’s daily price is added to the total.',
+      airport_transfer: 'Your driver takes people to or from the airport.',
+      corporate_transfer: 'Rides for a company’s staff and guests.',
+      wedding_car: 'Cars for a wedding day.',
+      video_shoot: 'Cars for a film, music video or photo shoot.',
+      convoy: 'Several cars travelling together.',
+      corporate_transport: 'Cars for a company event or staff travel.',
+    },
   },
 }

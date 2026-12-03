@@ -10,7 +10,7 @@ const text = copy.adminSetup.settings
 /** Saves one setting. The server checks the value is the kind that setting takes. */
 export async function updateSettingAction(key, value) {
   const result = await adminSend('PUT', `/admin/settings/${encodeURIComponent(key)}`, { value })
-  if (result.error) return { error: text.failed }
+  if (result.error) return { error: result.error }
   revalidatePath('/admin/settings')
   return { ok: true }
 }
@@ -23,7 +23,7 @@ export async function setRateAction(_state, formData) {
   })
   if (!input.success) return { error: text.failed }
   const result = await adminSend('PUT', '/admin/exchange-rates/USD', input.data)
-  if (result.error) return { error: text.failed }
+  if (result.error) return { error: result.error }
   revalidatePath('/admin/settings')
   return { status: 'saved', at: Date.now() }
 }

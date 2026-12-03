@@ -1,5 +1,6 @@
 import { createBookingSchema } from '@carvo/shared'
 import { copy } from '@/copy/en'
+import { problemFor } from '@/lib/problem'
 
 const text = copy.booking.errors
 const TYPED = ['full_name', 'phone', 'date_of_birth', 'destination', 'pickup_place']
@@ -69,17 +70,18 @@ const boxErrors = (details) =>
 
 const underFields = (errors) => ({ errors, error: text.checkFields })
 
-/** The plain words for a refusal that is not about any one box. */
-export const refusalText = (code) => text[code] ?? text.generic
+/** The plain words for a refusal that is not about any one box: ours for a known case, else the server's own. */
+export const refusalText = (result) => text[result.error] ?? problemFor(result)
 
 /**
  * What the confirm page shows for a refusal from the API: `errors` under the boxes they are about, and `error`, the
  * sentence at the top. A reason with no box of its own (a start time already past) is said as the API worded it.
  */
-export function refusal({ error: code, details = {} }) {
+export function refusal(result) {
+  const { error: code, details = {} } = result
   if (code === 'UNDER_MINIMUM_AGE') return underFields({ date_of_birth: text.UNDER_MINIMUM_AGE })
   const errors = boxErrors(details)
   if (Object.keys(errors).length) return underFields(errors)
   const [stated] = Object.values(details)
-  return { error: typeof stated === 'string' ? stated : refusalText(code) }
+  return { error: typeof stated === 'string' ? stated : refusalText(result) }
 }

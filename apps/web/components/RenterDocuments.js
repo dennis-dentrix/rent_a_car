@@ -44,7 +44,7 @@ export default async function RenterDocuments({ bookingId, token }) {
   const { data, error } = await consoleGet(`/operator/bookings/${bookingId}/documents`, token)
   const documents = data ?? []
   return (
-    <Panel title={text.title} hint={text.hint}>
+    <Panel isCollapsible title={text.title} hint={text.hint}>
       <PanelList error={error} isEmpty={documents.length === 0} empty={text.none}>
         {documents.map((document) => (
           <Document key={document.id} document={document} bookingId={bookingId} />

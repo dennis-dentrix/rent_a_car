@@ -4,10 +4,11 @@ import { uploadPicture } from '@/lib/upload'
 
 /** Sends a profile picture. Resolves to { profile } or { error: 'type' | 'size' | 'upload' | 'save' }. */
 export async function uploadAvatar(file) {
-  const { data, error } = await uploadPicture(file, {
+  const { data, error, message } = await uploadPicture(file, {
     maxBytes: MAX_AVATAR_BYTES,
+    shape: { longestSide: 512 },
     request: requestAvatarUploadAction,
     save: setAvatarAction,
   })
-  return error ? { error } : { profile: data }
+  return error ? { error, message } : { profile: data }
 }

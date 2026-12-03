@@ -1,48 +1,30 @@
-'use client'
-
-import { useEffect, useMemo } from 'react'
-import { ImagePlus, X } from '@/components/icons'
+import { ImagePlus } from '@/components/icons'
 import { MIN_INSPECTION_PHOTOS } from '@carvo/shared'
+import PhotoTile from '@/components/PhotoTile'
 import { copy } from '@/copy/en'
 
 const text = copy.inspections.form
-const MOST = 20
 
-function Preview({ url, number, onRemove }) {
-  return (
-    <li className="relative aspect-[4/3] overflow-hidden rounded-card bg-fill">
-      {/* A picture still on this device has no address the image optimiser could fetch. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt="" className="h-full w-full object-cover" />
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={text.removePhoto(number)}
-        className="absolute right-2 top-2 flex h-compact w-compact items-center justify-center rounded-control bg-surface shadow-1 transition-transform duration-fast active:scale-[0.95]"
-      >
-        <X size={16} aria-hidden="true" />
-      </button>
-    </li>
-  )
-}
-
-/** Photos chosen or taken on the spot, shown at once and removable before the report is saved. */
-export default function PhotoPicker({ photos, onChange }) {
-  const urls = useMemo(() => photos.map((photo) => URL.createObjectURL(photo)), [photos])
-  useEffect(() => () => urls.forEach((url) => URL.revokeObjectURL(url)), [urls])
+/**
+ * Photos chosen or taken on the spot, shown at once and removable before the report is saved. `isLocked` while they
+ * are being saved.
+ */
+export default function PhotoPicker({ photos, isLocked, onAdd, onRemove, onRetry }) {
   const add = (event) => {
-    onChange([...photos, ...event.target.files].slice(0, MOST))
+    onAdd([...event.target.files])
     event.target.value = ''
   }
   return (
     <div className="flex flex-col gap-3">
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {urls.map((url, index) => (
-          <Preview
-            key={url}
-            url={url}
+        {photos.map((photo, index) => (
+          <PhotoTile
+            key={photo.id}
+            photo={photo}
             number={index + 1}
-            onRemove={() => onChange(photos.filter((_, i) => i !== index))}
+            isLocked={isLocked}
+            onRemove={onRemove}
+            onRetry={onRetry}
           />
         ))}
         <li>

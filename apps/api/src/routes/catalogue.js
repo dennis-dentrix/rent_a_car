@@ -6,6 +6,7 @@ import {
   listQuerySchema,
   placeQuerySchema,
   quoteBodySchema,
+  reportPictureSchema,
   reportFingerprintSchema,
   vehicleFacetsQuerySchema,
   vehicleQuerySchema,
@@ -24,6 +25,7 @@ import {
   listLocations,
 } from '../services/catalogue.js'
 import { createPublicEnquiry } from '../services/enquiries.js'
+import { reportPicture } from '../services/picture-reports.js'
 import { getPublicCompany, listPublicCompanies } from '../services/public-companies.js'
 import { getPublicVehicle, listPublicVehicles } from '../services/public-vehicles.js'
 import { verifySealedReport } from '../services/inspection-lists.js'
@@ -38,6 +40,15 @@ catalogueRouter.param('id', idParam)
 
 // Cached at the edge: data that rarely changes. A list with dates carries live availability, so it is never cached.
 const hasDates = (req) => Boolean(req.query.from || req.query.to)
+
+// Anyone may report a picture. Nothing is removed until an admin decides.
+catalogueRouter.post(
+  '/picture-reports',
+  handle(async (req) => ({
+    data: await reportPicture(createAnonClient(), reportPictureSchema.parse(req.body)),
+    status: 201,
+  })),
+)
 
 // Real cars of approved companies. It carries a price, so it is never cached.
 catalogueRouter.get(

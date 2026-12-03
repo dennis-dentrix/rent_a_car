@@ -3,8 +3,8 @@ import { listPage } from '../lib/pagination.js'
 import { unwrap } from '../lib/supabase.js'
 import { listPublicVehicles } from './public-vehicles.js'
 
-const COLUMNS =
-  'id, business_name, slug, latitude, longitude, car_count, created_at, about, logo_path, services'
+// The view is itself the list of what a guest may learn, so every column of it is read.
+const COLUMNS = '*'
 // A company's page shows its newest cars; the rest are found by searching the car list.
 const CARS_SHOWN = 24
 

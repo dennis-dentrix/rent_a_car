@@ -7,6 +7,7 @@ import {
   setLogoSchema,
   setPlaceServedSchema,
   updateCompanySchema,
+  companySignatureSchema,
 } from '@carvo/shared'
 import { findPlacePoint } from '../lib/places.js'
 import { idParam, requireRoles } from '../middleware/auth.js'
@@ -18,6 +19,7 @@ import {
   companyOutcomes,
 } from '../services/booking-journey.js'
 import { createLogoUpload, removeLogo, setLogo } from '../services/company-logo.js'
+import { getCompanySignature, signCompanyAgreement } from '../services/company-signature.js'
 import { OPERATOR_RESOURCES } from '../services/operator-data.js'
 import {
   getCompany,
@@ -60,6 +62,22 @@ operatorRouter.get(
 operatorRouter.get(
   '/company',
   data((req) => getCompany(req.auth, req.auth.operatorId)),
+)
+// The company's signature of the agreement wording, given once.
+operatorRouter.get(
+  '/company/signature',
+  data((req) => getCompanySignature(req.auth)),
+)
+operatorRouter.post(
+  '/company/signature',
+  handle(async (req) => ({
+    data: await signCompanyAgreement(req.auth, {
+      ...companySignatureSchema.parse(req.body),
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    }),
+    status: 201,
+  })),
 )
 operatorRouter.patch(
   '/company',

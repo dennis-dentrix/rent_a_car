@@ -1,16 +1,18 @@
 import Link from 'next/link'
-import { ArrowRight, CarFront, PartyPopper, Plane } from '@/components/icons'
+import { ArrowRight } from '@/components/icons'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
+import { SERVICE_GROUP_ICONS } from '@/lib/service-icons'
 
 const text = copy.home.reasons
 const REASONS = [
-  { group: 'car_hire', href: '/car-hire', icon: CarFront },
-  { group: 'transfers', href: '/transfers', icon: Plane },
-  { group: 'events', href: '/events', icon: PartyPopper },
+  { group: 'car_hire', href: '/car-hire' },
+  { group: 'transfers', href: '/transfers' },
+  { group: 'events', href: '/events' },
 ]
 
-function Reason({ group, href, icon: Icon }) {
+function Reason({ group, href }) {
+  const Icon = SERVICE_GROUP_ICONS[group]
   return (
     <li>
       <Link

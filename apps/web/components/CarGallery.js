@@ -30,6 +30,7 @@ const toPhotos = (paths, name) =>
     .map((path, index) => ({
       src: mediaUrl(path, process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
       alt: text.photo(name, index + 1),
+      path,
     }))
     .filter((photo) => photo.src)
 

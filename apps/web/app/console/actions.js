@@ -78,3 +78,9 @@ export async function setPinAction(pin) {
 export async function findPlaceAction(placeId) {
   return adminSend('GET', `/operator/map-places/${encodeURIComponent(placeId)}`)
 }
+
+export async function signCompanyAgreementAction(signature) {
+  const result = await adminSend('POST', '/operator/company/signature', signature)
+  if (!result.error) revalidatePath('/console/company')
+  return result
+}
