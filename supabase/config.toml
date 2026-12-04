@@ -273,10 +273,11 @@ subject = "Confirm your email address"
 content_path = "./supabase/templates/confirmation.html"
 
 # Tells the owner whenever the password changes, however it was changed.
+# Unlike the templates above, this path starts inside supabase/: the hosted check reads it from there.
 [auth.email.notification.password_changed]
 enabled = true
 subject = "Your password was changed"
-content_path = "./supabase/templates/password_changed.html"
+content_path = "./templates/password_changed.html"
 
 # Uncomment to customize email template
 # [auth.email.template.invite]
