@@ -62,7 +62,12 @@ async function deliver(notification, bookings, context) {
       bookingId: notification.booking_id,
     })
     if (!email) throw new Error(`No template for ${notification.kind}`)
-    await send({ to: notification.to_email, ...email, ...(await attachmentsFor(notification)) })
+    await send({
+      to: notification.to_email,
+      replyTo: notification.payload.reply_to,
+      ...email,
+      ...(await attachmentsFor(notification)),
+    })
     await finish(admin, notification.id, { sent: true })
     return true
   } catch (error) {

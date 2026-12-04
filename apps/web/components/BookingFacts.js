@@ -2,7 +2,7 @@ import { formatMoney } from '@fika/shared'
 import InsetList from '@/components/InsetList'
 import { Fold } from '@/components/Panel'
 import { copy } from '@/copy/en'
-import { momentText, personName } from '@/lib/admin-format'
+import { factRows, momentText, personName } from '@/lib/admin-format'
 import { tripFacts } from '@/lib/trip-facts'
 import { depositRows } from '@/lib/trip-rows'
 
@@ -10,13 +10,14 @@ const text = copy.admin.bookings
 
 // Who the renter is, as far as they have said; a company is told only once the hire is agreed.
 const renterRows = (renter) =>
-  [
-    ['born', renter.date_of_birth],
-    ['address', renter.home_address],
-    ['emergency', [renter.emergency_name, renter.emergency_phone].filter(Boolean).join(' · ')],
-  ]
-    .filter(([, value]) => value)
-    .map(([id, detail]) => ({ id, title: text[id], detail }))
+  factRows(
+    [
+      ['born', renter.date_of_birth],
+      ['address', renter.home_address],
+      ['emergency', [renter.emergency_name, renter.emergency_phone].filter(Boolean).join(' · ')],
+    ],
+    text,
+  )
 
 const facts = (booking, className) => [
   { id: 'customer', title: text.customer, detail: personName(booking.customer) },

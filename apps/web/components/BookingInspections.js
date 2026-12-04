@@ -7,6 +7,7 @@ import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
 import { consoleGet } from '@/lib/console'
 import { areReportsComplete } from '@/lib/hire'
+import { ClipboardCheck } from '@/components/icons'
 
 const text = copy.inspections.forBooking
 
@@ -33,7 +34,12 @@ export default async function BookingInspections({ bookingId, token }) {
   const reports = data ?? []
   return (
     <Panel isCollapsible isDone={areReportsComplete(reports)} title={text.title} hint={text.hint}>
-      <PanelList error={error} isEmpty={reports.length === 0} empty={text.none}>
+      <PanelList
+        error={error}
+        isEmpty={reports.length === 0}
+        empty={text.none}
+        icon={ClipboardCheck}
+      >
         {reports.map((report) => (
           <li key={report.id} className="flex items-center justify-between gap-3 py-2">
             <span>

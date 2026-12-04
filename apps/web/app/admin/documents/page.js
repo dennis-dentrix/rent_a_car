@@ -10,6 +10,7 @@ import DocumentViewer from '@/components/DocumentViewer'
 import { copy } from '@/copy/en'
 import { adminGet, requireAdmin } from '@/lib/admin'
 import { momentText, nextPageHref, personName } from '@/lib/admin-format'
+import { FileCheck } from '@/components/icons'
 
 const text = copy.admin.documents
 
@@ -78,7 +79,13 @@ export default async function AdminDocumentsPage({ searchParams }) {
   return (
     <AdminPage title={text.title} subtitle={text.subtitle} isNarrow>
       <AdminFilters base="/admin/documents" name="status" current={filter} options={OPTIONS} />
-      <AdminCardList items={data} error={error} emptyText={text.empty} Card={DocumentCard} />
+      <AdminCardList
+        items={data}
+        error={error}
+        emptyText={text.empty}
+        emptyIcon={FileCheck}
+        Card={DocumentCard}
+      />
       <AdminMoreLink href={older}>{copy.admin.bookings.more}</AdminMoreLink>
     </AdminPage>
   )

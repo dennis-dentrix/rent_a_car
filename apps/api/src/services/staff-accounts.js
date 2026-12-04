@@ -15,6 +15,12 @@ export const listStaff = ({ db }, { limit, cursor }) =>
 async function inviteByEmail({ email, full_name }) {
   return withServiceRole('invite_staff', async (admin) => {
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { data: { full_name } })
+    // Supabase sends again to someone who was invited, and refuses once they have accepted.
+    if (error?.code === 'email_exists') {
+      throw new AppError('CONFLICT', {
+        message: 'They have already accepted. They can use "Forgot password" to sign in.',
+      })
+    }
     if (error) {
       logger.error('invite_failed', { message: error.message })
       throw new AppError('VALIDATION_FAILED', { message: 'The invitation could not be sent.' })
@@ -36,13 +42,24 @@ export async function inviteStaff({ db }, input) {
   return updateOne(db, 'profiles', STAFF_COLUMNS, id, { role: input.role })
 }
 
+async function findMember(db, id) {
+  const member = await findOne(db, 'profiles', 'id, email, full_name, role', id)
+  if (!['staff', 'admin'].includes(member.role)) throw new AppError('NOT_FOUND')
+  return member
+}
+
+/** Send the invitation again to a team member who has not accepted it. */
+export async function resendInvite({ db }, id) {
+  await inviteByEmail(await findMember(db, id))
+  return { id }
+}
+
 /** Change a team member's role, or switch their access off and on. Admins cannot change themselves. */
 export async function updateStaff({ db, user }, id, { role, active }) {
   if (id === user.id) {
     throw new AppError('FORBIDDEN', { message: 'You cannot change your own role or access.' })
   }
-  const member = await findOne(db, 'profiles', 'id, role', id)
-  if (!['staff', 'admin'].includes(member.role)) throw new AppError('NOT_FOUND')
+  await findMember(db, id)
   const changes = {
     ...(role && { role }),
     ...(active !== undefined && { deleted_at: active ? null : new Date().toISOString() }),

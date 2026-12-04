@@ -1,11 +1,11 @@
-import AdminPage from '@/components/AdminPage'
 import { formatFullDate } from '@fika/shared'
-import AdminCardList from '@/components/AdminCardList'
+import { AdminCardPage } from '@/components/AdminCardList'
 import AdminDecision from '@/components/AdminDecision'
 import { reviewOperatorAction } from '@/app/admin/operators/actions'
 import { copy } from '@/copy/en'
 import { requireAdmin } from '@/lib/admin'
 import { apiGet } from '@/lib/api'
+import { Building2 } from '@/components/icons'
 
 const text = copy.auth.adminOperators
 
@@ -16,9 +16,7 @@ export default async function OperatorsReviewPage() {
   const { token } = await requireAdmin()
   const { data, error } = await apiGet('/admin/operators', { query: { status: 'pending' }, token })
   return (
-    <AdminPage title={text.title} subtitle={text.subtitle} isNarrow>
-      <AdminCardList items={data} error={error} emptyText={text.empty} Card={CompanyCard} />
-    </AdminPage>
+    <AdminCardPage text={text} icon={Building2} items={data} error={error} Card={CompanyCard} />
   )
 }
 

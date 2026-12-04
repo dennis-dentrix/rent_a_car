@@ -6,7 +6,13 @@ import { momentText, personName } from '@/lib/admin-format'
 
 const text = copy.admin.bookings
 
-const columns = (classNames) => [
+const companyColumn = {
+  key: 'company',
+  label: text.company,
+  render: (booking) => booking.company ?? '—',
+}
+
+const columns = (classNames, showsCompany) => [
   {
     key: 'booking',
     label: text.title,
@@ -22,6 +28,7 @@ const columns = (classNames) => [
     label: text.vehicle,
     render: (booking) => classNames.get(booking.class_id) ?? '—',
   },
+  ...(showsCompany ? [companyColumn] : []),
   {
     key: 'dates',
     label: text.dates,
@@ -45,11 +52,19 @@ const columns = (classNames) => [
   },
 ]
 
-/** Bookings as a table: who, which class, when, how much, and the status. Each row opens the booking. */
-export default function AdminBookingList({ bookings, classNames, basePath = '/admin/bookings' }) {
+/**
+ * Bookings as a table: who, which class, when, how much, and the status. Each row opens the booking. `showsCompany`
+ * adds the rental company, for the admin; a company's own list has no use for it.
+ */
+export default function AdminBookingList({
+  bookings,
+  classNames,
+  basePath = '/admin/bookings',
+  showsCompany = false,
+}) {
   return (
     <DataTable
-      columns={columns(classNames)}
+      columns={columns(classNames, showsCompany)}
       rows={bookings}
       getRowId={(booking) => booking.id}
       getRowHref={(booking) => `${basePath}/${booking.id}`}

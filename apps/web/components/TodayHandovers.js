@@ -4,6 +4,7 @@ import Panel from '@/components/Panel'
 import PanelList from '@/components/PanelList'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
+import { KeyRound } from '@/components/icons'
 
 const text = copy.today
 
@@ -35,7 +36,7 @@ function Handover({ entry }) {
 export default function TodayHandovers({ handovers }) {
   return (
     <Panel title={text.handovers}>
-      <PanelList isEmpty={handovers.length === 0} empty={text.noHandovers}>
+      <PanelList isEmpty={handovers.length === 0} empty={text.noHandovers} icon={KeyRound}>
         {handovers.map((entry) => (
           <Handover key={`${entry.kind}-${entry.id}`} entry={entry} />
         ))}

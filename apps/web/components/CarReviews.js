@@ -2,6 +2,7 @@ import { formatShortDate } from '@fika/shared'
 import { Star } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.reviews
 
@@ -23,7 +24,7 @@ export function Stars({ rating }) {
 
 /** The newest ratings of a car, without names. */
 export default function CarReviews({ reviews }) {
-  if (!reviews.length) return <p className="text-callout text-label-2">{text.none}</p>
+  if (!reviews.length) return <EmptyState variant="inline" icon={Star} title={text.none} />
   return (
     <ul className="flex flex-col divide-y divide-separator">
       {reviews.map((review) => (

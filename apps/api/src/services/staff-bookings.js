@@ -8,16 +8,18 @@ import { findOpenEnquiry, markEnquiryConverted } from './enquiries.js'
 import { createQuote } from './quotes.js'
 import { findOne } from './records.js'
 
-const WITH_PEOPLE = `${LIST_COLUMNS}, renter_name, customer:profiles(full_name, phone, email), vehicle:vehicles(id, registration, make, model)`
+const WITH_PEOPLE = `${LIST_COLUMNS}, renter_name, customer:profiles(full_name, phone, email), vehicle:vehicles(id, registration, make, model), operator:operators(business_name)`
 
 // The database hides a renter's profile from a company until their hire is agreed; only the name is still given.
 const renterOf = ({ customer, renter_name: name }) =>
   customer ?? { full_name: name, phone: null, email: null }
 
-const toStaffSummary = ({ vehicle, ...booking }) => ({
+// The platform's own cars belong to no company.
+const toStaffSummary = ({ vehicle, operator, ...booking }) => ({
   ...toSummary(booking),
   customer: renterOf(booking),
   vehicle,
+  company: operator?.business_name ?? null,
 })
 
 /** The inbox: every booking, newest first, filtered by status, start date, or handover type. */

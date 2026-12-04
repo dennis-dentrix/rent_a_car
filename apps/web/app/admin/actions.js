@@ -3,9 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import {
   assignBookingSchema,
+  enquiryReplySchema,
   inviteStaffSchema,
   reviewDocumentSchema,
   updateBookingStatusSchema,
+  updateEnquirySchema,
   updateStaffSchema,
 } from '@fika/shared'
 import { copy } from '@/copy/en'
@@ -69,8 +71,14 @@ export async function inviteStaffAction(_state, formData) {
   return { status: 'invited' }
 }
 
-/** Changes a team member's role, or switches their access off or on. */
+const resendInvite = async (id) => {
+  const result = await adminSend('POST', `/admin/staff/${id}/invite`)
+  return result.error ? result : { status: 'invited' }
+}
+
+/** Sends an invitation again, changes a team member's role, or switches their access off or on. */
 export async function updateStaffAction(_state, formData) {
+  if (field(formData, 'resend')) return resendInvite(field(formData, 'id'))
   const role = field(formData, 'role')
   const active = field(formData, 'active')
   const input = updateStaffSchema.safeParse({
@@ -97,4 +105,34 @@ export async function assignVehicleAction(_state, formData) {
   if (result.error) return { error: copy.adminFleet.assign.failed }
   revalidatePath(`/admin/bookings/${id}`)
   return { status: 'done' }
+}
+
+const refreshEnquiry = (id) => {
+  revalidatePath(`/admin/enquiries/${id}`)
+  revalidatePath('/admin')
+  return { status: 'done' }
+}
+
+/** Answers an enquiry. The API keeps the answer and queues it to the person's email. */
+export async function enquiryReplyAction(_state, formData) {
+  const id = field(formData, 'id')
+  const values = { body: field(formData, 'body') }
+  const input = enquiryReplySchema.safeParse(values)
+  if (!input.success) return { error: text.enquiries.errors.reply, values }
+  const result = await adminSend('POST', `/staff/enquiries/${id}/replies`, input.data)
+  return result.error ? { ...result, values } : refreshEnquiry(id)
+}
+
+/** Connects an enquiry to one of the person's bookings, or closes or reopens it. */
+export async function enquiryUpdateAction(_state, formData) {
+  const id = field(formData, 'id')
+  const bookingId = field(formData, 'booking_id')
+  const closed = field(formData, 'is_closed')
+  const input = updateEnquirySchema.safeParse({
+    ...(bookingId && { booking_id: bookingId }),
+    ...(closed && { is_closed: closed === 'true' }),
+  })
+  if (!input.success) return { error: text.bookings.errors.generic }
+  const result = await adminSend('PATCH', `/staff/enquiries/${id}`, input.data)
+  return result.error ? result : refreshEnquiry(id)
 }

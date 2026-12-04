@@ -265,11 +265,11 @@ otp_expiry = 1800
 # Email links open /auth/confirm on the site, which uses the link only when the person presses a button (mail
 # scanners open links on their own). The hosted project needs the same two templates in its dashboard.
 [auth.email.template.recovery]
-subject = "Reset your password"
+subject = "Reset your Fika password"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.confirmation]
-subject = "Confirm your email address"
+subject = "Your Fika verification code"
 content_path = "./supabase/templates/confirmation.html"
 
 # Tells the owner whenever the password changes, however it was changed.
@@ -279,10 +279,9 @@ enabled = true
 subject = "Your password was changed"
 content_path = "./templates/password_changed.html"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+[auth.email.template.invite]
+subject = "You have been invited to Fika"
+content_path = "./supabase/templates/invite.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

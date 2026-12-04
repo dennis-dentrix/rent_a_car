@@ -18,7 +18,7 @@ import { adminPostsRouter } from './posts.js'
 import { adminServicesRouter } from './admin-services.js'
 import { createOwner, getOwner, listOwners } from '../services/owners.js'
 import { decidePictureReport, listPictureReports } from '../services/picture-reports.js'
-import { inviteStaff, listStaff, updateStaff } from '../services/staff-accounts.js'
+import { inviteStaff, listStaff, resendInvite, updateStaff } from '../services/staff-accounts.js'
 import { createVehicle, updateVehicle } from '../services/vehicles.js'
 
 // Admin only.
@@ -92,6 +92,11 @@ adminRouter.post(
     data: await inviteStaff(req.auth, inviteStaffSchema.parse(req.body)),
     status: 201,
   })),
+)
+
+adminRouter.post(
+  '/staff/:id/invite',
+  handle(async (req) => ({ data: await resendInvite(req.auth, req.params.id) })),
 )
 
 adminRouter.patch(

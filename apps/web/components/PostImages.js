@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Check } from '@/components/icons'
+import { Check, ImagePlus } from '@/components/icons'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import ConfirmButton from '@/components/ConfirmButton'
@@ -10,6 +10,7 @@ import PostImage from '@/components/PostImage'
 import PostImageText from '@/components/PostImageText'
 import { copy } from '@/copy/en'
 import { uploadPostImage } from '@/lib/post-images'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.editor.images
 const EMPTY = { file: null, altText: '', caption: '' }
@@ -159,7 +160,7 @@ export default function PostImages({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-title-2">{text.title}</h2>
-      {images.length === 0 && <p className="text-callout text-label-2">{text.empty}</p>}
+      {images.length === 0 && <EmptyState variant="inline" icon={ImagePlus} title={text.empty} />}
       <ul className="flex flex-col gap-3">
         {images.map((image) => (
           <ImageTile

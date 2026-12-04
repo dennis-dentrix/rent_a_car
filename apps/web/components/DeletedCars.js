@@ -9,6 +9,8 @@ import InsetList from '@/components/InsetList'
 import { copy } from '@/copy/en'
 import { attempt } from '@/lib/attempt'
 import { carName } from '@/lib/car-facts'
+import { Trash2 } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.consoleUi.fleet.deleted
 
@@ -44,7 +46,7 @@ export default function DeletedCars({ cars }) {
       {items.length ? (
         <InsetList items={items} />
       ) : (
-        <p className="text-cell text-label-2">{text.empty}</p>
+        <EmptyState variant="card" icon={Trash2} title={text.empty} />
       )}
     </div>
   )

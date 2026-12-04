@@ -4,6 +4,8 @@ import IndexPage from '@/components/IndexPage'
 import { copy } from '@/copy/en'
 import { getPosts } from '@/lib/blog'
 import { pageMetadata } from '@/lib/seo'
+import { Newspaper } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.blog
 
@@ -16,7 +18,7 @@ export default async function BlogPage() {
       {posts.length > 0 ? (
         <GuideCards posts={posts} titleAs="h2" />
       ) : (
-        <p className="text-body text-label-2">{text.empty}</p>
+        <EmptyState variant="card" icon={Newspaper} title={text.empty} />
       )}
       <Button href="/cars" className="self-start">
         {copy.liveCars.home.seeAll}

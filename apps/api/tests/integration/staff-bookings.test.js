@@ -66,9 +66,61 @@ describe('enquiry phone numbers', () => {
     expect([created.status, open.body.data[0].source]).toEqual([201, 'whatsapp'])
   })
 
+  it('opens one enquiry with the class and car it is about', async () => {
+    const about = { class_id: IDS.SEDAN, vehicle_id: IDS.KAA_001, source: 'phone' }
+    const { body: created } = await staff('POST', '/staff/enquiries', { ...enquiry, ...about })
+    const { body } = await staff('GET', `/staff/enquiries/${created.data.id}`)
+    expect([body.data.car_class.name, body.data.vehicle.registration, body.data.person]).toEqual([
+      expect.any(String),
+      'KAA 001A',
+      null,
+    ])
+  })
+
   it('keeps enquiries away from customers', async () => {
     const { status } = await call('GET', '/staff/enquiries', { token: accounts.customer })
     expect(status).toBe(403)
+  })
+})
+
+describe('answering an enquiry', () => {
+  const logged = async () => {
+    const body = { name: 'Amina', email: 'amina@example.test', source: 'phone' }
+    return (await staff('POST', '/staff/enquiries', body)).body.data.id
+  }
+
+  it('keeps a reply on the enquiry and queues it to the address given', async () => {
+    const id = await logged()
+    const sent = await staff('POST', `/staff/enquiries/${id}/replies`, { body: 'Yes, it is.' })
+    const { body } = await staff('GET', `/staff/enquiries/${id}`)
+    const { rows } = await db.query(
+      "select to_email, payload->>'reply' as reply from notifications where kind = 'enquiry_reply'",
+    )
+    expect([sent.status, body.data.replies.map((reply) => reply.body)]).toEqual([
+      201,
+      ['Yes, it is.'],
+    ])
+    expect(rows).toEqual([{ to_email: 'amina@example.test', reply: 'Yes, it is.' }])
+  })
+
+  it('connects an enquiry to a booking, once', async () => {
+    const id = await logged()
+    const { id: bookingId } = await newBooking()
+    const connect = () => staff('PATCH', `/staff/enquiries/${id}`, { booking_id: bookingId })
+    expect([(await connect()).body.data.converted_booking_id, (await connect()).status]).toEqual([
+      bookingId,
+      409,
+    ])
+  })
+
+  it('takes a closed enquiry off the open list until it is reopened', async () => {
+    const id = await logged()
+    const count = async (status) =>
+      (await staff('GET', `/staff/enquiries?status=${status}`)).body.data.length
+    await staff('PATCH', `/staff/enquiries/${id}`, { is_closed: true })
+    expect([await count('open'), await count('closed')]).toEqual([0, 1])
+    await staff('PATCH', `/staff/enquiries/${id}`, { is_closed: false })
+    expect([await count('open'), await count('closed')]).toEqual([1, 0])
   })
 })
 
@@ -147,11 +199,18 @@ describe('the staff inbox', () => {
     expect(await list({ date: '2027-03-02' })).toHaveLength(0)
   })
 
-  it('shows the customer and vehicle on each booking and pages with a cursor', async () => {
+  it('shows the customer, vehicle, and company on each booking and pages with a cursor', async () => {
     await newBooking()
-    await newBooking()
+    const { id } = await newBooking()
+    await db.query(
+      "update bookings set operator_id = (select id from operators where slug = 'seed-fleet') where id = $1",
+      [id],
+    )
     const first = (await staff('GET', '/staff/bookings?limit=1')).body
-    expect(first.data[0].customer.full_name).toBe('Walk In')
+    expect([first.data[0].customer.full_name, first.data[0].company]).toEqual([
+      'Walk In',
+      'Seed Fleet',
+    ])
     expect(first.meta.next_cursor).not.toBeNull()
   })
 

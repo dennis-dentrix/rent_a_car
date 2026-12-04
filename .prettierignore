@@ -4,3 +4,5 @@ package-lock.json
 .open-next
 node_modules
 .claude
+# Generated from apps/api/src/services/auth-emails.js
+supabase/templates

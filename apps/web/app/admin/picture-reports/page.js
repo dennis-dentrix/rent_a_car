@@ -1,13 +1,13 @@
 import Image from 'next/image'
 import { formatFullDate } from '@fika/shared'
-import AdminCardList from '@/components/AdminCardList'
+import { AdminCardPage } from '@/components/AdminCardList'
 import AdminDecision from '@/components/AdminDecision'
-import AdminPage from '@/components/AdminPage'
 import { decidePictureReportAction } from '@/app/admin/picture-reports/actions'
 import { copy } from '@/copy/en'
 import { requireAdmin } from '@/lib/admin'
 import { apiGet } from '@/lib/api'
 import { mediaUrl } from '@/lib/media'
+import { Flag } from '@/components/icons'
 
 const text = copy.pictureReport.admin
 const ANSWERS = [
@@ -42,9 +42,5 @@ function ReportCard({ item: report }) {
 export default async function PictureReportsPage() {
   const { token } = await requireAdmin()
   const { data, error } = await apiGet('/admin/picture-reports', { token })
-  return (
-    <AdminPage title={text.title} subtitle={text.subtitle} isNarrow>
-      <AdminCardList items={data} error={error} emptyText={text.empty} Card={ReportCard} />
-    </AdminPage>
-  )
+  return <AdminCardPage text={text} icon={Flag} items={data} error={error} Card={ReportCard} />
 }

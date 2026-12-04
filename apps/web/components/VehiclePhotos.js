@@ -17,6 +17,7 @@ import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'
 import { checkPicture, uploadPicture } from '@/lib/upload'
 import { useFileQueue } from '@/lib/use-file-queue'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.adminFleet.photos
 
@@ -102,7 +103,7 @@ export default function VehiclePhotos({ car, photos }) {
     <Panel title={text.title} hint={text.hint(MAX_VEHICLE_PHOTOS)}>
       <div className="flex flex-col gap-3" aria-busy={isRemoving || queue.isBusy}>
         {problem && <Alert tone="error" title={problem} />}
-        {photos.length === 0 && <p className="text-cell text-label-2">{text.empty}</p>}
+        {photos.length === 0 && <EmptyState variant="inline" icon={ImagePlus} title={text.empty} />}
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {photos.map((photo, index) => (
             <Photo

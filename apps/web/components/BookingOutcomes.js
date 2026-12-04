@@ -3,6 +3,8 @@ import DataTable from '@/components/DataTable'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { cancelledShare } from '@/lib/outcomes'
+import { CalendarDays } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.journey.outcomes
 
@@ -21,7 +23,7 @@ export default function BookingOutcomes({ weeks }) {
       {weeks.length ? (
         <DataTable columns={COLUMNS} rows={weeks} getRowId={(row) => row.week} />
       ) : (
-        <p className="px-5 pb-8 pt-4 text-center text-cell text-label-2">{text.empty}</p>
+        <EmptyState variant="inline" icon={CalendarDays} title={text.empty} />
       )}
     </Panel>
   )

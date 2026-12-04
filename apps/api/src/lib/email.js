@@ -19,7 +19,7 @@ async function refusalOf(response) {
  * Send one email through ZeptoMail. Gives up after ten seconds. Throws an Error whose message says what
  * went wrong (without the token) so the caller can record it and try again later.
  */
-export async function sendEmail({ to, subject, text, html, attachments }) {
+export async function sendEmail({ to, replyTo, subject, text, html, attachments }) {
   if (!emailConfigured()) throw new AppError('INTERNAL_ERROR', { message: 'Email is not set up.' })
   const response = await fetch(ZEPTOMAIL_URL, {
     method: 'POST',
@@ -31,6 +31,7 @@ export async function sendEmail({ to, subject, text, html, attachments }) {
     body: JSON.stringify({
       from: { address: process.env.ZEPTOMAIL_FROM, name: brand.name },
       to: [{ email_address: { address: to } }],
+      ...(replyTo ? { reply_to: [{ address: replyTo }] } : {}),
       subject,
       textbody: text,
       htmlbody: html,

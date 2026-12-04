@@ -4,6 +4,8 @@ import InsetList from '@/components/InsetList'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { cancelledShare } from '@/lib/outcomes'
+import { CalendarDays } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.journey.outcomes
 const own = text.company
@@ -21,7 +23,7 @@ const COLUMNS = [
 
 function Weeks({ weeks }) {
   if (!weeks.length) {
-    return <p className="px-5 py-6 text-center text-cell text-label-2">{text.empty}</p>
+    return <EmptyState variant="inline" icon={CalendarDays} title={text.empty} />
   }
   return <DataTable columns={COLUMNS} rows={weeks} getRowId={(row) => row.week} />
 }

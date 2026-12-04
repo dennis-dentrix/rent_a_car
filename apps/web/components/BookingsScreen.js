@@ -7,6 +7,8 @@ import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { adminGet } from '@/lib/admin'
 import { nextPageHref } from '@/lib/admin-format'
+import { ClipboardList } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const OPTIONS = [
   { value: '', label: copy.admin.bookings.all },
@@ -24,6 +26,7 @@ export default async function BookingsScreen({
   token,
   query,
   classNames,
+  showsCompany,
 }) {
   const { status, cursor } = query
   const filter = BOOKING_STATUSES.includes(status) ? status : undefined
@@ -34,9 +37,14 @@ export default async function BookingsScreen({
       <AdminFilters base={basePath} name="status" current={filter} options={OPTIONS} />
       <Panel isFlush>
         {list.data?.length > 0 ? (
-          <AdminBookingList bookings={list.data} classNames={classNames} basePath={basePath} />
+          <AdminBookingList
+            bookings={list.data}
+            classNames={classNames}
+            basePath={basePath}
+            showsCompany={showsCompany}
+          />
         ) : (
-          <p className="px-5 py-10 text-center text-cell text-label-2">{labels.empty}</p>
+          <EmptyState icon={ClipboardList} title={labels.empty} />
         )}
       </Panel>
       <AdminMoreLink href={older}>{copy.admin.bookings.more}</AdminMoreLink>

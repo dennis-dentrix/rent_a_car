@@ -9,6 +9,8 @@ import AdminPage from '@/components/AdminPage'
 import { copy } from '@/copy/en'
 import { requireAdmin } from '@/lib/admin'
 import { apiGet } from '@/lib/api'
+import { Newspaper } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.auth.adminPosts
 
@@ -48,7 +50,7 @@ export default async function PostsPage({ searchParams }) {
     <AdminPage title={text.title} subtitle={text.subtitle} isNarrow>
       <AuthForm action={createPostAction} fields={NEW_GUIDE_FIELDS} submitLabel={text.newSubmit} />
       {error && <Alert tone="error" title={copy.classPage.errorTitle} />}
-      {data?.length === 0 && <p className="text-cell text-label-2">{text.empty}</p>}
+      {data?.length === 0 && <EmptyState variant="card" icon={Newspaper} title={text.empty} />}
       <ul className="flex flex-col gap-2">
         {(data ?? []).map((post) => (
           <PostRow key={post.id} post={post} />

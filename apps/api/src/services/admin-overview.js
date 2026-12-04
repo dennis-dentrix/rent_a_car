@@ -8,7 +8,8 @@ const COUNTS = {
     countRows(db, 'documents', (q) =>
       q.eq('status', 'uploaded').not('file_confirmed_at', 'is', null),
     ),
-  enquiries_open: (db) => countRows(db, 'enquiries', (q) => q.is('converted_booking_id', null)),
+  enquiries_open: (db) =>
+    countRows(db, 'enquiries', (q) => q.is('converted_booking_id', null).is('closed_at', null)),
   bookings_to_confirm: (db) => countRows(db, 'bookings', (q) => q.eq('status', 'pending_payment')),
   guides_draft: (db) => countRows(db, 'posts', (q) => q.eq('status', 'draft')),
   rentals_active: (db) => countRows(db, 'bookings', (q) => q.eq('status', 'active')),

@@ -11,6 +11,8 @@ import StatTiles from '@/components/StatTiles'
 import { copy } from '@/copy/en'
 import { adminGet, getClassNames, requireAdmin } from '@/lib/admin'
 import { adminTiles } from '@/lib/admin-tiles'
+import { CalendarCheck } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.admin.overview
 
@@ -49,9 +51,9 @@ function PickupsPanel({ bookings, classNames }) {
   return (
     <Panel title={text.pickupsTitle} isFlush>
       {bookings.length ? (
-        <AdminBookingList bookings={bookings} classNames={classNames} />
+        <AdminBookingList bookings={bookings} classNames={classNames} showsCompany />
       ) : (
-        <p className="px-5 pb-8 pt-4 text-center text-cell text-label-2">{text.noPickups}</p>
+        <EmptyState variant="inline" icon={CalendarCheck} title={text.noPickups} />
       )}
     </Panel>
   )

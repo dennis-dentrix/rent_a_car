@@ -1,4 +1,5 @@
 import { brand } from '@fika/shared'
+import { button, emailPage, escapeHtml, paragraph, smallPrint } from './email-layout.js'
 import { MARKETPLACE_TEMPLATES } from './notification-marketplace.js'
 import { money, securityDeposit, stay, when } from './notification-parts.js'
 
@@ -109,6 +110,13 @@ export const TEMPLATES = {
       'Thank you for your enquiry. Our team will reply shortly with availability and a price.',
     ],
   },
+  enquiry_reply: {
+    subject: () => 'Reply to your enquiry',
+    body: ({ payload }) => [
+      ...String(payload.reply ?? '').split(/\n+/),
+      ...(payload.question ? [`You asked: ${payload.question}`] : []),
+    ],
+  },
   picture_reported: {
     subject: () => 'A picture was reported',
     body: ({ payload }) => [
@@ -129,12 +137,6 @@ export const TEMPLATES = {
   },
 }
 
-const escapeHtml = (text) =>
-  String(text).replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
-  )
-
 // The most particular page the notice is about.
 function pageFor({ bookingId, payload }) {
   if (payload.conversation_id) return `/messages/${payload.conversation_id}`
@@ -142,25 +144,31 @@ function pageFor({ bookingId, payload }) {
   return bookingId && `/bookings/${bookingId}`
 }
 
-// Where the reader can act: their booking, report, or conversation. Left out when the site's address is not set.
+// Where the reader can act: their booking, report, or conversation. Null when the site's address is not set.
 function pageLink(template, context) {
   const site = process.env.APP_URL
   const isForCompany = template.isForCompany || context.payload.to_company
   const area = isForCompany ? '/console' : '/account'
   const page = pageFor(context)
-  return site && page ? [`Open it: ${site}${area}${page}`] : []
+  return site && page ? `${site}${area}${page}` : null
 }
 
-/** The email for a notification: subject, plain text, and a simple HTML version. Null for an unknown kind. */
+function htmlOf({ subject, body, href }) {
+  const blocks = [
+    ...body.map((line) => paragraph(escapeHtml(line))),
+    href ? button(href, 'Open it') : '',
+    smallPrint(escapeHtml(contact)),
+  ]
+  return emailPage({ site: process.env.APP_URL, heading: escapeHtml(subject), blocks })
+}
+
+/** The email for a notification: subject, plain text, and the branded HTML. Null for an unknown kind. */
 export function renderEmail(kind, context) {
   const template = TEMPLATES[kind]
   if (!template) return null
-  const paragraphs = [...template.body(context), ...pageLink(template, context), contact]
-  return {
-    subject: template.subject(context),
-    text: `${paragraphs.join('\n\n')}\n\n${brand.name}`,
-    html:
-      `<div style="font-family:sans-serif;line-height:1.5">` +
-      `${paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}<p>${escapeHtml(brand.name)}</p></div>`,
-  }
+  const subject = template.subject(context)
+  const body = template.body(context)
+  const href = pageLink(template, context)
+  const paragraphs = [...body, ...(href ? [`Open it: ${href}`] : []), contact, brand.name]
+  return { subject, text: paragraphs.join('\n\n'), html: htmlOf({ subject, body, href }) }
 }

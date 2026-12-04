@@ -148,6 +148,19 @@ describe('admin manages team members', () => {
   })
 })
 
+describe('admin sends an invitation again', () => {
+  const resend = (id) => asAdmin('POST', `/admin/staff/${id}/invite`)
+
+  it('sends it until it has been accepted', async () => {
+    const email = `resend-${Date.now()}@example.test`
+    const invite = { email, full_name: 'Late Teammate', role: 'staff' }
+    const { body } = await asAdmin('POST', '/admin/staff', invite)
+    const { rows } = await db.query("select id from profiles where email = 'staff@example.test'")
+    const answers = [await resend(body.data.id), await resend(rows[0].id)]
+    expect(answers.map((answer) => answer.status)).toEqual([200, 409])
+  })
+})
+
 describe('staff must use a second factor', () => {
   beforeEach(() => {
     process.env.REQUIRE_STAFF_MFA = 'true'

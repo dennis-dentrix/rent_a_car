@@ -4,6 +4,8 @@ import Fact from '@/components/Fact'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { carFactList } from '@/lib/car-facts'
+import { Info } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.adminFleet.vehicle
 
@@ -11,7 +13,7 @@ function Details({ vehicle }) {
   const facts = carFactList(vehicle)
   return (
     <Panel title={text.detailsTitle}>
-      {facts.length === 0 && <p className="text-cell text-label-2">{text.noDetails}</p>}
+      {facts.length === 0 && <EmptyState variant="inline" icon={Info} title={text.noDetails} />}
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {facts.map((fact) => (
           <Fact key={fact.key} label={fact.label} value={fact.value} />

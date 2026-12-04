@@ -19,4 +19,13 @@ export const brand = {
   navy: '#0B4399',
   // The amber arrival dot, the middle bar of the logo's "F".
   markPin: '#D97706',
+  // Emails are always light: mail programs cannot be relied on to follow the reader's theme.
+  email: {
+    page: '#F3F4F6',
+    card: '#FFFFFF',
+    ink: '#111827',
+    text: '#374151',
+    muted: '#6B7280',
+    tint: '#EFF5FE',
+  },
 }

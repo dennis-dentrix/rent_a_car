@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TEMPLATES, renderEmail } from './notification-templates.js'
+import { AUTH_EMAILS, renderAuthEmail } from './auth-emails.js'
 import { MAX_ATTEMPTS, retryDelayMinutes } from './notification-retry.js'
 
 const booking = {
@@ -69,6 +70,17 @@ describe('what an email offers the reader', () => {
 
   it('has no email for a kind it does not know', () => {
     expect(renderEmail('made_up', { payload: {} })).toBeNull()
+  })
+})
+
+describe('sign-in emails', () => {
+  // After changing the wording or layout, run this file with -u, then paste the files into the dashboard.
+  it('match the files kept for the Supabase dashboard', async () => {
+    for (const name of Object.keys(AUTH_EMAILS)) {
+      await expect(renderAuthEmail(name)).toMatchFileSnapshot(
+        `../../../../supabase/templates/${name}.html`,
+      )
+    }
   })
 })
 
