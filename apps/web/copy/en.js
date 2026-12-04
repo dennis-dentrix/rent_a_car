@@ -5,6 +5,7 @@ import { menu } from './menu.js'
 import { errors } from './errors.js'
 import { admin } from './admin.js'
 import { adminFleet } from './admin-fleet.js'
+import { adminCompanies } from './admin-companies.js'
 import { adminSetup } from './admin-setup.js'
 import { uploads } from './uploads.js'
 import { location } from './location.js'
@@ -57,6 +58,7 @@ export const copy = {
   llms,
   cancellation,
   adminFleet,
+  adminCompanies,
   operatorConsole,
   policies,
   auth,

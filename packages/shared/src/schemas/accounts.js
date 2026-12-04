@@ -133,6 +133,8 @@ export const reviewOperatorSchema = z
 export const operatorsQuerySchema = z.strictObject({
   ...pageFields,
   status: z.enum(['pending', 'approved', 'rejected', 'suspended']).optional(),
+  // Part of a company's name.
+  q: z.string().trim().max(80).optional(),
 })
 
 const avatarFile = {

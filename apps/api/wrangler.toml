@@ -1,7 +1,7 @@
 # The API on Cloudflare Workers, deployed by a push to `main`. Secrets are never written here: set them in the
 # Cloudflare dashboard as type Secret, and use `.dev.vars` (git-ignored) for local runs. See apps/api/.env.example
 # for the names.
-name = "carvo-api"
+name = "fika-api"
 main = "src/worker.js"
 compatibility_date = "2025-11-01"
 # nodejs_compat lets Express run; populate_process_env keeps `process.env.NAME` working for secrets and vars.

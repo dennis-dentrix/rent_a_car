@@ -45,7 +45,7 @@ What to set up before running the API against real services. Everything so far h
 
 ## 3. Environment values for the API
 
-Set these in the Cloudflare dashboard, `carvo-api` → Settings → Variables and Secrets, as type Secret. For local work use `apps/api/.env.local`. The template is `apps/api/.env.example`.
+Set these in the Cloudflare dashboard, `fika-api` → Settings → Variables and Secrets, as type Secret. For local work use `apps/api/.env.local`. The template is `apps/api/.env.example`.
 
 | Value                                                                                        | Where it comes from                                                                                         |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ Local values are looser (`supabase/config.toml`). On the hosted project, set the
 
 ## 6. Web app on Cloudflare Workers
 
-The web app is the Worker `carvo-web`, built by `@opennextjs/cloudflare` from `apps/web`. The API is its own Worker. The browser calls `/api/...` on the site's own address; the web Worker passes those calls to the API (`next.config.mjs`), so there is no cross-site call and no CORS rule to add.
+The web app is the Worker `fika-web`, built by `@opennextjs/cloudflare` from `apps/web`. The API is its own Worker. The browser calls `/api/...` on the site's own address; the web Worker passes those calls to the API (`next.config.mjs`), so there is no cross-site call and no CORS rule to add.
 
 Deploying is a push to `main`; the build settings and build variables are in `docs/production-launch.md`, step 4.
 

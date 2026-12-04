@@ -10,7 +10,7 @@ const ITEMS = [
   // Nobody hears about anything while email is stuck, so these come first. There is no page for them to open.
   ['emails_overdue'],
   ['emails_failed'],
-  ['companies_pending', '/admin/operators'],
+  ['companies_pending', '/admin/operators?status=pending'],
   ['documents_to_review', '/admin/documents'],
   ['bookings_to_confirm', '/admin/bookings?status=pending_payment'],
   ['enquiries_open', '/admin/enquiries?status=open'],

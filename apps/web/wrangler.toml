@@ -2,7 +2,7 @@
 # push to `main`. Secrets are never written here: set them in the Cloudflare dashboard, and use `.dev.vars`
 # (git-ignored) for local previews. The NEXT_PUBLIC_ values are not read here: Next.js writes them into the browser
 # code at build time, from the build variables in the dashboard (or `.env.production.local` on this computer).
-name = "carvo-web"
+name = "fika-web"
 main = ".open-next/worker.js"
 compatibility_date = "2025-11-01"
 # nodejs_compat lets Next.js run; global_fetch_strictly_public sends every fetch over the public internet, so a call
@@ -32,7 +32,7 @@ bucket_name = "carvo-web-cache"
 
 [[services]]
 binding = "WORKER_SELF_REFERENCE"
-service = "carvo-web"
+service = "fika-web"
 
 [[durable_objects.bindings]]
 name = "NEXT_CACHE_DO_QUEUE"

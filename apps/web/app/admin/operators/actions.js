@@ -8,9 +8,9 @@ import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
 import { problemFor } from '@/lib/problem'
 
-const text = copy.auth.adminOperators
+const text = copy.adminCompanies
 
-/** An admin approves or rejects a company. A rejection must say why, and the API checks the move is allowed. */
+/** An admin approves, rejects, suspends, or reinstates a company. A "no" must say why; the API checks the move. */
 export async function reviewOperatorAction(_state, formData) {
   const reason = (formData.get('reason') ?? '').trim()
   const input = reviewOperatorSchema.safeParse({
@@ -24,6 +24,6 @@ export async function reviewOperatorAction(_state, formData) {
     body: input.data,
   })
   if (result.error) return { error: problemFor(result) }
-  revalidatePath('/admin/operators')
+  revalidatePath('/admin/operators', 'layout')
   return { status: 'done' }
 }

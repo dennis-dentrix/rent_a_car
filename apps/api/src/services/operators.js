@@ -1,6 +1,5 @@
 import { missingCompanyDetails } from '@fika/shared'
 import { AppError } from '../lib/errors.js'
-import { listPage } from '../lib/pagination.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
 
@@ -15,12 +14,6 @@ export async function registerOperator(db, { business_name: name, phone }) {
   return unwrap(
     await db.rpc('register_operator', { p_business_name: name, p_phone: phone ?? null }),
   )
-}
-
-/** Rental companies for the admin's review queue, newest first, optionally only those with one status. */
-export function listOperators(db, { status, limit, cursor }) {
-  const query = db.from('operators').select(LIST_COLUMNS)
-  return listPage(status ? query.eq('status', status) : query, { limit, cursor })
 }
 
 export const getOperator = (db, id) => findOne(db, 'operators', DETAIL_COLUMNS, id)

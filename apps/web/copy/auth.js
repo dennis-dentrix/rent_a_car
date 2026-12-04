@@ -55,22 +55,6 @@ export const auth = {
     reason: 'Reason',
     company: 'Company',
   },
-  adminOperators: {
-    meta: { title: 'Rental companies' },
-    title: 'Rental companies',
-    subtitle: 'Companies waiting for review. Approve a company to list it for renters.',
-    empty: 'No companies are waiting for review.',
-    appliedOn: (date) => `Applied ${date}`,
-    approve: 'Approve company',
-    reject: 'Reject company',
-    reasonLabel: 'Reason (needed to reject)',
-    errors: {
-      reason: 'Say why, so the company knows what to fix.',
-      generic: 'That did not save. Try again.',
-    },
-    back: 'Admin home',
-    link: 'Review rental companies',
-  },
   adminPosts: {
     meta: { title: 'Guides' },
     title: 'Guides',

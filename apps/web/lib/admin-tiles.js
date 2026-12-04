@@ -21,7 +21,7 @@ export function adminTiles(overview) {
       note: text.tiles.waiting,
       icon: Building2,
       tone: queue(overview.companies_pending),
-      href: '/admin/operators',
+      href: '/admin/operators?status=pending',
     },
     {
       label: text.tiles.documents,
