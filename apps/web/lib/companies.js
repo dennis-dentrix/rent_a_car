@@ -1,4 +1,4 @@
-import { companyListResponseSchema, companyResponseSchema } from '@carvo/shared'
+import { companyListResponseSchema, companyResponseSchema } from '@fika/shared'
 import { allPages } from '@/lib/all-pages'
 import { apiGet } from '@/lib/api'
 

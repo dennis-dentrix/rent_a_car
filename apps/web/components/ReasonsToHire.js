@@ -19,7 +19,7 @@ function Reason({ group, href }) {
         href={href}
         className="flex h-full items-start gap-4 rounded-panel border border-separator bg-surface p-5 transition-shadow duration-standard hover:shadow-2"
       >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-primary">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-accent">
           <Icon size={24} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">

@@ -6,7 +6,7 @@ import {
   signInspectionSchema,
   signWithCodeSchema,
   updateHandoverSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { authenticate, idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { listCompanyInspections, listMyInspections } from '../services/inspection-lists.js'

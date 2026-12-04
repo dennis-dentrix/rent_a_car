@@ -8,7 +8,7 @@ import {
   setPlaceServedSchema,
   updateCompanySchema,
   companySignatureSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { findPlacePoint } from '../lib/places.js'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'

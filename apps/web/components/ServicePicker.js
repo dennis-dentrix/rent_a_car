@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronDown, Tag } from '@/components/icons'
-import { SERVICE_GROUPS } from '@carvo/shared'
+import { SERVICE_GROUPS } from '@fika/shared'
 import { PICKER_TEXT } from '@/components/Field'
 import Options from '@/components/Options'
 import { copy } from '@/copy/en'

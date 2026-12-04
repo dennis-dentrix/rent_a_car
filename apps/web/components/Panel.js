@@ -1,11 +1,11 @@
 import { ChevronDown } from '@/components/icons'
 import { cx } from '@/lib/cx'
 
-// The browser's own disclosure: it works from the keyboard and needs no script. It starts open, and a page refreshed
-// underneath it leaves it as the person set it.
-function Disclosure({ title, hint, className, headClass, children }) {
+// The browser's own disclosure: it works from the keyboard and needs no script. A section with nothing left to do
+// starts folded. A page refreshed underneath it leaves it as the person set it, until it becomes done.
+function Disclosure({ title, hint, className, headClass, isDone = false, children }) {
   return (
-    <details open className={cx('group', className)}>
+    <details open={!isDone} className={cx('group', className)}>
       <summary
         className={cx(
           'flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden',
@@ -40,13 +40,14 @@ export function Fold({ title, children }) {
 
 /**
  * A white card with an optional heading row. `isFlush` lets a table or list run to its edges. `isCollapsible` lets
- * the person fold the card down to its heading.
+ * the person fold the card down to its heading, and `isDone` folds it to begin with.
  */
-export default function Panel({ title, hint, action, isFlush = false, isCollapsible, children }) {
+export default function Panel(props) {
+  const { title, hint, action, isFlush = false, isCollapsible, isDone, children } = props
   const body = <div className={cx(!isFlush && 'p-5', isFlush && title && 'pt-3')}>{children}</div>
   if (isCollapsible) {
     return (
-      <Disclosure title={title} hint={hint} className={CARD} headClass="px-5 py-3">
+      <Disclosure title={title} hint={hint} isDone={isDone} className={CARD} headClass="px-5 py-3">
         {body}
       </Disclosure>
     )

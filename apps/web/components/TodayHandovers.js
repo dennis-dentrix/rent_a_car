@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import Panel from '@/components/Panel'
 import PanelList from '@/components/PanelList'
 import { copy } from '@/copy/en'

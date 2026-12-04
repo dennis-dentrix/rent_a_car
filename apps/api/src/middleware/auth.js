@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { STAFF_ROLES, isSecondFactorPaused } from '@carvo/shared'
+import { STAFF_ROLES, isSecondFactorPaused } from '@fika/shared'
 import { AppError, authFailure } from '../lib/errors.js'
 import { logger } from '../lib/logger.js'
 import { createAnonClient, createUserClient } from '../lib/supabase.js'

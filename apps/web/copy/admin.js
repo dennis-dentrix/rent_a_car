@@ -62,6 +62,8 @@ export const admin = {
     dates: 'Dates',
     total: 'Total',
     born: 'Date of birth, to check against ID',
+    address: 'Home address',
+    emergency: 'Emergency contact',
     balance: 'Balance',
     history: 'History',
     factsTitle: 'Booking details',

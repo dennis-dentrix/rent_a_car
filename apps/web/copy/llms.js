@@ -13,5 +13,7 @@ export const llms = {
     { title: 'Events', path: '/events', note: 'wedding cars, video shoots, convoys' },
     { title: 'For rental companies', path: '/operators' },
     { title: 'Privacy policy', path: '/privacy' },
+    { title: 'Terms and conditions', path: '/terms' },
+    { title: 'Fraud warning', path: '/fraud-warning' },
   ],
 }

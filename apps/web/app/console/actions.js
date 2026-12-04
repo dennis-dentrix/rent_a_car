@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { adminSend } from '@/lib/admin-send'
 
-/** Serve or stop serving one of Carvo's airports or airstrips. Resolves true when the server kept the change. */
+/** Serve or stop serving one of the platform's airports or airstrips. Resolves true when the server kept the change. */
 export async function setAirportServedAction(id, isServed) {
   const result = await adminSend('PUT', `/operator/airports/${encodeURIComponent(id)}`, {
     is_served: isServed,

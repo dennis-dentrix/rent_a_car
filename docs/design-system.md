@@ -112,15 +112,15 @@ Material 3 symbols, Rounded, weight 400, are the only icon set (owner, 3 Decembe
 
 ## 8. Logo
 
-The "C" transit arc with the amber arrival dot is the mark. No shield container in the product; a blue tile holds the mark only for the app icon. Deliverables, all SVG:
+An "F" drawn as one rounded transit stroke, with the amber arrival dot as its middle bar, is the mark (owner, 3 December 2026, replacing the "C" arc). Its geometry is `apps/web/lib/logo-geometry.js`. In motion the dot behaves as a wheel: it rolls in and stops beside the curve, at its resting place; this animation is not built yet. No shield container in the product; a blue tile holds the mark only for the app icon. Deliverables, all SVG:
 
 1. Mark in `currentColor`, with the dot in `mark-pin`.
-2. Favicon and tab-bar variant without the dot, checked at 16 px.
+2. Favicon and tab-bar variant with a heavier stroke, checked at 16 px. The dot is part of the letter and is never left off.
 3. Single-colour version for dark mode, print, and the vehicle decal.
-4. Wordmark "Carvo" in the app typeface in semibold, slight negative tracking. One treatment only.
+4. Wordmark "Fika" in the app typeface in semibold, slight negative tracking. One treatment only.
 5. App icon (mark on the blue tile).
 
-The header shows the mark and "Carvo" only. The descriptor lines ("Mobility", "by Dirant Technologies") belong in the footer and About page. Colours come from `brand.js`. Clear space around the mark is the height of the dot, and no distortion, shadow, or gradient. Brand-book extras (decals, card mock-ups) are not part of the product.
+The header shows the mark and "Fika" only. The descriptor lines ("Mobility", "by Dirant Technologies") belong in the footer and About page. Colours come from `brand.js`. Clear space around the mark is the height of the dot, and no distortion, shadow, or gradient. Brand-book extras (decals, card mock-ups) are not part of the product.
 
 ## 9. Focus, states, and interaction
 
@@ -211,7 +211,7 @@ Public pages follow the restraint of Apple and Google product pages. This replac
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cards      | Only for a thing someone can pick or act on: a car, the search, a price. Everything else is grouped by space and a hairline (`RuledItem`).                                                                      |
 | Headings   | One `SectionHeading` per section: 20 px on phones, 28 px from tablet up. Card and item titles stay smaller. No label above a title.                                                                             |
-| Decoration | No icon tiles, arrows on links, hover lifts, or fade-in on scroll. The hero keeps its badge and the logo's arc and pulsing arrival dot (`ArcBackdrop`), at the owner's request.                                 |
+| Decoration | No icon tiles, arrows on links, hover lifts, or fade-in on scroll. The hero keeps its badge and the logo's stroke and pulsing arrival dot (`ArcBackdrop`), at the owner's request.                                 |
 | Colour     | The navy panels keep the brand gradient (navy, primary, accent).                                                                                                                                                |
 | Words      | A title says what the section is. A fact is stated once on a screen where possible.                                                                                                                             |
 | Units      | Spacing, control heights, and radius are in `rem`; breakpoints are in `em`; hairlines and shadows stay in px; touch targets are `max(44px, 2.75rem)`; phone side margins (`gutter`) stop growing with the text. |

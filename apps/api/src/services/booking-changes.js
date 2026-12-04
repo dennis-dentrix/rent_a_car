@@ -71,19 +71,49 @@ function quoteInputFor(booking, quote, { start_at, end_at }) {
   }
 }
 
+// A new quote for the booking at the new dates, priced from the rate table as it stands now.
+async function quoteNewDates(db, id, dates) {
+  const booking = await findOne(db, 'bookings', 'id, class_id, start_at, quote_id', id)
+  const original = await withServiceRole('read_booking_quote', (admin) =>
+    findOne(admin, 'quotes', '*', booking.quote_id),
+  )
+  return createQuote(quoteInputFor(booking, original, dates))
+}
+
+// The database says no without saying why, so the limits are said here.
+async function moveDates(db, move, args) {
+  try {
+    return unwrap(await db.rpc(move, args))
+  } catch (error) {
+    if (error.code !== 'VALIDATION_FAILED') throw error
+    throw new AppError('VALIDATION_FAILED', {
+      message:
+        'The dates were not changed. They can be changed once, not too close to pickup, and not after a signed booking is marked ready.',
+    })
+  }
+}
+
 /**
  * Move the caller's booking to new dates. The price is worked out again from the rate table as a new quote,
  * then the database applies it if the change is allowed: not too close to pickup, within the number of
  * changes allowed, and a vehicle of the class is free.
  */
 export async function changeBookingDates({ db }, id, dates) {
-  const booking = await findOne(db, 'bookings', 'id, class_id, start_at, quote_id', id)
-  const original = await withServiceRole('read_booking_quote', (admin) =>
-    findOne(admin, 'quotes', '*', booking.quote_id),
-  )
-  const quote = await createQuote(quoteInputFor(booking, original, dates))
-  const changed = unwrap(
-    await db.rpc('change_booking_dates', { p_booking_id: id, p_quote_id: quote.id }),
-  )
+  const quote = await quoteNewDates(db, id, dates)
+  const args = { p_booking_id: id, p_quote_id: quote.id }
+  const changed = await moveDates(db, 'change_booking_dates', args)
   return { booking: toSummary(changed), breakdown: quote.breakdown }
+}
+
+/** What a company's booking would cost at new dates. Nothing changes until the quote is applied. */
+export async function priceCompanyDates({ db }, id, dates) {
+  const quote = await quoteNewDates(db, id, dates)
+  const { id: quoteId, total_kes: total, security_deposit_kes: deposit } = quote
+  return { quote_id: quoteId, total_kes: total, security_deposit_kes: deposit }
+}
+
+/** The company moves its booking to the dates of a quote it was shown. */
+export async function applyCompanyDates({ db }, id, { quote_id: quoteId }) {
+  const args = { p_booking_id: id, p_quote_id: quoteId }
+  return toSummary(await moveDates(db, 'operator_change_booking_dates', args))
 }

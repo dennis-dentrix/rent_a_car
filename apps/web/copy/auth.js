@@ -1,4 +1,6 @@
 // Text for signing in and the second step for staff and admin.
+import { brand } from '@fika/shared/brand'
+
 export const auth = {
   shell: {
     back: 'Back to site',
@@ -115,7 +117,7 @@ export const auth = {
   companySignIn: {
     title: 'Company sign in',
     subtitle: 'Manage your cars, requests, and handovers.',
-    new: 'New to Carvo?',
+    new: `New to ${brand.name}?`,
     create: 'List your fleet',
     renter: 'Hiring a car?',
     renterSignIn: 'Renter sign in',
@@ -130,6 +132,13 @@ export const auth = {
     submit: 'Create account',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
+    // The words around the two links beside the tick.
+    accept: {
+      before: 'I accept the',
+      terms: 'terms and conditions',
+      between: 'and have read the',
+      privacy: 'privacy policy',
+    },
   },
   forgot: {
     meta: { title: 'Reset your password' },

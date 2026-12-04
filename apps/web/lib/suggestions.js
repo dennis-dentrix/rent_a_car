@@ -1,4 +1,4 @@
-import { SERVICE_GROUPS } from '@carvo/shared'
+import { SERVICE_GROUPS } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { withParams } from '@/lib/query'
 

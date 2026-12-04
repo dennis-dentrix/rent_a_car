@@ -1,6 +1,6 @@
-import { brand } from '@carvo/shared'
+import { brand } from '@fika/shared'
 import { MARKETPLACE_TEMPLATES } from './notification-marketplace.js'
-import { money, stay, when } from './notification-parts.js'
+import { money, securityDeposit, stay, when } from './notification-parts.js'
 
 // The wording of every email. One entry per kind: a subject and the paragraphs of the body. The context holds
 // the notification's saved details and the booking as it is now, so a cancellation shows the refund as recorded.
@@ -43,6 +43,7 @@ export const TEMPLATES = {
     body: (ctx) => [
       'Your booking is confirmed.',
       stay(ctx),
+      ...securityDeposit(ctx),
       'Next, please upload your ID and driving licence, and read and sign your rental agreement in your account. We cannot have your vehicle ready until these are done.',
     ],
   },
@@ -68,6 +69,7 @@ export const TEMPLATES = {
       'The dates of your booking have been changed.',
       stay(ctx),
       `New total: ${money(ctx.booking.total_kes)}.`,
+      ...securityDeposit(ctx),
       'If you had already signed your rental agreement, please sign it again for the new dates.',
     ],
   },

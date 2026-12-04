@@ -1,12 +1,15 @@
-import * as shared from '@carvo/shared'
+import * as shared from '@fika/shared'
 import { describe, expect, it } from 'vitest'
 import {
   DATES,
   IDS,
+  SEED_FLEET,
   asCustomer,
   call,
   errorOf,
   get,
+  insertPricedCar,
+  quoteCar,
   officeQuote,
   postQuote,
   query,
@@ -17,18 +20,7 @@ import {
 
 // Bookings are made through the API on separate connections, so they cannot be rolled back.
 const db = withApi()
-
-// A car of the seeded rental company, with its own daily price. Test cleanup removes `API-` cars.
-const SEED_FLEET = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'
-async function pricedCar(dailyKes = 4000, plate = 'API-CAR1') {
-  const { rows } = await db.query(
-    `insert into vehicles (registration, chassis_number, class_id, operator_id, daily_rate_kes)
-     values ($4, $5, $1, $2, $3) returning id`,
-    [IDS.SEDAN, SEED_FLEET, dailyKes, plate, `API-CHASSIS-${plate}`],
-  )
-  return rows[0].id
-}
-const quoteCar = (vehicle_id) => postQuote(officeQuote({ class_id: undefined, vehicle_id }))
+const pricedCar = (...args) => insertPricedCar(db, ...args)
 
 describe('POST /quotes for a particular car', () => {
   it("charges the car's own daily price", async () => {
@@ -45,18 +37,6 @@ describe('POST /quotes for a particular car', () => {
     ['neither a class nor a car', { class_id: undefined }],
   ])('rejects %s', async (_name, body) => {
     expect(errorOf(await postQuote(officeQuote(body)))).toEqual([400, 'VALIDATION_FAILED'])
-  })
-})
-
-describe('changing the dates of a booked car', () => {
-  it("prices the new dates from the same car's price today", async () => {
-    const car = await pricedCar()
-    const quote = await quoteCar(car)
-    const booked = await createCarBooking(quote.body.data.id)
-    await db.query('update vehicles set daily_rate_kes = 5000 where id = $1', [car])
-    const dates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-04T08:00:00+03:00' }
-    const { body } = await asCustomer('PATCH', `/bookings/${booked.body.data.id}`, dates)
-    expect(body.data.booking.total_kes).toBe(15000)
   })
 })
 
@@ -241,9 +221,12 @@ describe('booking a particular car', () => {
     expect(second.body.data.id).toBe(first.body.data.id)
   })
 
-  it('needs a date of birth', async () => {
-    expect(errorOf(await book({ date_of_birth: undefined }))).toEqual([400, 'VALIDATION_FAILED'])
-  })
+  it.each(['date_of_birth', 'home_address', 'emergency_name', 'emergency_phone'])(
+    'needs %s',
+    async (name) => {
+      expect(errorOf(await book({ [name]: undefined }))).toEqual([400, 'VALIDATION_FAILED'])
+    },
+  )
 
   it('says so when the renter is too young', async () => {
     expect(errorOf(await book({ date_of_birth: '2012-01-01' }))).toEqual([422, 'UNDER_MINIMUM_AGE'])

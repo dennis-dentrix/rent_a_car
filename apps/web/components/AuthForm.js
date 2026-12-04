@@ -6,6 +6,7 @@ import Alert from '@/components/Alert'
 import Confirmed from '@/components/Confirmed'
 import HiddenFields from '@/components/HiddenFields'
 import TextField from '@/components/Field'
+import TermsField from '@/components/TermsField'
 import PasswordField from '@/components/PasswordField'
 import ResendCode from '@/components/ResendCode'
 import SubmitButton from '@/components/SubmitButton'
@@ -20,13 +21,16 @@ const codeProps = (length) => ({
   },
 })
 
+// The kinds that are drawn by something other than the plain field.
+const OWN_FIELDS = { password: PasswordField, consent: TermsField }
+
 function FieldList({ fields, state, initial }) {
   return fields.map(({ type, codeLength, ...field }) => {
-    const Field = type === 'password' ? PasswordField : TextField
+    const Field = OWN_FIELDS[type] ?? TextField
     return (
       <Field
         key={field.name}
-        {...(type === 'password' ? {} : { type })}
+        {...(OWN_FIELDS[type] ? {} : { type })}
         {...(codeLength ? codeProps(codeLength) : {})}
         defaultValue={state?.values?.[field.name] ?? initial[field.name]}
         error={state?.errors?.[field.name]}

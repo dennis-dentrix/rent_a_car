@@ -113,7 +113,7 @@ export const liveCars = {
     photo: (car, number) => `${car}, photo ${number}`,
     assurances: [
       'The total is shown before you book',
-      'No deposit is taken',
+      'Nothing to pay to book',
       'Ask the company a question here',
     ],
     errorTitle: 'We could not load this car',

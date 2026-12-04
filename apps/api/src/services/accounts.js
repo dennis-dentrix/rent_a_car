@@ -8,6 +8,7 @@ import { updateOne } from './records.js'
 // A rental company's person also gets their company and where it stands in the admin's review.
 const PROFILE_COLUMNS =
   'id, full_name, phone, email, date_of_birth, role, marketing_opt_in, avatar_path, company:companies(id, name), ' +
+  'home_address, emergency_name, emergency_phone, ' +
   'operator:operators!operator_id(id, business_name, slug, status, status_reason)'
 
 /** A user's profile with the given columns, or null when they have none or it was deleted. */

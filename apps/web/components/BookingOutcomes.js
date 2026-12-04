@@ -1,4 +1,4 @@
-import { formatShortDate } from '@carvo/shared'
+import { formatShortDate } from '@fika/shared'
 import DataTable from '@/components/DataTable'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'

@@ -1,8 +1,11 @@
 // The only place brand names and colours are defined.
 // Tokens (styles/tokens) and the Tailwind config read from here.
-// Placeholder values until the owner supplies the final name, logo, and colour.
+// The name and logo mark are final. The colour is still the owner's to decide.
 export const brand = {
-  name: 'Carvo',
+  name: 'Fika',
+  domain: 'fikahire.com',
+  // Other domains we own, each sent permanently to the main one.
+  redirectDomains: ['fikahire.co.ke'],
   legalName: 'Dirant Technologies',
   // Empty until there is a real number: the site and the emails then leave calling out.
   supportPhone: '',
@@ -14,6 +17,6 @@ export const brand = {
   primary: '#0A66E0',
   // The deeper blue of the hero and brand panels.
   navy: '#0B4399',
-  // The amber arrival dot on the logo mark (Stitch brand screen).
+  // The amber arrival dot, the middle bar of the logo's "F".
   markPin: '#D97706',
 }

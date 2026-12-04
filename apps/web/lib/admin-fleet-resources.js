@@ -6,7 +6,7 @@ import {
   TRANSMISSIONS,
   formatMoney,
   formatShortDate,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { copy } from '@/copy/en'
 import { mediaUrl } from '@/lib/media'
 

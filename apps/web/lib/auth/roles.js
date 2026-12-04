@@ -1,4 +1,4 @@
-import { STAFF_ROLES, isSecondFactorPaused } from '@carvo/shared'
+import { STAFF_ROLES, isSecondFactorPaused } from '@fika/shared'
 
 export const isStaffRole = (role) => STAFF_ROLES.includes(role)
 

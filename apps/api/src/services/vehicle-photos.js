@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { MAX_VEHICLE_PHOTOS } from '@carvo/shared'
+import { MAX_VEHICLE_PHOTOS } from '@fika/shared'
 import { fieldError } from '../lib/errors.js'
 import {
   createUploadUrl,

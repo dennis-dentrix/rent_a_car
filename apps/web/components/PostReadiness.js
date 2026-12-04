@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, X } from '@/components/icons'
-import { readingMinutes, wordCount } from '@carvo/shared/posts'
+import { readingMinutes, wordCount } from '@fika/shared/posts'
 import { copy } from '@/copy/en'
 import { payloadFromDraft, readinessOf } from '@/lib/post-editor'
 

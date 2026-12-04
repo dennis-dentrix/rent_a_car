@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 
 const thisYear = () => nairobiDate(new Date()).slice(0, 4)
 

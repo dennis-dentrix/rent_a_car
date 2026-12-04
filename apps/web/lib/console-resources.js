@@ -1,4 +1,4 @@
-import { CROSS_BORDER_RULES, FUEL_POLICIES } from '@carvo/shared'
+import { CROSS_BORDER_RULES, FUEL_POLICIES } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { FLEET_RESOURCES } from '@/lib/admin-fleet-resources'
 import { PRICE_RESOURCES } from '@/lib/admin-resources'

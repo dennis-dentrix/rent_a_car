@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto'
-import { formatFullDate, formatMoney, formatTime } from '@carvo/shared'
+import { formatFullDate, formatMoney, formatTime } from '@fika/shared'
 
 // The wording of the rental agreement. Numbers that are business rules (grace period, cancellation window,
 // minimum age) come from the settings table through `facts.rules`, so the agreement never disagrees with the
 // system. Change the wording here and raise AGREEMENT_VERSION, so every signature records which wording was signed.
 // The wording is a draft until the company's lawyer has reviewed it.
-export const AGREEMENT_VERSION = '2026-12-draft-3'
+export const AGREEMENT_VERSION = '2026-12-draft-4'
 
 const kes = (amount) => formatMoney(amount, 'KES')
 export const when = (at) => `${formatFullDate(at)} at ${formatTime(at)}`
@@ -24,10 +24,42 @@ const paymentText = ({ booking }) => {
   const parts = [`The total hire charge is ${kes(booking.total_kes)}. ${chargeText({ booking })}`]
   if (booking.security_deposit_kes > 0) {
     parts.push(
-      `A separate security deposit of ${kes(booking.security_deposit_kes)} is held for the hire and is returned after the vehicle is checked on return, less any amount the Renter owes under this agreement.`,
+      `A refundable security deposit of ${kes(booking.security_deposit_kes)}, not part of the total, is paid to the Company at pickup. It is returned after the vehicle is checked on return, less any amount the Renter owes under this agreement.`,
     )
   }
   return parts.join(' ')
+}
+
+const FUEL_TERMS = {
+  same_level: 'with the fuel level recorded at handover',
+  full_to_full: 'with a full tank, as it was handed over',
+  prepaid: 'with any fuel level, the fuel having been paid for in advance',
+}
+
+const ABROAD_TERMS = {
+  not_allowed: 'It must not be taken out of Kenya.',
+  with_permission: "It must not be taken out of Kenya without the Company's written agreement.",
+  allowed: 'The Company allows it to be taken out of Kenya.',
+}
+
+const fuelText = ({ booking }) => FUEL_TERMS[booking?.terms?.fuel_policy] ?? FUEL_TERMS.same_level
+
+const abroadText = ({ booking }) =>
+  ABROAD_TERMS[booking?.terms?.cross_border] ?? ABROAD_TERMS.with_permission
+
+const distanceText = (limit) =>
+  limit ? [`The vehicle may be driven up to ${limit} km a day.`] : []
+
+// With no booking filled in, which is what a company signs, the rules are only announced.
+const companyRules = ({ booking }) => {
+  if (!booking) {
+    return "The Company's rules for the vehicle, shown to the Renter before booking, form part of each agreement: its distance limit, fuel, travel outside Kenya and any other rules."
+  }
+  const { daily_km_limit: limit, rules = [] } = booking.terms ?? {}
+  const lines = [...distanceText(limit), ...rules]
+  return lines.length
+    ? lines.map((line) => (/[.!?]$/.test(line) ? line : `${line}.`)).join(' ')
+    : 'The Company has set no further rules for this vehicle.'
 }
 
 const CLAUSES = [
@@ -43,8 +75,8 @@ const CLAUSES = [
   ],
   [
     'The driver',
-    ({ rules }) =>
-      `The Renter must be at least ${rules.minimum_age} years old and hold a valid driving licence and identity document, which the Company has checked. Only the Renter, and any other driver the Company has approved in writing, may drive the vehicle.`,
+    ({ rules, booking }) =>
+      `The Renter must be at least ${booking?.terms?.min_age ?? rules.minimum_age} years old and hold a valid driving licence and identity document, which the Company has checked. Only the Renter, and any other driver the Company has approved in writing, may drive the vehicle.`,
   ],
   ['Payment', paymentText],
   [
@@ -56,13 +88,14 @@ const CLAUSES = [
   ],
   [
     'Use of the vehicle',
-    () =>
-      "The vehicle must be driven lawfully and with care. It must not be used for racing, towing, carrying passengers or goods for payment, driving under the influence of alcohol or drugs, or driving off a made road unless the Company agrees. It must not be sub-let or taken out of Kenya without the Company's written agreement. Smoking in the vehicle is not allowed.",
+    (facts) =>
+      `The vehicle must be driven lawfully and with care. It must not be used for racing, towing, carrying passengers or goods for payment, driving under the influence of alcohol or drugs, or driving off a made road unless the Company agrees. It must not be sub-let. ${abroadText(facts)} Smoking in the vehicle is not allowed.`,
   ],
+  ["The Company's rules", companyRules],
   [
     'Condition and fuel',
-    () =>
-      'The Company and the Renter record the condition, fuel level and mileage of the vehicle when it is handed over and when it is returned. The Renter returns it in the same condition, apart from fair wear, with the fuel level recorded at handover.',
+    (facts) =>
+      `The Company and the Renter record the condition, fuel level and mileage of the vehicle when it is handed over and when it is returned. The Renter returns it in the same condition, apart from fair wear, ${fuelText(facts)}.`,
   ],
   [
     'Accidents, damage and insurance',

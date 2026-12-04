@@ -9,8 +9,8 @@ compatibility_date = "2025-11-01"
 # to the API's own domain is an ordinary request and not a shortcut inside Cloudflare's network.
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 routes = [
-  { pattern = "carvo.co.ke", custom_domain = true },
-  { pattern = "www.carvo.co.ke", custom_domain = true },
+  { pattern = "fikahire.com", custom_domain = true },
+  { pattern = "www.fikahire.com", custom_domain = true },
 ]
 
 [assets]
@@ -46,4 +46,4 @@ new_sqlite_classes = ["DOQueueHandler"]
 # Not secret, so it may sit here. The web server calls the API on this address, and the browser's /api calls are
 # passed on to it (see next.config.mjs).
 [vars]
-API_URL = "https://api.carvo.co.ke"
+API_URL = "https://api.fikahire.com"

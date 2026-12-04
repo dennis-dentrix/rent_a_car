@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   IDS,
@@ -10,6 +11,7 @@ import {
   signUpCustomer,
   withApi,
 } from './api-client.js'
+import { actAs } from './helpers.js'
 
 const db = withApi()
 
@@ -46,6 +48,35 @@ describe('a profile is created at sign-up', () => {
 
   it('requires a signed-in user', async () => {
     expect((await me(null)).status).toBe(401)
+  })
+})
+
+describe('accepting the terms at sign-up', () => {
+  const signUpWith = async (metadata) => {
+    const id = randomUUID()
+    await db.query('insert into auth.users (id, email, raw_user_meta_data) values ($1, $2, $3)', [
+      id,
+      `trigger-terms-${id}@example.test`,
+      metadata,
+    ])
+    return id
+  }
+  const seenBy = async (userId, owner) => {
+    await db.query('begin')
+    await actAs(db, userId)
+    const { rows } = await db.query(
+      'select terms_version from terms_acceptances where profile_id = $1',
+      [owner],
+    )
+    await db.query('rollback')
+    return rows
+  }
+
+  it('keeps the version, readable by that person and not by another', async () => {
+    const mine = await signUpWith({ terms_version: '2026-12-03' })
+    const theirs = await signUpWith({})
+    expect(await seenBy(mine, mine)).toEqual([{ terms_version: '2026-12-03' }])
+    expect(await seenBy(theirs, mine)).toEqual([])
   })
 })
 

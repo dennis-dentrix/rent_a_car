@@ -1,3 +1,4 @@
+import { HANDOVER_TYPES } from '@fika/shared'
 import Link from 'next/link'
 import Button from '@/components/Button'
 import Panel from '@/components/Panel'
@@ -5,6 +6,7 @@ import PanelList from '@/components/PanelList'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
 import { consoleGet } from '@/lib/console'
+import { areReportsComplete } from '@/lib/hire'
 
 const text = copy.inspections.forBooking
 
@@ -30,7 +32,7 @@ export default async function BookingInspections({ bookingId, token }) {
   const { data, error } = await consoleGet(`/operator/bookings/${bookingId}/inspections`, token)
   const reports = data ?? []
   return (
-    <Panel isCollapsible title={text.title} hint={text.hint}>
+    <Panel isCollapsible isDone={areReportsComplete(reports)} title={text.title} hint={text.hint}>
       <PanelList error={error} isEmpty={reports.length === 0} empty={text.none}>
         {reports.map((report) => (
           <li key={report.id} className="flex items-center justify-between gap-3 py-2">
@@ -47,7 +49,7 @@ export default async function BookingInspections({ bookingId, token }) {
         ))}
       </PanelList>
       <div className="mt-4 flex flex-wrap gap-3">
-        {['pickup', 'return'].map((type) => (
+        {HANDOVER_TYPES.map((type) => (
           <RecordButton
             key={type}
             bookingId={bookingId}

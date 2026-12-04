@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { formatFullDate } from '@carvo/shared'
+import { formatFullDate } from '@fika/shared'
 import AdminCardList from '@/components/AdminCardList'
 import AdminDecision from '@/components/AdminDecision'
 import AdminPage from '@/components/AdminPage'

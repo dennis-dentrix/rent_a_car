@@ -82,7 +82,7 @@ function Footer({ count }) {
         <CarFront size={20} className="text-label-2" aria-hidden="true" />
         {text.cars(count)}
       </span>
-      <span className="inline-flex min-h-compact items-center gap-1.5 rounded-pill bg-accent-subtle px-4 text-callout font-semibold text-primary">
+      <span className="inline-flex min-h-compact items-center gap-1.5 rounded-pill bg-accent-subtle px-4 text-callout font-semibold text-accent">
         {text.view}
         <ArrowRight size={16} aria-hidden="true" />
       </span>

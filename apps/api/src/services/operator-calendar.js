@@ -1,4 +1,4 @@
-import { nairobiDayRange } from '@carvo/shared'
+import { nairobiDayRange } from '@fika/shared'
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { HOLDING_STATUSES } from '../domain/booking-status.js'

@@ -13,6 +13,7 @@ const signUp = {
   email: 'amina@example.com',
   password: 'longenough1',
   confirm_password: 'longenough1',
+  accept_terms: true,
 }
 
 describe('the sign-in forms', () => {
@@ -34,6 +35,7 @@ describe('the sign-in forms', () => {
     ],
     ['a one-letter name', { ...signUp, full_name: 'A' }, 'full_name'],
     ['an address with no @', { ...signUp, email: 'amina.example.com' }, 'email'],
+    ['terms not accepted', { ...signUp, accept_terms: false }, 'accept_terms'],
   ])('refuses %s, naming the field', (_name, input, field) => {
     const result = signUpSchema.safeParse(input)
     expect(result.error?.issues[0].path).toEqual([field])

@@ -1,4 +1,6 @@
 // The rental company's console: what its pages say.
+import { brand } from '@fika/shared/brand'
+
 export const operatorConsole = {
   meta: { title: 'Console' },
   handover: {
@@ -104,13 +106,13 @@ export const operatorConsole = {
     },
     places: {
       title: 'Your own places',
-      subtitle: 'Airstrips and pick-up places that are not on Carvo’s list. Only you see these.',
+      subtitle: `Airstrips and pick-up places that are not on ${brand.name}’s list. Only you see these.`,
     },
     company: {
       title: 'Company',
-      subtitle: 'The details Carvo and renters see. Status and plan are set by Carvo.',
+      subtitle: `The details ${brand.name} and renters see. Status and plan are set by ${brand.name}.`,
       missing: (names) =>
-        `Add your ${names}. Your rental agreements are headed with these, and Carvo needs them to approve you.`,
+        `Add your ${names}. Your rental agreements are headed with these, and ${brand.name} needs them to approve you.`,
       fields: {
         business_name: 'Company name',
         registration_number: 'Registration number',

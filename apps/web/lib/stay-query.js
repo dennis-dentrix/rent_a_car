@@ -1,4 +1,4 @@
-import { nairobiDayBounds } from '@carvo/shared'
+import { nairobiDayBounds } from '@fika/shared'
 import { DEFAULT_PICKUP_TIME, END_OF_DAY, TIME_VALUES } from '@/lib/stay-times'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/

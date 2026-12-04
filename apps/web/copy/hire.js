@@ -40,6 +40,18 @@ export const hire = {
       no: 'No, keep booking',
     },
   },
+  dates: {
+    title: 'Change the dates',
+    hint: 'When the renter asks. Once only, and not close to pickup.',
+    pickup: 'New pickup',
+    return: 'New return',
+    price: 'See the new price',
+    total: (amount) => `New total: ${amount}`,
+    deposit: (amount) => `Refundable security deposit: ${amount}`,
+    apply: 'Change the booking',
+    changed: 'Dates changed. The renter is told, and signs the agreement again.',
+    used: 'These dates have already been changed.',
+  },
   documents: {
     title: 'Renter’s ID and licence',
     hint: 'Every time you open a file, who and why is recorded.',

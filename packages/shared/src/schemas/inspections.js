@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MIN_INSPECTION_PHOTOS } from '../constants.js'
+import { HANDOVER_TYPES, MIN_INSPECTION_PHOTOS } from '../constants.js'
 import { inspectionPurpose } from '../file-purposes.js'
 import { fileDeclaration, fileTypeMatchesPurpose } from './common.js'
 
@@ -18,7 +18,7 @@ const fileSchema = z
 
 export const createInspectionSchema = z.strictObject({
   booking_id: z.uuid(),
-  type: z.enum(['pickup', 'return']),
+  type: z.enum(HANDOVER_TYPES),
   fuel_level: z.enum(FUEL_LEVELS),
   mileage_km: z.number().int().min(0),
   condition_notes: z.string().trim().min(1).max(2000).optional(),

@@ -138,7 +138,7 @@ describe('the evidence of a signature', () => {
     const customerView = (await read(id)).signature
     const staffView = (await staff('GET', `/staff/bookings/${id}/agreement`)).body.data.signature
     expect(customerView).not.toHaveProperty('ip_address')
-    expect(staffView).toMatchObject({ terms_sha256, terms_version: '2026-12-draft-3' })
+    expect(staffView).toMatchObject({ terms_sha256, terms_version: '2026-12-draft-4' })
     expect(staffView.ip_address).toBeTruthy()
     const { rows } = await db.query('select snapshot from agreement_signatures')
     expect(rows[0].snapshot.booking.reference).toMatch(/^BK-/)

@@ -29,7 +29,7 @@ function Signed({ bookingId, signed }) {
 export default async function AgreementPanel({ bookingId, token }) {
   const { data, error } = await consoleGet(`/operator/bookings/${bookingId}/agreement`, token)
   return (
-    <Panel isCollapsible title={text.title}>
+    <Panel isCollapsible isDone={Boolean(data)} title={text.title}>
       {error && <Alert tone="error" title={copy.admin.loadError} />}
       {!error && data && <Signed bookingId={bookingId} signed={data} />}
       {!error && !data && <p className="text-body text-label-2">{text.notSigned}</p>}

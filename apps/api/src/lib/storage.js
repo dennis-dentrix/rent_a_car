@@ -8,7 +8,7 @@ import {
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { randomUUID } from 'node:crypto'
-import { allowsContentType } from '@carvo/shared'
+import { allowsContentType } from '@fika/shared'
 import { AppError } from './errors.js'
 import { logger } from './logger.js'
 import { SNIFF_BYTES, detectContentType } from './file-sniff.js'

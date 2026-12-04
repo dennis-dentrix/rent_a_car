@@ -25,7 +25,7 @@ function Stacked({ value }) {
         )}
       </span>
       {value.code && (
-        <span className="num w-max rounded-control bg-accent-subtle px-2 text-meta font-bold tracking-wide text-primary">
+        <span className="num w-max rounded-control bg-accent-subtle px-2 text-meta font-bold tracking-wide text-accent">
           {value.code}
         </span>
       )}

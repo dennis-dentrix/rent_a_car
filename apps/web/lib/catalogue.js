@@ -8,7 +8,7 @@ import {
   locationListResponseSchema,
   ratesResponseSchema,
   reviewListResponseSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { allPages } from '@/lib/all-pages'
 import { apiGet } from '@/lib/api'
 import { listedTypes, shownTypes } from '@/lib/live-cars'

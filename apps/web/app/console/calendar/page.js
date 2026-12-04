@@ -1,4 +1,4 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import AdminPage from '@/components/AdminPage'
 import BlockForm from '@/components/BlockForm'
 import BlockList from '@/components/BlockList'

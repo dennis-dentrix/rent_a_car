@@ -1,4 +1,4 @@
-import { CANCEL_REASONS, formatShortDate } from '@carvo/shared'
+import { CANCEL_REASONS, formatShortDate } from '@fika/shared'
 import DataTable from '@/components/DataTable'
 import InsetList from '@/components/InsetList'
 import Panel from '@/components/Panel'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { DOCUMENT_CONTENT_TYPES, MAX_DOCUMENT_FILES } from '@carvo/shared'
+import { DOCUMENT_CONTENT_TYPES, MAX_DOCUMENT_FILES } from '@fika/shared'
 import Button from '@/components/Button'
 import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'

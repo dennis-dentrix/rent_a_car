@@ -11,7 +11,8 @@ import {
   resetPasswordSchema,
   signInSchema,
   signUpSchema,
-} from '@carvo/shared'
+  TERMS_VERSION,
+} from '@fika/shared'
 import { copy } from '@/copy/en'
 import { apiGet, apiSend } from '@/lib/api'
 import {
@@ -102,17 +103,19 @@ async function finishSignUp(session, user, next) {
  */
 async function submitSignUp(formData, { schema, names, extra = {} }) {
   const values = Object.fromEntries(names.map((name) => [name, field(formData, name)]))
+  values.accept_terms = formData.get('accept_terms') === 'on'
   const input = schema.safeParse({
     ...values,
     password: field(formData, 'password'),
     confirm_password: field(formData, 'confirm_password'),
   })
   if (!input.success) return { errors: fieldErrors(input.error), values }
-  const { password, confirm_password: _same, email, ...details } = input.data
+  const { password, confirm_password: _same, accept_terms: _yes, email, ...details } = input.data
   const { data, error } = await anonAuthClient().auth.signUp({
     email,
     password,
-    options: { data: { ...details, ...extra } },
+    // The database records the version accepted, with its own time.
+    options: { data: { ...details, ...extra, terms_version: TERMS_VERSION } },
   })
   if (error) return { error: authProblem(error), values }
   if (!data.session) return goToCodePage(email, formData)

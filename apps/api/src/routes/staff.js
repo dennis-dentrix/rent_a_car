@@ -15,7 +15,7 @@ import {
   staffBookingsQuerySchema,
   updateBookingStatusSchema,
   moderateReviewSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import {

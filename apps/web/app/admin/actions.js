@@ -7,7 +7,7 @@ import {
   reviewDocumentSchema,
   updateBookingStatusSchema,
   updateStaffSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { copy } from '@/copy/en'
 import { adminSend } from '@/lib/admin-send'
 

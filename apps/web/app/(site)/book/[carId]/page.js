@@ -30,6 +30,9 @@ const knownDetails = (profile, query) => ({
   full_name: profile.full_name,
   phone: profile.phone,
   date_of_birth: profile.date_of_birth,
+  home_address: profile.home_address,
+  emergency_name: profile.emergency_name,
+  emergency_phone: profile.emergency_phone,
   pickup_place: query.pickup,
   destination: query.dropoff,
 })

@@ -1,5 +1,5 @@
 {
-  "name": "@carvo/web",
+  "name": "@fika/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,7 @@
     "deploy:production": "npm run build:production && npm run release:production"
   },
   "dependencies": {
-    "@carvo/shared": "0.1.0",
+    "@fika/shared": "0.1.0",
     "@opennextjs/cloudflare": "1.20.18",
     "@supabase/supabase-js": "2.119.0",
     "next": "16.4.6",

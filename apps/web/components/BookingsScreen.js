@@ -1,4 +1,4 @@
-import { BOOKING_STATUSES } from '@carvo/shared'
+import { BOOKING_STATUSES } from '@fika/shared'
 import AdminBookingList from '@/components/AdminBookingList'
 import AdminFilters from '@/components/AdminFilters'
 import AdminMoreLink from '@/components/AdminMoreLink'

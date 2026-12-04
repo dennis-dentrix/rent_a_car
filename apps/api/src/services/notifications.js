@@ -7,7 +7,8 @@ import { retryDelayMinutes } from './notification-retry.js'
 
 const BATCH_SIZE = 25
 const BOOKING_COLUMNS =
-  'reference, start_at, end_at, total_kes, deposit_kes, refund_due_kes, status, hold_expires_at'
+  'reference, start_at, end_at, total_kes, deposit_kes, refund_due_kes, status, hold_expires_at, ' +
+  'security_deposit_kes'
 
 /** The bookings that a batch of notifications is about, as a Map of booking id to booking. One query for the batch. */
 async function loadBookings(admin, notifications) {

@@ -1,4 +1,4 @@
-import { bookingListResponseSchema } from '@carvo/shared'
+import { bookingListResponseSchema } from '@fika/shared'
 import { redirect } from 'next/navigation'
 import { apiGet } from '@/lib/api'
 import { homeFor } from '@/lib/auth/roles'

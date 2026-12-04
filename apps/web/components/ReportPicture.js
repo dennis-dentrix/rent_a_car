@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { PICTURE_REPORT_REASONS } from '@carvo/shared'
+import { PICTURE_REPORT_REASONS } from '@fika/shared'
 import { reportPictureAction } from '@/app/(site)/report-actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'

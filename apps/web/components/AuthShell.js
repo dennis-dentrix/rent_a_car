@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import ArcBackdrop from '@/components/ArcBackdrop'
 import Logo from '@/components/Logo'
 import { copy } from '@/copy/en'

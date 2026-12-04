@@ -1,4 +1,4 @@
-import { orderedChecks } from '@carvo/shared'
+import { orderedChecks } from '@fika/shared'
 import { describe, expect, it } from 'vitest'
 import {
   buildCorrection,

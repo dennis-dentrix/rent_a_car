@@ -2,26 +2,26 @@
 // in it match what the system does today, but the legal wording, the controller registration, and the retention
 // periods are for the lawyer and the owner. When a fact in the system changes (a new provider, a payment method, a new
 // kind of data), change it here first. Same shape as a guide section: id, heading, paragraphs, optional items.
+import { brand } from '@fika/shared/brand'
+
 export const privacy = {
   path: '/privacy',
   crumb: 'Privacy policy',
   title: 'Privacy policy',
   updated: 'Last updated 3 December 2026',
   contents: 'In this policy',
-  intro:
-    'This policy explains what personal information Carvo collects, why, who sees it, and the choices you have. It covers this website and everything you do on it: asking about a car, booking, signing in, and uploading documents.',
+  intro: `This policy explains what personal information ${brand.name} collects, why, who sees it, and the choices you have. It covers this website and everything you do on it: asking about a car, booking, signing in, and uploading documents.`,
   meta: {
     title: 'Privacy policy',
-    description:
-      'What personal information Carvo collects, why we use it, who sees it, how long we keep it, and your rights under the Data Protection Act, 2019.',
+    description: `What personal information ${brand.name} collects, why we use it, who sees it, how long we keep it, and your rights under the Data Protection Act, 2019.`,
   },
   sections: [
     {
       id: 'who-we-are',
       heading: 'Who we are',
       paragraphs: [
-        "Carvo is run by Dirant Technologies. We decide how and why your personal information is used, which makes us the data controller under Kenya's Data Protection Act, 2019.",
-        'Carvo is a marketplace. The cars belong to rental companies, and when you ask to hire a car we pass the rental company what it needs to serve you. The rental company is responsible for how it uses that information for your rental.',
+        `${brand.name} is run by Dirant Technologies. We decide how and why your personal information is used, which makes us the data controller under Kenya's Data Protection Act, 2019.`,
+        `${brand.name} is a marketplace. The cars belong to rental companies, and when you ask to hire a car we pass the rental company what it needs to serve you. The rental company is responsible for how it uses that information for your rental.`,
       ],
     },
     {
@@ -32,6 +32,8 @@ export const privacy = {
       ],
       items: [
         'Your account: your name, email address, and phone number, written with the country code. Your password is stored in protected form by our sign-in service, so we cannot read it.',
+        'Which version of the terms and conditions you accepted when you created your account, and when.',
+        'When you book a car: your date of birth, where you live, and the name and phone number of someone to call for you. Tell that person you have named them.',
         'Your requests: the car type, dates, and pick-up and drop-off places you type, and any message you send us.',
         'Your documents: a photo or scan of your ID or passport and your driving licence, when a booking needs them.',
         'Your signature: when you sign a rental agreement online, your typed name, your drawn signature if you add one, and the time and network address of your device.',
@@ -91,7 +93,7 @@ export const privacy = {
         'We do not sell your personal information. These are the people and services that handle it:',
       ],
       items: [
-        'The rental company for your booking sees the details it needs, such as your name, contact details, and dates.',
+        'The rental company for your booking sees the details it needs, such as your name, contact details, and dates. Once the hire is agreed it also sees your date of birth, home address, and emergency contact.',
         'Our staff see what they need to run bookings and to help you.',
         'Supabase hosts our database and sign-in service, with servers in Ireland.',
         'Cloudflare delivers the site, stores uploaded files, and resizes pictures.',
@@ -161,7 +163,7 @@ export const privacy = {
       id: 'age',
       heading: 'Age',
       paragraphs: [
-        'Renters must be at least 21 years old. Carvo is not meant for children, and we do not knowingly collect information from them.',
+        `Renters must be at least 21 years old. ${brand.name} is not meant for children, and we do not knowingly collect information from them.`,
       ],
     },
     {

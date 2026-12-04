@@ -1,4 +1,4 @@
-import { missingCompanyDetails } from '@carvo/shared'
+import { missingCompanyDetails } from '@fika/shared'
 import AdminPage from '@/components/AdminPage'
 import Alert from '@/components/Alert'
 import CompanyPin from '@/components/CompanyPin'

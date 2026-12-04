@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import AdminAttention from '@/components/AdminAttention'
 import AdminAuditList from '@/components/AdminAuditList'
 import AdminBookingList from '@/components/AdminBookingList'

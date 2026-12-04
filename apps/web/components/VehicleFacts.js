@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import CarRate from '@/components/CarRate'
 import Fact from '@/components/Fact'
 import Panel from '@/components/Panel'

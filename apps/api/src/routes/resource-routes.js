@@ -1,4 +1,4 @@
-import { listQuerySchema } from '@carvo/shared'
+import { listQuerySchema } from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { createResource, getResource, listResource, updateResource } from '../services/resources.js'

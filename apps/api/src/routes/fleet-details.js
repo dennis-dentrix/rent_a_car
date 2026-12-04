@@ -7,7 +7,7 @@ import {
   listQuerySchema,
   removeVehiclePhotoSchema,
   updateTrackerSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { handle } from '../middleware/respond.js'
 import { addReading, listReadings } from '../services/odometer.js'
 import { createAgreement } from '../services/owners.js'

@@ -108,7 +108,7 @@ Built (24 November 2026): `/admin` (what needs the admin, today's movement, late
 
 ## 7a. Operator console routes (`/console`)
 
-Built (24 November 2026, `operator-console.md`): `/console` (review status, what is left to set up, today's movement), `/console/bookings` and `/console/bookings/{id}` (read-only), `/console/fleet` and `/console/fleet/{id}` (vehicles, trackers, owner agreements), `/console/owners`, `/console/classes` (Carvo's list plus the company's own), `/console/rates`, `/console/places` (airports and airstrips served, and its own places), `/console/services`, `/console/company`, and `/console/menu` (the phone's list). A side rail with Run, Fleet, Pricing and Setup groups from tablet up; four tabs on phones, the last opening `/console/menu`.
+Built (24 November 2026, `operator-console.md`): `/console` (review status, what is left to set up, today's movement), `/console/bookings` and `/console/bookings/{id}` (read-only), `/console/fleet` and `/console/fleet/{id}` (vehicles, trackers, owner agreements), `/console/owners`, `/console/classes` (Fika's list plus the company's own), `/console/rates`, `/console/places` (airports and airstrips served, and its own places), `/console/services`, `/console/company`, and `/console/menu` (the phone's list). A side rail with Run, Fleet, Pricing and Setup groups from tablet up; four tabs on phones, the last opening `/console/menu`.
 
 ## 8. Navigation by device
 

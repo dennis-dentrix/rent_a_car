@@ -1,4 +1,4 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import { removeBlockAction } from '@/app/console/calendar-actions'
 import AdminDecision from '@/components/AdminDecision'
 import PanelList from '@/components/PanelList'

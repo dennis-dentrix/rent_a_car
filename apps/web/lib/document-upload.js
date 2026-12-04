@@ -1,4 +1,4 @@
-import { DOCUMENT_CONTENT_TYPES, MAX_FILE_BYTES } from '@carvo/shared'
+import { DOCUMENT_CONTENT_TYPES, MAX_FILE_BYTES } from '@fika/shared'
 import { completeDocumentAction, requestDocumentAction } from '@/app/(site)/account/actions'
 import { sendToLink } from '@/lib/upload'
 

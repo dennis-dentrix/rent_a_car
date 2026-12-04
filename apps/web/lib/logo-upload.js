@@ -1,4 +1,4 @@
-import { MAX_AVATAR_BYTES } from '@carvo/shared'
+import { MAX_AVATAR_BYTES } from '@fika/shared'
 import { requestLogoUploadAction, setLogoAction } from '@/app/console/actions'
 import { uploadPicture } from '@/lib/upload'
 

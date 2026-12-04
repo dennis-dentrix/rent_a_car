@@ -1,4 +1,4 @@
-import { nairobiDayRange } from '@carvo/shared'
+import { nairobiDayRange } from '@fika/shared'
 import { nextStatuses } from '../domain/booking-status.js'
 import { listPage } from '../lib/pagination.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
@@ -33,8 +33,11 @@ export async function listStaffBookings({ db }, { status, date, handover_type, l
   return { ...page, data: page.data.map(toStaffSummary) }
 }
 
-// One booking also carries the renter's date of birth, which the company checks against their ID.
-const WITH_ID_DETAILS = WITH_PEOPLE.replace('phone, email)', 'phone, email, date_of_birth)')
+// One booking also carries what the company checks the renter by: date of birth, address, and an emergency contact.
+const WITH_ID_DETAILS = WITH_PEOPLE.replace(
+  'phone, email)',
+  'phone, email, date_of_birth, home_address, emergency_name, emergency_phone)',
+)
 
 const deliveryDriver = (db, bookingId) =>
   db.from('deliveries').select('driver:drivers(id, name, phone)').eq('booking_id', bookingId)

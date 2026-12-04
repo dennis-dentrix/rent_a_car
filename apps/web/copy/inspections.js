@@ -1,4 +1,4 @@
-import { INSPECTION_CHECK_LABELS } from '@carvo/shared'
+import { INSPECTION_CHECK_LABELS } from '@fika/shared'
 
 // Handover inspections: recording one, reading the report, and signing it.
 export const inspections = {

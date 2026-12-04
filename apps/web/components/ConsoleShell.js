@@ -7,7 +7,7 @@ import SideNav from '@/components/SideNav'
 import SignOutForm from '@/components/SignOutForm'
 import TabBar from '@/components/TabBar'
 import ThemeToggle from '@/components/ThemeToggle'
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import { copy } from '@/copy/en'
 
 function Brand({ href, area }) {

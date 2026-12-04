@@ -1,7 +1,7 @@
-import { ARC_PATH, DOT, GRID } from '@/lib/logo-geometry'
+import { DOT, GRID, MARK_PATH } from '@/lib/logo-geometry'
 import { cx } from '@/lib/cx'
 
-// Behind a panel the mark is drawn finer than the logo itself: a thin arc and a small dot, so it reads as a
+// Behind a panel the mark is drawn finer than the logo itself: a thin stroke and a small dot, so it reads as a
 // quiet watermark and never competes with the text.
 const BACKDROP_STROKE = 2.2
 const BACKDROP_DOT = DOT.r * 0.5
@@ -29,7 +29,7 @@ function Ring({ delay }) {
 }
 
 /**
- * The logo's arc and arrival dot, drawn large behind a navy panel. The arc draws itself once and then the dot sends
+ * The logo's stroke and arrival dot, drawn large behind a navy panel. The stroke draws itself once and then the dot sends
  * out slow rings: a quiet sign that a ride is on its way. `className` places it and sets its width.
  */
 export default function ArcBackdrop({ className }) {
@@ -43,7 +43,7 @@ export default function ArcBackdrop({ className }) {
           focusable="false"
         >
           <path
-            d={ARC_PATH}
+            d={MARK_PATH}
             pathLength="1"
             stroke="currentColor"
             strokeWidth={BACKDROP_STROKE}

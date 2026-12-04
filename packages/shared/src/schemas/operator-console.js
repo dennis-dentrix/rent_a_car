@@ -27,7 +27,7 @@ export const updateOperatorPlaceSchema = updateSchemaFrom(placeFields, {
 /** An owner is recorded with contact details only; the private ID and payout details are not collected here. */
 export const createOperatorOwnerSchema = createOwnerSchema.omit({ private: true })
 
-/** Switch one of Carvo's airports or airstrips on or off for this company. */
+/** Switch one of the platform's airports or airstrips on or off for this company. */
 export const setPlaceServedSchema = z.strictObject({ is_served: z.boolean() })
 
 /** A company's own contact and registration details. Its status and plan are the admin's. */

@@ -11,7 +11,7 @@ import {
   vehicleFacetsQuerySchema,
   vehicleQuerySchema,
   vehiclesQuerySchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { publicCache } from '../middleware/cache.js'
 import { handle } from '../middleware/respond.js'

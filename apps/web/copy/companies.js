@@ -1,5 +1,6 @@
-// Company pages. Each statement is something the page shows: no claims about a company beyond that Carvo approved it
-// and what it lists.
+// Company pages. Each statement is something the page shows: no claims about a company beyond that the platform
+// approved it and what it lists.
+import { brand } from '@fika/shared/brand'
 import { liveCars } from './live-cars.js'
 
 const carCount = (count) => (count === 1 ? '1 car' : `${count} cars`)
@@ -9,11 +10,10 @@ export const companies = {
   crumb: 'Rental companies',
   meta: {
     title: 'Car rental companies in Kenya',
-    description:
-      'The rental companies Carvo has approved, and how many cars each one lists. Open a company to see its cars and their daily prices.',
+    description: `The rental companies ${brand.name} has approved, and how many cars each one lists. Open a company to see its cars and their daily prices.`,
   },
   title: 'Rental companies',
-  subtitle: 'Each company here is approved by Carvo and lists at least one car.',
+  subtitle: `Each company here is approved by ${brand.name} and lists at least one car.`,
   soon: {
     ...liveCars.moreSoon,
     title: 'Rental companies are joining',
@@ -33,9 +33,9 @@ export const companies = {
   page: {
     title: (name) => `${name}: car hire in Kenya`,
     description: (name, count) =>
-      `See the ${carCount(count)} ${name} lists on Carvo, with the daily price. Choose your dates to see the total before you book.`,
+      `See the ${carCount(count)} ${name} lists on ${brand.name}, with the daily price. Choose your dates to see the total before you book.`,
     summary: (name, count) =>
-      `${name} is a rental company approved by Carvo. It lists ${carCount(count)}.`,
+      `${name} is a rental company approved by ${brand.name}. It lists ${carCount(count)}.`,
     aboutTitle: (name) => `About ${name}`,
     servicesTitle: 'What it offers',
     logoAlt: (name) => `${name} logo`,

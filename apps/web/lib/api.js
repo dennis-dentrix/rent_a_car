@@ -1,4 +1,4 @@
-import { logger } from '@carvo/shared/logger'
+import { logger } from '@fika/shared/logger'
 
 // The web app reads data from the API only, never from the database. Server-side only.
 const API_URL = process.env.API_URL ?? 'http://localhost:4000'

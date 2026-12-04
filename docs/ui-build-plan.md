@@ -1,10 +1,10 @@
-# UI Build Plan (Carvo web app)
+# UI Build Plan (Fika web app)
 
 **Source designs:** ten Stitch screens and `DESIGN.md` in `Desktop/Car-rental/stitch_carvo_brand_and_ui_design`. They are a visual reference to adapt, not a spec. Tokens, logo, and mobile patterns: `design-system.md`. Components: `ui-component-library.md`. Business rules: `product-pack.md` §25, then §24, §23. Routes: `information-architecture.md`.
 
 **Starting point (23 November 2026):** `apps/web` was reset to the base Next.js skeleton. The earlier build used the wrong colours and design system and is discarded.
 
-**Positioning (owner):** Carvo is for everyone who needs a car: a Demio for a weekend, a family SUV for a month, a van for an event, or a car with a driver for an airport run. Any approved operator can list any vehicle. Short and long stays get equal weight (weekly, monthly, and longer through the discount rules in `docs/CLAUDE.md` §3). The designs lean on executive, diplomatic, and VIP language; all of it is rewritten to a plain, welcoming tone.
+**Positioning (owner):** Fika is for everyone who needs a car: a Demio for a weekend, a family SUV for a month, a van for an event, or a car with a driver for an airport run. Any approved operator can list any vehicle. Short and long stays get equal weight (weekly, monthly, and longer through the discount rules in `docs/CLAUDE.md` §3). The designs lean on executive, diplomatic, and VIP language; all of it is rewritten to a plain, welcoming tone.
 
 ## 1. Where the designs and the product disagree
 
@@ -22,7 +22,7 @@ Where a design conflicts with our rulings, the rulings win.
 | WhatsApp as the main CTA                                        | Allowed as contact; guests submit an enquiry (§24.6)                                | WhatsApp is secondary; the primary action is the enquiry or request                                                         |
 | Plus Jakarta Sans (PRD), Inter (`DESIGN.md`)                    | Nunito Sans, owner ruling                                                           | Nunito Sans only                                                                                                            |
 | Nav: Explore Fleet, Chauffeur, Airport Transfer, B2B Corporate  | B2B deferred                                                                        | Cars, Airport transfers, Chauffeur, How it works                                                                            |
-| Executive, VIP, diplomatic wording; 4x4, S-Class, Alphard fleet | Carvo serves all renters and operators                                              | Classes run from economy and compact (Demio, Vitz, Note) through sedans, SUVs, vans, pickups, premium                       |
+| Executive, VIP, diplomatic wording; 4x4, S-Class, Alphard fleet | Fika serves all renters and operators                                              | Classes run from economy and compact (Demio, Vitz, Note) through sedans, SUVs, vans, pickups, premium                       |
 | Fixed hubs (JKIA VIP, Gigiri, Karen)                            | Locations come from the `locations` table                                           | Pickup choices read from the API                                                                                            |
 | Daily rate and "3 days" framing                                 | Weekly, monthly, longer discounts are rules (§3)                                    | Per-day price plus a "weekly and monthly rates" line; the quote shows the named discount                                    |
 
@@ -45,7 +45,7 @@ The PRD in the design folder is a design-tool brief. It does not replace `prd.md
 ### Phase 0: Foundation
 
 1. **Tokens.** Light and dark colour set, Nunito Sans via `next/font`, type scale, spacing, radius, elevation, motion, z-index. `brand.js` holds the accent, dark accent, and mark colour; the Tailwind config and `styles/tokens` read from it. Raw-colour lint rule.
-2. **Logo.** The SVG set in `design-system.md` §8: mark, favicon variant without the dot (checked at 16 px), single-colour, wordmark, app icon.
+2. **Logo.** The SVG set in `design-system.md` §8: mark, favicon variant with a heavier stroke (checked at 16 px), single-colour, wordmark, app icon.
 3. **Shells.** Public (header, tab bar, footer), account, operator console (tab bar on phone, side rail on desktop), admin.
 4. **Core components,** in this order: `Button`, `Field` and `TextField`, `Chip`, `SegmentedControl`, `Badge` and `StatusBadge`, `Card`, `InsetList`, `Sheet`, `ActionSheet`, `Dialog`, `Toast`, `Alert`, `Skeleton`, `EmptyState`, `Price`, `QuoteBreakdown`, `DateRangePicker`, `Select`, `ProgressSteps`, `DataTable`.
 5. **`/dev/components`** page showing every state in light and dark at 360 and 1280 px, excluded from production.

@@ -3,7 +3,7 @@
 import { ChevronDown } from '@/components/icons'
 import Spinner from '@/components/Spinner'
 import { usePush } from '@/lib/use-push'
-import { VEHICLE_SORTS } from '@carvo/shared'
+import { VEHICLE_SORTS } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { withParams } from '@/lib/query'
 

@@ -3,6 +3,7 @@ import Alert from '@/components/Alert'
 import BookingHead from '@/components/BookingHead'
 import BookingFacts, { BookingTimeline } from '@/components/BookingFacts'
 import BookingInspections from '@/components/BookingInspections'
+import ChangeDates from '@/components/ChangeDates'
 import ConsoleJourney from '@/components/ConsoleJourney'
 import HireNextStep from '@/components/HireNextStep'
 import PaymentPanel from '@/components/PaymentPanel'
@@ -11,7 +12,7 @@ import RequestAnswer from '@/components/RequestAnswer'
 import { copy } from '@/copy/en'
 import { loadBooking } from '@/lib/booking-load'
 import { getOperatorClassNames, requireOperator } from '@/lib/console'
-import { showsDocuments } from '@/lib/hire'
+import { canChangeDates, showsDocuments } from '@/lib/hire'
 
 const text = copy.operatorConsole.bookings
 
@@ -38,6 +39,9 @@ export default async function ConsoleBookingPage({ params }) {
       <ConsoleJourney bookingId={id} startAt={booking.start_at} token={token} />
       <BookingInspections bookingId={id} token={token} />
       <PaymentPanel booking={booking} />
+      {canChangeDates(booking.status) && (
+        <ChangeDates bookingId={id} hasChanged={booking.date_changes > 0} />
+      )}
       <BookingTimeline events={booking.events} />
     </div>
   )

@@ -1,4 +1,4 @@
-import { tripResponseSchema } from '@carvo/shared'
+import { tripResponseSchema } from '@fika/shared'
 import { notFound } from 'next/navigation'
 import Alert from '@/components/Alert'
 import BackLink from '@/components/BackLink'

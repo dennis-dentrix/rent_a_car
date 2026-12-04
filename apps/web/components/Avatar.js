@@ -10,7 +10,7 @@ export default function Avatar({ name, src, size = 32, className }) {
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pill bg-accent-subtle font-semibold text-primary',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pill bg-accent-subtle font-semibold text-accent',
         initialsSize,
         className,
       )}

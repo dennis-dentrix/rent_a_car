@@ -1,14 +1,17 @@
 import {
   answerRequestSchema,
+  applyDatesSchema,
+  changeDatesSchema,
   documentAccessQuerySchema,
   recordPaymentSchema,
   reviewDocumentSchema,
   staffBookingsQuerySchema,
   updateBookingStatusSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { getCompanyAgreement, getCompanyAgreementPdf } from '../services/agreement-pack.js'
+import { applyCompanyDates, priceCompanyDates } from '../services/booking-changes.js'
 import {
   answerRequest,
   getCompanyBooking,
@@ -35,9 +38,22 @@ function mountAgreement(router) {
   })
 }
 
+// New dates the renter asked for by message: priced first, then applied.
+function mountDateChange(router) {
+  router.post(
+    '/bookings/:id/date-quote',
+    data((req) => priceCompanyDates(req.auth, req.params.id, changeDatesSchema.parse(req.body))),
+  )
+  router.post(
+    '/bookings/:id/dates',
+    data((req) => applyCompanyDates(req.auth, req.params.id, applyDatesSchema.parse(req.body))),
+  )
+}
+
 /** Running a hire, on the company's router (which has already checked the role). */
 export function mountHireActions(router) {
   mountAgreement(router)
+  mountDateChange(router)
   router.get(
     '/bookings',
     handle((req) => listCompanyBookings(req.auth, staffBookingsQuerySchema.parse(req.query))),

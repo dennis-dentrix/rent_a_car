@@ -2,7 +2,7 @@
 
 import { Check, Pencil, X } from '@/components/icons'
 import { useId, useState } from 'react'
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import { FIELD_CLASS } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

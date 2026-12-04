@@ -19,7 +19,11 @@ const FIXED_PAGES = [
   { url: absoluteUrl('/operators'), changeFrequency: 'monthly', priority: 0.7 },
   { url: absoluteUrl('/rental-companies'), changeFrequency: 'daily', priority: 0.8 },
   { url: absoluteUrl('/blog'), changeFrequency: 'weekly', priority: 0.7 },
-  { url: absoluteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.3 },
+  ...['/privacy', '/terms', '/fraud-warning'].map((path) => ({
+    url: absoluteUrl(path),
+    changeFrequency: 'yearly',
+    priority: 0.3,
+  })),
 ]
 
 export default async function sitemap() {

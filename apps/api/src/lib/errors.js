@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@carvo/shared'
+import { ERROR_CODES } from '@fika/shared'
 
 export class AppError extends Error {
   /**

@@ -1,7 +1,7 @@
 'use client'
 
 import { useFormAction } from '@/lib/use-form-action'
-import { HANDOVER_PAYMENT_METHODS } from '@carvo/shared'
+import { HANDOVER_PAYMENT_METHODS } from '@fika/shared'
 import { recordPaymentAction } from '@/app/console/hire-actions'
 import Alert from '@/components/Alert'
 import TextField from '@/components/Field'

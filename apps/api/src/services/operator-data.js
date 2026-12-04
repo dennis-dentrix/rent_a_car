@@ -6,7 +6,7 @@ import {
   updateOperatorPlaceSchema,
   updatePolicySchema,
   updateVehicleSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { resource } from './resources.js'
 import { VEHICLE_DETAIL_COLUMNS, getVehicle, liveVehicles } from './vehicles.js'
 

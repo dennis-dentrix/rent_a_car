@@ -32,6 +32,19 @@ function Parts({ car, hasChauffeur }) {
   )
 }
 
+// Held on top of the price, so it sits below the total and says when it is paid and returned.
+function Deposit({ kes }) {
+  if (!kes) return null
+  return (
+    <div className="rounded-card bg-bg-grouped px-3 py-2">
+      <Line label={text.securityDeposit}>
+        <Price kes={kes} className="align-baseline" />
+      </Line>
+      <p className="text-footnote text-label-2">{text.securityDepositNote}</p>
+    </div>
+  )
+}
+
 /** The price of the hire: what makes it up, then the total the server worked out for the chosen dates. */
 export default function PriceLines({ car, hasChauffeur }) {
   // The website and the API are deployed separately: a price the API does not send yet is left out.
@@ -49,6 +62,7 @@ export default function PriceLines({ car, hasChauffeur }) {
           )}
         </dd>
       </div>
+      <Deposit kes={car.security_deposit_kes} />
     </dl>
   )
 }

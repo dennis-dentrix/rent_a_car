@@ -3,7 +3,7 @@
 import { attempt } from '@/lib/attempt'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
-import { FUEL_LEVELS, MIN_INSPECTION_PHOTOS } from '@carvo/shared'
+import { FUEL_LEVELS, MIN_INSPECTION_PHOTOS } from '@fika/shared'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import ChecklistField from '@/components/ChecklistField'

@@ -17,7 +17,7 @@ export default function AgreementLinks({ bookingId, of }) {
         href={href}
         target="_blank"
         rel="noopener"
-        className={`${LOOK} bg-accent-subtle text-primary`}
+        className={`${LOOK} bg-accent-subtle text-accent`}
       >
         {text.open}
         <span className="sr-only"> {copy.consoleUi.newTab}</span>

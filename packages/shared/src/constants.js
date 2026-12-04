@@ -108,6 +108,9 @@ export const orderedChecks = (checklist = {}) => {
 }
 
 // How a renter pays the company at handover.
+/** A booking's two inspection reports, in the order they are made. */
+export const HANDOVER_TYPES = ['pickup', 'return']
+
 export const HANDOVER_PAYMENT_METHODS = ['cash', 'mpesa', 'bank']
 
 // Whether a booking of a car is confirmed at once, or waits for its company to accept it.
@@ -131,3 +134,9 @@ export const missingCompanyDetails = (company) =>
   Object.entries(COMPANY_LEGAL_FIELDS)
     .filter(([field]) => !company[field]?.trim())
     .map(([, name]) => name)
+
+/**
+ * The version of the terms and conditions a person accepts at sign-up: the date they last changed. Raise it when
+ * copy/terms.js changes, so each acceptance says which wording it was for.
+ */
+export const TERMS_VERSION = '2026-12-03'

@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import Panel from '@/components/Panel'
 import PaymentForm from '@/components/PaymentForm'
 import { copy } from '@/copy/en'
@@ -13,6 +13,7 @@ export default function PaymentPanel({ booking }) {
   return (
     <Panel
       isCollapsible
+      isDone={!isOpen}
       title={text.title}
       hint={text.paid(formatMoney(paid), formatMoney(booking.total_kes))}
     >

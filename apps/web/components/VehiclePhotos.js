@@ -4,7 +4,7 @@ import { attempt } from '@/lib/attempt'
 import Image from 'next/image'
 import { useState, useTransition } from 'react'
 import { ImagePlus, Trash2 } from '@/components/icons'
-import { MAX_VEHICLE_PHOTOS, MAX_VEHICLE_PHOTO_BYTES } from '@carvo/shared'
+import { MAX_VEHICLE_PHOTOS, MAX_VEHICLE_PHOTO_BYTES } from '@fika/shared'
 import {
   addPhotoAction,
   removePhotoAction,

@@ -83,7 +83,7 @@ The web app is the Worker `carvo-web`, built by `@opennextjs/cloudflare` from `a
 Deploying is a push to `main`; the build settings and build variables are in `docs/production-launch.md`, step 4.
 
 - Before the first deploy, create the R2 bucket `carvo-web-cache` (the page cache). The first deploy creates the custom domains, which needs the domain's DNS on Cloudflare.
-- To try the built Worker on this computer: `npm run preview -w @carvo/web` serves it on http://localhost:8787. It calls the production API unless `apps/web/.dev.vars` sets `API_URL=http://localhost:4000`.
+- To try the built Worker on this computer: `npm run preview -w @fika/web` serves it on http://localhost:8787. It calls the production API unless `apps/web/.dev.vars` sets `API_URL=http://localhost:4000`.
 - After a deploy, check the home page, `/api/v1/health`, a car photo (served through Cloudflare Images), sign in and out, and an enquiry. Request `/privacy` twice: the second answer carries `x-opennext-cache: HIT`.
 
 Good to know: the Worker is about 3.1 MiB compressed, and both that size and these pages need the paid plan (the free plan allows 10 ms of processor time a request). Pages and public answers that ask to `revalidate` are kept in R2 and refreshed in the background (`apps/web/open-next.config.js`); the home page, car search, and everything signed in are still built on each visit. The adapter calls Node middleware (`proxy.js`) experimental, so test sign-in and the currency cookie again after upgrading Next.js or the adapter.

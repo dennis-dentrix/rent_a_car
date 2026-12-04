@@ -32,6 +32,8 @@ import { blogCopy } from './blog/index.js'
 import { operators } from './operators.js'
 import { pictureReport } from './picture-reports.js'
 import { privacy } from './privacy.js'
+import { terms } from './terms.js'
+import { fraudWarning } from './fraud-warning.js'
 import { servicePages } from './service-pages.js'
 import { settings } from './settings.js'
 import { services } from './services.js'
@@ -72,6 +74,8 @@ export const copy = {
   operators,
   companies,
   privacy,
+  terms,
+  fraudWarning,
   pictureReport,
   classPage,
   services,
@@ -99,6 +103,7 @@ export const copy = {
   footer: {
     hire: 'Hire a car',
     help: 'Help and company',
+    legal: 'Legal and safety',
     descriptor: 'Cars from approved rental companies in Kenya.',
     nav: 'Footer',
     cars: 'All cars',
@@ -107,6 +112,8 @@ export const copy = {
     guides: 'Guides',
     companies: 'Rental companies',
     privacy: 'Privacy policy',
+    terms: 'Terms and conditions',
+    fraud: 'Fraud warning',
     maker: (company) => `A product of ${company}`,
   },
   status: {

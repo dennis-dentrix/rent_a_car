@@ -1,4 +1,4 @@
-import { money, reason, stay, when } from './notification-parts.js'
+import { money, reason, securityDeposit, stay, when } from './notification-parts.js'
 
 // Emails of the marketplace: requests to book, messages, and what a rental company is told. `isForCompany` sends the
 // reader to their console rather than a renter's account.
@@ -100,6 +100,7 @@ export const MARKETPLACE_TEMPLATES = {
       'A renter has booked your car.',
       stay(ctx),
       `Total: ${money(ctx.booking.total_kes)}, paid to you at pickup.`,
+      ...securityDeposit(ctx),
       'Check the renter’s ID and licence before the handover.',
     ],
   ),

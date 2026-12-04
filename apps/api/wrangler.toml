@@ -8,7 +8,7 @@ compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
 
 # One hosted environment: production. Testing is done on this computer against the local Supabase.
-routes = [{ pattern = "api.carvo.co.ke", custom_domain = true }]
+routes = [{ pattern = "api.fikahire.com", custom_domain = true }]
 
 # Run next to the Supabase database (Ireland), so a query takes milliseconds and not a long round trip.
 [placement]

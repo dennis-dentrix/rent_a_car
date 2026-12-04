@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { publishProblems, readingMinutes } from '@carvo/shared'
+import { publishProblems, readingMinutes } from '@fika/shared'
 import { AppError, fieldError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
 import { blogImageKey, createUploadUrl, publishPicture, removeStoredFiles } from '../lib/storage.js'

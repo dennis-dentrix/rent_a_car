@@ -56,6 +56,8 @@ export const passwordSchema = z
 
 const emailField = z.email('Enter a valid email address.')
 
+const acceptTerms = z.literal(true, { error: 'Tick the box to accept the terms.' })
+
 const passwordsMatch = [
   (value) => value.password === value.confirm_password,
   { path: ['confirm_password'], message: 'The two passwords do not match.' },
@@ -72,6 +74,7 @@ export const signUpSchema = z
     email: emailField,
     password: passwordSchema,
     confirm_password: z.string(),
+    accept_terms: acceptTerms,
   })
   .refine(...passwordsMatch)
 
@@ -108,6 +111,7 @@ export const operatorSignUpSchema = z
     email: emailField,
     password: passwordSchema,
     confirm_password: z.string(),
+    accept_terms: acceptTerms,
   })
   .refine(...passwordsMatch)
 

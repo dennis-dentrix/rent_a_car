@@ -1,4 +1,4 @@
-import { OVER_STATUSES } from '@carvo/shared'
+import { OVER_STATUSES } from '@fika/shared'
 import { z } from 'zod'
 import { AppError, fieldError } from '../lib/errors.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
@@ -48,21 +48,24 @@ async function prepareCustomer(db, userId, customer) {
     await db.from('profiles').select('id').eq('phone', customer.phone).neq('id', userId).limit(1),
   )
   if (taken.length > 0) throw fieldError('customer.phone', 'This phone number is already in use.')
-  unwrap(
-    await db
-      .from('profiles')
-      .update({ full_name: customer.full_name, phone: customer.phone })
-      .eq('id', userId),
-  )
+  const { company_id: _billing, email: _signIn, ...details } = customer
+  unwrap(await db.from('profiles').update(details).eq('id', userId))
+}
+
+// What the company needs to know of a renter before it lets them have a car.
+const CAR_DETAILS = {
+  date_of_birth: 'Enter your date of birth.',
+  home_address: 'Enter where you live.',
+  emergency_name: 'Name someone we can call for you.',
+  emergency_phone: 'Enter their phone number.',
 }
 
 // A particular car is confirmed at once or requested from its company; the database applies the age rule and saves
 // the trip details.
 function bookCar(db, userId, input) {
   const { quote_id: quoteId, customer, destination, pickup_place: pickup } = input
-  if (!customer.date_of_birth) {
-    throw fieldError('customer.date_of_birth', 'Enter your date of birth.')
-  }
+  const missing = Object.keys(CAR_DETAILS).find((name) => !customer[name])
+  if (missing) throw fieldError(`customer.${missing}`, CAR_DETAILS[missing])
   if (!destination) throw fieldError('destination', 'Say where you are going.')
   if (!pickup) throw fieldError('pickup_place', 'Say where you are renting from.')
   return db.rpc('book_car', {

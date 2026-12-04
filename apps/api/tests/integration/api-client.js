@@ -109,7 +109,14 @@ export const createBooking = (body, token = accounts.customer) =>
 export const createCarBooking = (quoteId, customer = {}) =>
   createBooking({
     quote_id: quoteId,
-    customer: { ...CUSTOMER, date_of_birth: '1990-05-01', ...customer },
+    customer: {
+      ...CUSTOMER,
+      date_of_birth: '1990-05-01',
+      home_address: 'Kileleshwa, Nairobi',
+      emergency_name: 'Test Relative',
+      emergency_phone: '+254700000009',
+      ...customer,
+    },
     destination: 'Naivasha',
     pickup_place: 'Nairobi',
   })
@@ -359,3 +366,15 @@ export const vehicle = (suffix) => ({
   chassis_number: `API-CHASSIS-${suffix}`,
   class_id: IDS.SEDAN,
 })
+
+// A car of the seeded rental company, with its own daily price. Test cleanup removes `API-` cars.
+export const SEED_FLEET = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'
+export async function insertPricedCar(db, dailyKes = 4000, plate = 'API-CAR1') {
+  const { rows } = await db.query(
+    `insert into vehicles (registration, chassis_number, class_id, operator_id, daily_rate_kes)
+     values ($4, $5, $1, $2, $3) returning id`,
+    [IDS.SEDAN, SEED_FLEET, dailyKes, plate, `API-CHASSIS-${plate}`],
+  )
+  return rows[0].id
+}
+export const quoteCar = (vehicle_id) => postQuote(officeQuote({ class_id: undefined, vehicle_id }))

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { MIN_INSPECTION_PHOTOS, PHOTOS_NEEDED, inspectionPurpose } from '@carvo/shared'
+import { MIN_INSPECTION_PHOTOS, PHOTOS_NEEDED, inspectionPurpose } from '@fika/shared'
 import { AppError, fieldError } from '../lib/errors.js'
 import {
   assertUploaded,

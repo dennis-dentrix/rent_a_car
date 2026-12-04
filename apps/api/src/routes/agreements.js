@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { signAgreementSchema } from '@carvo/shared'
+import { signAgreementSchema } from '@fika/shared'
 import { handle } from '../middleware/respond.js'
 import { getAgreement, getAgreementPdf, signAgreement } from '../services/agreements.js'
 

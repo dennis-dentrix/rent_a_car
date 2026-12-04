@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import DataTable from '@/components/DataTable'
 import StatusBadge from '@/components/StatusBadge'
 import { copy } from '@/copy/en'

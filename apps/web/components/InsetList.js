@@ -13,21 +13,24 @@ function Content({ item }) {
   return (
     <>
       {item.leading}
-      <span className="min-w-0 flex-1">
-        <span className="block text-cell font-semibold">{item.title}</span>
-        {item.detail && <span className="block text-meta text-label-2">{item.detail}</span>}
-        {item.preview && (
-          <span
-            className={cx(
-              'block truncate text-cell',
-              item.isUnread ? 'font-bold text-label' : 'text-label-2',
-            )}
-          >
-            {item.preview}
-          </span>
-        )}
+      {/* On a narrow row a wide status drops below the words instead of squeezing them. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="min-w-0 flex-[1_1_10rem]">
+          <span className="block text-cell font-semibold">{item.title}</span>
+          {item.detail && <span className="block text-meta text-label-2">{item.detail}</span>}
+          {item.preview && (
+            <span
+              className={cx(
+                'block truncate text-cell',
+                item.isUnread ? 'font-bold text-label' : 'text-label-2',
+              )}
+            >
+              {item.preview}
+            </span>
+          )}
+        </span>
+        {item.trailing}
       </span>
-      {item.trailing}
       {(item.href || item.onSelect) && <Chevron isLink={Boolean(item.href)} />}
     </>
   )

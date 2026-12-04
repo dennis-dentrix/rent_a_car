@@ -4,7 +4,7 @@
 
 ## Urgent: the staging site is failing
 
-During the audit `stage.carvo.co.ke` answered many pages with **500** or **503 "Worker exceeded resource limits"** (Cloudflare error 1102), including the home page, car pages, and `/car-hire`. Two car pages failed during the crawl, then most pages failed, and some were still failing about half an hour later. The crawl made about 55 requests, so it may have contributed.
+During the audit `stage.fikahire.com` answered many pages with **500** or **503 "Worker exceeded resource limits"** (Cloudflare error 1102), including the home page, car pages, and `/car-hire`. Two car pages failed during the crawl, then most pages failed, and some were still failing about half an hour later. The crawl made about 55 requests, so it may have contributed.
 
 - **Likely cause (not confirmed from Cloudflare's logs):** pages are rendered on every request, there is no page cache (`apps/web/open-next.config.js`), and the free Workers plan allows very little processing time per request. `docs/hosted-setup.md` already says production needs the paid plan.
 - **Effect:** a search engine that meets these errors crawls less and can drop pages. Fix this before anything below matters.
@@ -39,7 +39,7 @@ During the audit `stage.carvo.co.ke` answered many pages with **500** or **503 "
 
 1. **Staging errors:** choose the paid Workers plan, a page cache, or both.
 2. **Staging and the API are closed to search engines** in the code (owner, 1 December 2026): any `stage.` host and every API answer carry `X-Robots-Tag: noindex, nofollow`. It takes effect when deployed.
-3. **Production domain:** `carvo.co.ke` and `www.carvo.co.ke` did not answer.
+3. **Production domain:** `fikahire.com` and `www.fikahire.com` did not answer.
 4. **Search Console:** create the property, set the verification code, redeploy, submit the sitemap.
 5. **Cloudflare:** turn on "Always Use HTTPS".
 6. **Car addresses:** a readable address such as `/cars/suv/toyota-prado-nairobi` needs a stored name for each car, a database change, and redirects from the old addresses.

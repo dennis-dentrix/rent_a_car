@@ -1,5 +1,5 @@
 import { ImagePlus } from '@/components/icons'
-import { MIN_INSPECTION_PHOTOS } from '@carvo/shared'
+import { MIN_INSPECTION_PHOTOS } from '@fika/shared'
 import PhotoTile from '@/components/PhotoTile'
 import { copy } from '@/copy/en'
 

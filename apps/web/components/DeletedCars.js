@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { formatShortDate } from '@carvo/shared'
+import { formatShortDate } from '@fika/shared'
 import { restoreCarAction } from '@/app/admin/car-actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'

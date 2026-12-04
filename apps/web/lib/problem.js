@@ -1,4 +1,4 @@
-import { ERROR_CODES } from '@carvo/shared'
+import { ERROR_CODES } from '@fika/shared'
 import { copy } from '@/copy/en'
 
 // Not reached, or the API's own fault. Anything else is an answer: it heard the question and refused.

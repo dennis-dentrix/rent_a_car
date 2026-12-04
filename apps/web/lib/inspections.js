@@ -1,4 +1,4 @@
-import { INSPECTION_CHECKS } from '@carvo/shared'
+import { INSPECTION_CHECKS } from '@fika/shared'
 import { copy } from '@/copy/en'
 
 const text = copy.inspections

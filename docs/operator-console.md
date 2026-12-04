@@ -9,7 +9,7 @@ What a rental company (an operator) does in its own area, `/console`, and how it
 
 ## 1. Who and what
 
-The console is for the people of one rental company. They see and change only their company's records. Carvo staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason.
+The console is for the people of one rental company. They see and change only their company's records. Fika staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason.
 
 Only an approved company may add or change records (`operator_can_write`). Before that it can sign in, see where its review stands, and edit its company details.
 
@@ -21,7 +21,7 @@ Only an approved company may add or change records (`operator_can_write`). Befor
 | Bookings           | `/console/bookings` | Reads their bookings with the customer, vehicle, dates, and history. Read-only until request-and-accept is built.           |
 | Fleet              | `/console/fleet`    | Adds and edits vehicles; sets class and home place; opens a vehicle for trackers and owner agreements.                      |
 | Owners             | `/console/owners`   | Records the individuals or companies whose cars they manage.                                                                |
-| Classes and prices | `/console/classes`  | Picks from Carvo's class list or adds a class of their own, and sets the daily price of a class (section 12).               |
+| Classes and prices | `/console/classes`  | Picks from Fika's class list or adds a class of their own, and sets the daily price of a class (section 12).               |
 | Places             | `/console/places`   | Chooses the airports and airstrips they serve, and adds airstrips and pick-up places of their own.                          |
 | Policies           | `/console/policies` | Sets rental rules, for all cars or one class.                                                                               |
 | Services           | `/console/services` | Chooses which services they offer (self-drive, chauffeur-driven, transfers, events).                                        |
@@ -31,8 +31,8 @@ Only an approved company may add or change records (`operator_can_write`). Befor
 
 | Decision      | Ruling                                                                                                                                                                                                                                                                                    | Why                                                                                                                   |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Classes       | Carvo keeps a list (`vehicle_classes.operator_id` is null). An operator may add its own (`operator_id` set). An operator's class starts private (`is_public` false) and is shown to renters only when an admin makes it public.                                                           | Renters search by a small, clean set of classes. A free-text class would break filters and search pages.              |
-| Rates         | `rates.operator_id` is null for Carvo's own rate and set for an operator's. Two rates of one class and one owner cannot cover the same day. **Renter prices keep reading Carvo's rates only** until the request-and-accept flow (section 25.9) prices a booking from the operator's rate. | A price defect blocks release. Changing which rate a renter is charged is a pricing change and needs the owner's say. |
+| Classes       | Fika keeps a list (`vehicle_classes.operator_id` is null). An operator may add its own (`operator_id` set). An operator's class starts private (`is_public` false) and is shown to renters only when an admin makes it public.                                                           | Renters search by a small, clean set of classes. A free-text class would break filters and search pages.              |
+| Rates         | `rates.operator_id` is null for Fika's own rate and set for an operator's. Two rates of one class and one owner cannot cover the same day. **Renter prices keep reading Fika's rates only** until the request-and-accept flow (section 25.9) prices a booking from the operator's rate. | A price defect blocks release. Changing which rate a renter is charged is a pricing change and needs the owner's say. |
 | Places        | Every airport and airstrip is served by default. An operator switches one off (a row in `operator_excluded_locations`) and may add its own (`locations.operator_id` set, never shown to renters).                                                                                         | "Default is all" means a new airstrip added to the list is served by every operator without anyone doing anything.    |
 | Airport list  | The 21 public aerodromes of the Kenya Airports Authority (kaa.go.ke/airports, read 24 November 2026): four international, four domestic, 13 airstrips. The safari strips already in the list stay.                                                                                        | KAA publishes the list on its website; it has no feed, so a change there is a new migration.                          |
 | Writing       | An operator never deletes. A vehicle is retired, a rate is ended, a place is switched off.                                                                                                                                                                                                | History and audit stay whole.                                                                                         |
@@ -102,16 +102,16 @@ The owner asked for the Stitch "Executive Motorpool" screen as what renters see 
 ## 11. Car details and the renters' view (built 25 November 2026)
 
 - A car records seats, luggage, gearbox, fuel, drive, engine size, colour, description, features, how it is hired, and a chauffeur price (migration `20261125000004_vehicle_details.sql`). All are optional.
-- The car's page shows everything, edits it in a drawer, and changes the daily rate in place (pencil, tick, cross). The figure shown without an own rate is the company's rate for the class, or else Carvo's.
+- The car's page shows everything, edits it in a drawer, and changes the daily rate in place (pencil, tick, cross). The figure shown without an own rate is the company's rate for the class, or else Fika's.
 - Renters also see them on the home page and on the car type's page, and each car has its own page, `/cars/[type]/[car]` (`GET /vehicles/{id}`), with every photo and detail. A car type with no photo of its own shows the newest of its cars.
-- Renters see approved companies' active cars on `/cars` before dates are chosen, through the `public_vehicles` view and `GET /vehicles`. Registration, chassis, mileage, owner, and the company's own rates are never in it. The price shown is the Carvo class rate, which is what is charged. Booking a particular car is still Phase C.
+- Renters see approved companies' active cars on `/cars` before dates are chosen, through the `public_vehicles` view and `GET /vehicles`. Registration, chassis, mileage, owner, and the company's own rates are never in it. The price shown is the Fika class rate, which is what is charged. Booking a particular car is still Phase C.
 
 ## 12. Classes and prices on one page (built 25 November 2026)
 
 - `/console/classes` replaces the separate Classes and Daily rates pages (owner request). Each class shows the company's price per day, changed in place, and what a renter pays today. Dated prices (planned, ended, earlier) sit under "Future prices and history".
 - A price changed in place starts today: the old one ends the day before, and a second change the same day corrects it. A new class can be given its price as it is added. Each is one database function (`set_operator_class_rate`, `create_operator_class`, migration `20261125000008_operator_class_rate.sql`).
 - API: `PUT /operator/classes/{id}/rate`, and `price_kes` on `POST /operator/classes`.
-- Renter prices still read Carvo's rates only (section 3).
+- Renter prices still read Fika's rates only (section 3).
 
 ## 13. Rules before booking (built 1 December 2026)
 

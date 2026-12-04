@@ -1,4 +1,4 @@
-import { vehicleFilterFields } from '@carvo/shared'
+import { vehicleFilterFields } from '@fika/shared'
 
 /** The cars of one car type. */
 export const carsOfType = (cars, slug) => cars.filter((car) => car.class?.slug === slug)

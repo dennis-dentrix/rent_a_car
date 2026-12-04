@@ -2,7 +2,7 @@
 
 import { useId } from 'react'
 import { ChevronDown } from '@/components/icons'
-import { FUEL_TYPES, TRANSMISSIONS, formatMoney } from '@carvo/shared'
+import { FUEL_TYPES, TRANSMISSIONS, formatMoney } from '@fika/shared'
 import Button from '@/components/Button'
 import HiddenFields from '@/components/HiddenFields'
 import Options from '@/components/Options'

@@ -1,4 +1,4 @@
-import { formatShortDate } from '@carvo/shared'
+import { formatShortDate } from '@fika/shared'
 import { Star } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

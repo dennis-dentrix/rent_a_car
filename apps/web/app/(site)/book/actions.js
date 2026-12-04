@@ -1,6 +1,6 @@
 'use server'
 
-import { bookingResponseSchema, createReviewSchema, quoteResponseSchema } from '@carvo/shared'
+import { bookingResponseSchema, createReviewSchema, quoteResponseSchema } from '@fika/shared'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'

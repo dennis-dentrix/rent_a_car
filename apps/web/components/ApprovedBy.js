@@ -5,7 +5,10 @@ import { copy } from '@/copy/en'
 import { companyPath } from '@/lib/companies'
 import { cx } from '@/lib/cx'
 
-/** Who rents the car out, and that Carvo approved the company. With its page address (`slug`) the name links to it. */
+/**
+ * Who rents the car out, and that the platform approved the company. With its page address (`slug`) the name links
+ * to it.
+ */
 export default function ApprovedBy({ name, slug = null, className = 'mb-2' }) {
   return (
     <div className={cx('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>

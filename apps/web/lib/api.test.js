@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { quoteResponseSchema } from '@carvo/shared'
+import { quoteResponseSchema } from '@fika/shared'
 import { apiSend } from './api.js'
 
 const answers = (data) =>

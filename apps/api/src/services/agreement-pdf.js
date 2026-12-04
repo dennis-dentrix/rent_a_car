@@ -1,5 +1,5 @@
 import { PDFDocument, rgb } from 'pdf-lib'
-import { brand, formatMoney } from '@carvo/shared'
+import { brand, formatMoney } from '@fika/shared'
 import { logger } from '../lib/logger.js'
 import { readFile } from '../lib/storage.js'
 import { when } from './agreement-terms.js'

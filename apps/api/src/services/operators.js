@@ -1,4 +1,4 @@
-import { missingCompanyDetails } from '@carvo/shared'
+import { missingCompanyDetails } from '@fika/shared'
 import { AppError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
 import { unwrap } from '../lib/supabase.js'

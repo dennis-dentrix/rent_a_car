@@ -34,7 +34,7 @@ export default function SearchSummary({ params, search }) {
     <details>
       <summary className="flex min-h-touch cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 rounded-panel border border-separator bg-surface px-5 py-2 text-callout shadow-1 md:inline-flex md:rounded-pill">
         <span className="font-semibold">{parts.filter(Boolean).join(' · ')}</span>
-        <span className="num rounded-pill bg-accent-subtle px-2 text-footnote font-semibold text-primary">
+        <span className="num rounded-pill bg-accent-subtle px-2 text-footnote font-semibold text-accent">
           {days(params)}
         </span>
         <span className="ml-auto inline-flex items-center gap-1 text-primary md:ml-0">

@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { bookingsEntry } from '@/lib/bookings-entry'
 import { companyPath } from '@/lib/companies'

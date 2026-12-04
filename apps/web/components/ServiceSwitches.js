@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { SERVICE_GROUPS } from '@carvo/shared'
+import { SERVICE_GROUPS } from '@fika/shared'
 import { setServicesAction } from '@/app/console/actions'
 import StatusPill from '@/components/StatusPill'
 import Switch from '@/components/Switch'
@@ -15,7 +15,7 @@ function GroupHeader({ group, on, total }) {
   const Icon = SERVICE_GROUP_ICONS[group]
   return (
     <header className="flex items-center gap-3 border-b border-separator px-5 py-4">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-primary">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-accent">
         <Icon size={22} aria-hidden="true" />
       </span>
       <h2 className="min-w-0 flex-1 text-section">{copy.services.groups[group].label}</h2>

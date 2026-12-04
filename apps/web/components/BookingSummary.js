@@ -35,7 +35,7 @@ function NextSteps({ steps }) {
       <ol className="flex flex-col gap-3">
         {steps.map((step, index) => (
           <li key={step} className="flex gap-3 text-callout">
-            <span className="num flex size-6 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-footnote font-bold text-primary">
+            <span className="num flex size-6 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-footnote font-bold text-accent">
               {index + 1}
             </span>
             {step}

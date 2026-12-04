@@ -43,7 +43,7 @@ export const requireOperator = () => requireRole(['operator'], '/console')
 /** One call to the API as the signed-in operator. */
 export const consoleGet = (path, token, query) => apiGet(path, { token, query })
 
-/** Class names by id for the lists that carry only the id: Carvo's classes and the company's own. */
+/** Class names by id for the lists that carry only the id: the platform's classes and the company's own. */
 export async function getOperatorClassNames(token) {
   const { data } = await consoleGet('/operator/classes', token, { limit: 100 })
   return new Map((data ?? []).map((item) => [item.id, item.name]))

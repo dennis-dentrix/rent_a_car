@@ -1,5 +1,5 @@
 import BackLink from '@/components/BackLink'
-import { formatShortDate } from '@carvo/shared'
+import { formatShortDate } from '@fika/shared'
 import AdminPage from '@/components/AdminPage'
 import DeleteCar from '@/components/DeleteCar'
 import EditRecord from '@/components/EditRecord'

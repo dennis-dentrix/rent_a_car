@@ -1,10 +1,10 @@
-import { brand } from '@carvo/shared'
+import { brand } from '@fika/shared'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
 import { AGREEMENT_VERSION } from './agreement-terms.js'
 
 const BOOKING_COLUMNS =
   'id, reference, status, start_at, end_at, handover_type, total_kes, deposit_kes, security_deposit_kes, ' +
-  'balance_kes, customer_id, vehicle_id, class_id, operator_id, pickup_location_id, pickup_place'
+  'balance_kes, customer_id, vehicle_id, class_id, operator_id, pickup_location_id, pickup_place, terms'
 const RULE_KEYS = ['late_return_grace_minutes', 'cancellation_window_hours', 'minimum_age']
 
 const one = (query) => query.maybeSingle().then(unwrap)
@@ -88,6 +88,7 @@ const bookingFacts = (booking, pickup) => ({
   deposit_kes: booking.deposit_kes,
   security_deposit_kes: booking.security_deposit_kes,
   balance_kes: booking.balance_kes,
+  terms: booking.terms,
 })
 
 /**

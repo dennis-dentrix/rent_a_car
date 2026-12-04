@@ -1,10 +1,13 @@
 import AskButton from '@/components/AskButton'
 import { Contents, Section } from '@/components/ArticleView'
 import Breadcrumbs from '@/components/Breadcrumbs'
+import JsonLd from '@/components/JsonLd'
 import { copy } from '@/copy/en'
+import { pageMetadata } from '@/lib/seo'
+import { breadcrumbJsonLd } from '@/lib/structured-data'
 
 /**
- * A long, plain page of legal text (the privacy policy, later the terms): heading, date, a contents list, the
+ * A long, plain page of legal text (privacy, terms, fraud warning): heading, date, a contents list, the
  * sections, and a way to write to us. `text` is one of the copy files shaped like copy/privacy.js.
  */
 export default function LegalPage({ text }) {
@@ -14,6 +17,7 @@ export default function LegalPage({ text }) {
   ]
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-10">
+      <JsonLd data={breadcrumbJsonLd(trail)} />
       <Breadcrumbs trail={trail} />
       <header>
         <h1 className="text-display md:text-display-lg">{text.title}</h1>
@@ -35,4 +39,12 @@ export default function LegalPage({ text }) {
       </aside>
     </article>
   )
+}
+
+/** A route for one of those pages: its metadata and the page itself. */
+export function legalRoute(text) {
+  return {
+    metadata: pageMetadata({ ...text.meta, path: text.path }),
+    Page: () => <LegalPage text={text} />,
+  }
 }

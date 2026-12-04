@@ -7,6 +7,7 @@ import {
   discountsForCar,
   minimumHireDays,
   rentalDays,
+  securityDepositKes,
   vatIncludedKes,
 } from './pricing.js'
 
@@ -106,6 +107,29 @@ const worked = {
 
 const lineOfKind = (quote, kind) => quote.lines.find((line) => line.kind === kind)
 
+const securityRule = {
+  cls: {},
+  settings: {
+    security_deposit_enabled: true,
+    security_deposit_percent: 40,
+    security_deposit_min_kes: 2000,
+    security_deposit_max_kes: 30000,
+  },
+}
+
+describe('securityDepositKes', () => {
+  const held = (totalKes, cls = {}) => securityDepositKes(totalKes, { ...securityRule, cls })
+
+  it('is 40% of the total, never under 2,000 or over 30,000', () => {
+    expect([held(45000), held(3000), held(200000)]).toEqual([18000, 2000, 30000])
+  })
+
+  it('follows a class that switches it off or fixes its own amount', () => {
+    expect(held(45000, { security_deposit_enabled: false })).toBe(0)
+    expect(held(45000, { security_deposit_kes: 12000 })).toBe(12000)
+  })
+})
+
 describe('calculateQuote', () => {
   it('matches the worked example in the pack: KES 45,000 total and KES 13,500 deposit', () => {
     const quote = calculateQuote(worked)
@@ -115,9 +139,9 @@ describe('calculateQuote', () => {
   })
 
   it('keeps the security deposit out of the total', () => {
-    const quote = calculateQuote({ ...worked, securityDepositKes: 20000 })
+    const quote = calculateQuote({ ...worked, securityRule })
     expect(quote.totalKes).toBe(45000)
-    expect(lineOfKind(quote, 'security_deposit').amountKes).toBe(20000)
+    expect(lineOfKind(quote, 'security_deposit').amountKes).toBe(18000)
   })
 
   it('labels the deposit as refundable', () => {
@@ -176,8 +200,8 @@ describe('calculateQuote discounts', () => {
   })
 
   it('leaves delivery fees and the security deposit out of the discount', () => {
-    const quote = calculateQuote({ ...sevenDays, discounts: [weekly], securityDepositKes: 20000 })
-    expect(lineOfKind(quote, 'security_deposit').amountKes).toBe(20000)
+    const quote = calculateQuote({ ...sevenDays, discounts: [weekly], securityRule })
+    expect(lineOfKind(quote, 'security_deposit').amountKes).toBe(30000)
     expect(quote.lines.find((line) => line.label === 'Delivery').amountKes).toBe(1500)
   })
 })

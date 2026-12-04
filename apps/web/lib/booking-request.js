@@ -1,9 +1,11 @@
-import { createBookingSchema } from '@carvo/shared'
+import { createBookingSchema } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { problemFor } from '@/lib/problem'
 
 const text = copy.booking.errors
-const TYPED = ['full_name', 'phone', 'date_of_birth', 'destination', 'pickup_place']
+const CONTACTS = ['home_address', 'emergency_name', 'emergency_phone']
+const NEEDED = ['date_of_birth', ...CONTACTS, 'pickup_place', 'destination']
+const TYPED = ['full_name', 'phone', ...NEEDED]
 const TICKED = ['wants_dropoff', 'wants_pickup']
 // Stands in for the quote's id while the typed details are checked, before a quote is made.
 const NO_QUOTE_YET = '00000000-0000-4000-8000-000000000000'
@@ -14,7 +16,7 @@ export const typedValues = (formData) => ({
   ...Object.fromEntries(TICKED.map((name) => [name, formData.get(name) === 'on'])),
 })
 
-/** The booking the API takes. Every car booking needs a date of birth, a pick up location, and a destination. */
+/** The booking the API takes. A car booking needs everything in `NEEDED`. */
 export const bookingBody = ({ values, email, quoteId }) => ({
   quote_id: quoteId,
   customer: {
@@ -22,6 +24,7 @@ export const bookingBody = ({ values, email, quoteId }) => ({
     phone: values.phone,
     email,
     date_of_birth: values.date_of_birth || undefined,
+    ...Object.fromEntries(CONTACTS.map((name) => [name, values[name] || undefined])),
   },
   destination: values.destination,
   pickup_place: values.pickup_place || undefined,
@@ -35,7 +38,7 @@ export function bookingErrors(values, email) {
     bookingBody({ values, email, quoteId: NO_QUOTE_YET }),
   )
   const wrong = parsed.success ? [] : parsed.error.issues.map((issue) => issue.path.at(-1))
-  const missing = ['date_of_birth', 'pickup_place', 'destination'].filter((name) => !values[name])
+  const missing = NEEDED.filter((name) => !values[name])
   const fields = [...new Set([...wrong, ...missing])]
   return fields.length ? Object.fromEntries(fields.map((name) => [name, text[name]])) : null
 }

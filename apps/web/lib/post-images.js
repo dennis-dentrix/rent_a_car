@@ -1,4 +1,4 @@
-import { MAX_BLOG_IMAGE_BYTES } from '@carvo/shared'
+import { MAX_BLOG_IMAGE_BYTES } from '@fika/shared'
 import { addImageAction, requestImageUploadAction } from '@/app/admin/posts/actions'
 import { reencode } from '@/lib/image'
 import { problemFor } from '@/lib/problem'

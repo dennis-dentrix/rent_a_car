@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowLeft } from '@/components/icons'
-import { formatTime } from '@carvo/shared'
+import { formatTime } from '@fika/shared'
 import Badge from '@/components/Badge'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'

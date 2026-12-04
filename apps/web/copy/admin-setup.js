@@ -1,5 +1,7 @@
 // The prices, places and settings screens of the admin. Field labels are per screen, because the same field name means
 // different things (a rate's price is per day, an extra's may be per booking).
+import { brand } from '@fika/shared/brand'
+
 const NOUNS = {
   classes: 'car type',
   rates: 'rate',
@@ -38,8 +40,8 @@ export const adminSetup = {
   empty: 'Nothing here yet. Add the first one above.',
   switchedOff: 'Switched off',
   hidden: 'Hidden',
-  carvoClass: 'Carvo class',
-  privateClass: 'Yours, waiting for Carvo to list it',
+  platformClass: `${brand.name} class`,
+  privateClass: `Yours, waiting for ${brand.name} to list it`,
   allClasses: 'All classes',
   noEnd: 'no end date',
   nothingIsDeleted: 'Nothing is deleted. An item is switched off or retired instead.',
@@ -170,7 +172,23 @@ export const adminSetup = {
       },
       security_deposit_enabled: {
         label: 'Security deposit',
-        hint: 'Hold a separate security amount. Off until payments can hold it.',
+        hint: 'Companies hold a refundable amount, paid to them at pickup.',
+        group: 'pricing',
+      },
+      security_deposit_percent: {
+        label: 'Security deposit share',
+        hint: 'Share of the booking total held as the security deposit.',
+        unit: 'percent',
+        group: 'pricing',
+      },
+      security_deposit_min_kes: {
+        label: 'Smallest security deposit',
+        hint: 'In Kenyan shillings.',
+        group: 'pricing',
+      },
+      security_deposit_max_kes: {
+        label: 'Largest security deposit',
+        hint: 'In Kenyan shillings.',
         group: 'pricing',
       },
       hold_minutes: {

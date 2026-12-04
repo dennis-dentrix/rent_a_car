@@ -1,4 +1,4 @@
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 
 const toRgb = (hex) => {
   const n = parseInt(hex.slice(1), 16)

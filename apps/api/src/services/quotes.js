@@ -1,24 +1,25 @@
 import { assertStartNotInPast } from '../domain/stay-start.js'
 import { AppError, fieldError } from '../lib/errors.js'
 import { withServiceRole, unwrap } from '../lib/supabase.js'
-import { convertFromKes, nairobiDate } from '@carvo/shared'
+import { convertFromKes, nairobiDate } from '@fika/shared'
 
 import { exchangeRate } from './catalogue.js'
-import { calculateQuote, minimumHireDays, rentalDays } from './pricing.js'
+import {
+  SECURITY_DEPOSIT_SETTINGS,
+  calculateQuote,
+  minimumHireDays,
+  rentalDays,
+} from './pricing.js'
 import { findOffer } from './quote-offers.js'
+import { loadSettings } from './records.js'
 
 const SETTING_KEYS = [
   'deposit_percent',
   'vat_percent',
   'quote_expiry_minutes',
-  'security_deposit_enabled',
   'minimum_hire_days',
+  ...SECURITY_DEPOSIT_SETTINGS,
 ]
-
-async function loadSettings(db) {
-  const rows = unwrap(await db.from('settings').select('key, value').in('key', SETTING_KEYS))
-  return Object.fromEntries(rows.map((row) => [row.key, row.value]))
-}
 
 async function loadExtras(db, extraIds) {
   if (extraIds.length === 0) return []
@@ -43,12 +44,6 @@ async function loadDeliveryFee(db, handover) {
   return zone.fee_kes
 }
 
-// Class-level security deposit overrides the system setting (section 24.4).
-const securityDepositKes = (cls, settings) => {
-  const enabled = cls.security_deposit_enabled ?? settings.security_deposit_enabled === true
-  return enabled ? (cls.security_deposit_kes ?? 0) : 0
-}
-
 const toExtraInput = (extra) => ({
   name: extra.name,
   priceKes: extra.price_kes,
@@ -58,7 +53,7 @@ const toExtraInput = (extra) => ({
 async function loadInputs(db, input) {
   const offer = await findOffer(db, input)
   const [settings, extras, deliveryFeeKes, fx] = await Promise.all([
-    loadSettings(db),
+    loadSettings(db, SETTING_KEYS),
     loadExtras(db, input.extras),
     loadDeliveryFee(db, input.handover),
     exchangeRate(db, input.currency),
@@ -150,7 +145,7 @@ export async function createQuote(input, now = new Date()) {
       discounts: data.discounts,
       depositPercent: data.settings.deposit_percent,
       vatPercent: data.settings.vat_percent,
-      securityDepositKes: securityDepositKes(data.cls, data.settings),
+      securityRule: { cls: data.cls, settings: data.settings },
     })
     return storeQuote(db, input, data, quote, now)
   })

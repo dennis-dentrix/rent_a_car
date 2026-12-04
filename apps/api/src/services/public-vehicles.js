@@ -1,8 +1,8 @@
 import { assertStartNotInPast } from '../domain/stay-start.js'
 import { listPage } from '../lib/pagination.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
-import { calculateStay } from './pricing.js'
-import { findOne } from './records.js'
+import { SECURITY_DEPOSIT_SETTINGS, calculateStay, securityDepositKes } from './pricing.js'
+import { findOne, loadSettings } from './records.js'
 import { VEHICLE_ORDERS, narrowCars } from './vehicle-search.js'
 
 const COLUMNS =
@@ -51,17 +51,33 @@ async function shownCars(db, cars) {
   }))
 }
 
-// Settings are not readable by guests, so this one rule is read for them.
-const minimumHire = () =>
-  withServiceRole('read_minimum_hire', async (admin) =>
-    unwrap(await admin.from('settings').select('value').eq('key', 'minimum_hire_days').single()),
-  )
+// Guests cannot read settings, and a class may be hidden from them, so what a stay is priced with is read for them.
+const stayRules = (classIds) =>
+  withServiceRole('read_stay_rules', async (admin) => {
+    const [settings, classes] = await Promise.all([
+      loadSettings(admin, ['minimum_hire_days', ...SECURITY_DEPOSIT_SETTINGS]),
+      admin
+        .from('vehicle_classes')
+        .select('id, security_deposit_enabled, security_deposit_kes')
+        .in('id', classIds),
+    ])
+    return { settings, classes: new Map(unwrap(classes).map((cls) => [cls.id, cls])) }
+  })
 
-// With dates, each car carries what the stay costs. One that cannot be hired the chosen way carries no total.
-async function withStayTotals(cars, { from, to, with_chauffeur: withChauffeur }) {
-  const { value: minimumDays } = await minimumHire()
+// With dates, each car carries what the stay costs and the deposit held for it. One that cannot be hired the chosen
+// way carries neither. `rows` are the same cars as read, which still name their class.
+async function withStayTotals(cars, rows, { from, to, with_chauffeur: withChauffeur }) {
+  const classOf = new Map(rows.map((row) => [row.id, row.class_id]))
+  const { settings, classes } = await stayRules([...new Set(classOf.values())])
+  const minimumDays = settings.minimum_hire_days
   const stay = { startAt: from, endAt: to, minimumDays, withChauffeur }
-  return cars.map((car) => ({ ...car, ...calculateStay(car, stay) }))
+  return cars.map((car) => {
+    const priced = calculateStay(car, stay)
+    if (!priced) return car
+    const cls = classes.get(classOf.get(car.id))
+    const deposit = securityDepositKes(priced.total_kes, { cls, settings })
+    return { ...car, ...priced, security_deposit_kes: deposit }
+  })
 }
 
 /** The cars renters may see, newest first or by price. With dates, only the free ones, each with its total. */
@@ -75,7 +91,7 @@ export async function listPublicVehicles(db, { limit, cursor, sort = 'newest', .
   const { query } = await narrowCars(db, cars, filters)
   const page = await listPage(query, { limit, cursor, order: VEHICLE_ORDERS[sort] })
   const shown = await shownCars(db, page.data)
-  return { ...page, data: stay.from ? await withStayTotals(shown, stay) : shown }
+  return { ...page, data: from ? await withStayTotals(shown, page.data, stay) : shown }
 }
 
 const isFree = async (db, id, { from, to }) =>
@@ -84,9 +100,13 @@ const isFree = async (db, id, { from, to }) =>
 /** One car renters may see, with its stay when dates are given. A car that is not listed is not found. */
 export async function getPublicVehicle(db, id, stay) {
   if (stay.from) assertStartNotInPast('from', stay.from)
-  const [car] = await shownCars(db, [await findOne(db, 'public_vehicles', COLUMNS, id)])
+  const row = await findOne(db, 'public_vehicles', COLUMNS, id)
+  const [car] = await shownCars(db, [row])
   const rules = unwrap(await db.rpc('car_rules', { p_vehicle_id: id }))
   if (!stay.from) return { ...car, rules }
-  const [[priced], free] = await Promise.all([withStayTotals([car], stay), isFree(db, id, stay)])
+  const [[priced], free] = await Promise.all([
+    withStayTotals([car], [row], stay),
+    isFree(db, id, stay),
+  ])
   return { ...priced, rules, is_free: free }
 }

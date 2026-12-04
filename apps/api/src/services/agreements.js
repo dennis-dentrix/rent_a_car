@@ -1,4 +1,4 @@
-import { STAFF_ROLES } from '@carvo/shared'
+import { STAFF_ROLES } from '@fika/shared'
 import { randomUUID } from 'node:crypto'
 import { AppError, fieldError } from '../lib/errors.js'
 import { assertUnchanged, documentKey, putObject, readFile } from '../lib/storage.js'

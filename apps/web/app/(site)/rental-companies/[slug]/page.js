@@ -87,7 +87,7 @@ function CompanyProfile({ company }) {
             {offered.map((label) => (
               <li
                 key={label}
-                className="rounded-pill bg-accent-subtle px-3 py-1 text-callout text-primary"
+                className="rounded-pill bg-accent-subtle px-3 py-1 text-callout text-accent"
               >
                 {label}
               </li>
