@@ -44,7 +44,6 @@ export const adminSetup = {
   privateClass: `Yours, waiting for ${brand.name} to list it`,
   allClasses: 'All classes',
   noEnd: 'no end date',
-  nothingIsDeleted: 'Nothing is deleted. An item is switched off or retired instead.',
   errors: { generic: 'That did not save. Check the fields and try again.' },
   describe: {
     seats: (n) => `${n} seats`,
@@ -237,6 +236,11 @@ export const adminSetup = {
         hint: 'Youngest age that may rent.',
         unit: 'years',
         group: 'renters',
+      },
+      company_team_limit: {
+        label: 'People a rental company may add',
+        hint: 'Besides its owner. Switched-off people still count.',
+        group: 'bookings',
       },
       request_response_minutes: {
         label: 'Time to answer a request',

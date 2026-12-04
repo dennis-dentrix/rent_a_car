@@ -288,3 +288,28 @@ describe('the cars renters see', () => {
     expect(free.find((item) => item.id === listed.id)).toMatchObject({ days: 3, total_kes: 21000 })
   }, 20_000)
 })
+
+const inviteTo = (token, email) =>
+  mine(token, 'POST', '/team', { email, full_name: 'New Colleague' })
+
+describe("a company's team", () => {
+  it('invites a new person, lists them as not accepted, and sends the invitation again', async () => {
+    const owner = await newOperator('API Team One')
+    const email = `invite-team-${Date.now()}@example.test`
+    const invited = await inviteTo(owner, email)
+    expect(invited.status).toBe(201)
+    expect(invited.body.data).toMatchObject({ email, is_owner: false, is_invite_pending: true })
+    expect((await mine(owner, 'GET', '/team')).body.data).toHaveLength(2)
+    expect((await mine(owner, 'POST', `/team/${invited.body.data.id}/invite`)).status).toBe(200)
+    const off = await mine(owner, 'PATCH', `/team/${invited.body.data.id}`, { active: false })
+    expect(off.body.data.deleted_at).not.toBeNull()
+  })
+
+  it('refuses an email with an account, and a person of another company', async () => {
+    const [one, two] = await Promise.all([newOperator('API Team Two'), newOperator('API Team Ten')])
+    expect(errorOf(await inviteTo(one, 'customer@example.test'))).toEqual([409, 'CONFLICT'])
+    const member = (await inviteTo(one, `invite-team-b-${Date.now()}@example.test`)).body.data
+    expect(errorOf(await mine(two, 'POST', `/team/${member.id}/invite`))[0]).toBe(404)
+    expect(errorOf(await mine(two, 'PATCH', `/team/${member.id}`, { active: false }))[0]).toBe(404)
+  })
+})

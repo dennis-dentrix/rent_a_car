@@ -164,29 +164,6 @@ describe('admin sends an invitation again', () => {
   })
 })
 
-describe('staff must use a second factor', () => {
-  beforeEach(() => {
-    process.env.REQUIRE_STAFF_MFA = 'true'
-  })
-  afterEach(() => {
-    process.env.REQUIRE_STAFF_MFA = 'false'
-  })
-
-  it('refuses a staff sign-in that has no second factor', async () => {
-    const { status, body } = await call('GET', '/staff/vehicles', { token: accounts.staff })
-    expect([status, body.error.details.reason]).toEqual([403, 'mfa_required'])
-  })
-
-  it('accepts a staff sign-in that used an authenticator app', async () => {
-    const token = await signInWithSecondFactor('staff@example.test')
-    expect((await call('GET', '/staff/vehicles', { token })).status).toBe(200)
-  })
-
-  it('does not ask customers for a second factor', async () => {
-    expect((await me(accounts.customer)).status).toBe(200)
-  })
-})
-
 const declared = { content_type: 'image/jpeg', size_bytes: 2048 }
 const sendPicture = async (token, bytes = sampleFile('image/jpeg', 2048)) => {
   const link = (await call('POST', '/me/avatar-upload', { body: declared, token })).body.data

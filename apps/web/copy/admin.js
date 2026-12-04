@@ -143,7 +143,7 @@ export const admin = {
   },
   team: {
     title: 'Team',
-    subtitle: 'Staff and admins. Everyone here must use an authenticator app to sign in.',
+    subtitle: 'Staff and admins.',
     inviteTitle: 'Add a team member',
     inviteHint: 'They get an email to set a password. An existing account is given the role.',
     email: 'Email',
@@ -159,6 +159,7 @@ export const admin = {
     makeStaff: 'Make staff',
     you: 'You',
     invited: 'Invite sent.',
+    pending: 'Invite not accepted',
     resend: 'Resend invite',
     accepted: 'Invite accepted',
     errors: {

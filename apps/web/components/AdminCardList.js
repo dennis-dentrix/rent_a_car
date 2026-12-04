@@ -5,18 +5,16 @@ import EmptyState from '@/components/EmptyState'
 
 /**
  * A stack of cards with the two states every admin list has: it could not load, or there is nothing in it. `Card` draws
- * one item, and `cardProps` is whatever else it needs.
+ * one item.
  */
-export default function AdminCardList({ items, error, emptyText, emptyIcon, Card, cardProps }) {
+export default function AdminCardList({ items, error, emptyText, emptyIcon, Card }) {
   return (
     <>
       {error && <Alert tone="error" title={copy.admin.loadError} />}
-      {emptyText && items?.length === 0 && (
-        <EmptyState variant="card" icon={emptyIcon} title={emptyText} />
-      )}
+      {items?.length === 0 && <EmptyState variant="card" icon={emptyIcon} title={emptyText} />}
       <ul className="flex flex-col gap-4">
         {(items ?? []).map((item) => (
-          <Card key={item.id} item={item} {...cardProps} />
+          <Card key={item.id} item={item} />
         ))}
       </ul>
     </>

@@ -33,6 +33,7 @@ import { mountFleetDetails } from './fleet-details.js'
 import { mountCompanyInspections } from './inspection-signing.js'
 import { mountHireActions } from './operator-bookings.js'
 import { mountCalendar } from './operator-calendar.js'
+import { mountCompanyTeam } from './company-team.js'
 import { mountResources } from './resource-routes.js'
 
 // A rental company's own area. Each call acts as the signed-in person, so Row Level Security shows and allows only
@@ -149,4 +150,5 @@ mountHireActions(operatorRouter)
 mountCalendar(operatorRouter)
 mountFleetDetails(operatorRouter)
 mountCompanyInspections(operatorRouter)
+mountCompanyTeam(operatorRouter)
 mountResources(operatorRouter, OPERATOR_RESOURCES)

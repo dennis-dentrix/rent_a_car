@@ -3,6 +3,7 @@
 import SubmitButton from '@/components/SubmitButton'
 import { useFormAction } from '@/lib/use-form-action'
 import { updateStaffAction } from '@/app/admin/actions'
+import { updateMemberAction } from '@/app/console/team-actions'
 import Alert from '@/components/Alert'
 import { copy } from '@/copy/en'
 
@@ -16,9 +17,12 @@ function Change({ children, ...rest }) {
   )
 }
 
-/** Send the invitation again, change a member's role, or switch their access off or on. */
-export default function StaffMemberActions({ id, role, isActive, isPending }) {
-  const [state, run] = useFormAction(updateStaffAction, null)
+/**
+ * Send the invitation again, switch a member's access off or on, and for the platform's team (`role` given) change
+ * their role.
+ */
+export default function TeamMemberActions({ id, role, isActive, isPending }) {
+  const [state, run] = useFormAction(role ? updateStaffAction : updateMemberAction, null)
   return (
     <form action={run} className="flex flex-col gap-2">
       <input type="hidden" name="id" value={id} />
@@ -30,9 +34,11 @@ export default function StaffMemberActions({ id, role, isActive, isPending }) {
             {isPending ? text.resend : text.accepted}
           </Change>
         )}
-        <Change name="role" value={role === 'admin' ? 'staff' : 'admin'}>
-          {role === 'admin' ? text.makeStaff : text.makeAdmin}
-        </Change>
+        {role && (
+          <Change name="role" value={role === 'admin' ? 'staff' : 'admin'}>
+            {role === 'admin' ? text.makeStaff : text.makeAdmin}
+          </Change>
+        )}
         <Change name="active" value={String(!isActive)}>
           {isActive ? text.switchOff : text.switchOn}
         </Change>

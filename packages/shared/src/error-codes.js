@@ -1,3 +1,5 @@
+import { brand } from './brand.js'
+
 // Error codes and HTTP statuses from docs/api-spec.md section 3. One source for API and UI.
 export const ERROR_CODES = {
   VALIDATION_FAILED: { status: 400, message: 'Some details are not valid.' },
@@ -44,6 +46,10 @@ export const ERROR_CODES = {
   },
   PAYMENT_FAILED: { status: 422, message: 'The payment was not completed.' },
   APPROVAL_REQUIRED: { status: 422, message: 'This amount needs approval first.' },
+  TEAM_FULL: {
+    status: 422,
+    message: `Your team is full. Ask ${brand.name} to raise the limit.`,
+  },
   RATE_LIMITED: { status: 429, message: 'Too many requests. Please try again shortly.' },
   INTERNAL_ERROR: { status: 500, message: 'Something went wrong on our side.' },
 }

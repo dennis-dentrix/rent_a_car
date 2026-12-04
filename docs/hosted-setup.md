@@ -17,7 +17,7 @@ What to set up before running the API against real services. Everything so far h
 3. Auth settings (Dashboard, Authentication):
    - Email sign-in on, and **confirm email** on.
    - Minimum password length 8 or more.
-   - Multi-factor: enable the authenticator app (TOTP). Staff and admin cannot use the API without it.
+   - Multi-factor: enable the authenticator app (TOTP). Each person chooses whether to use it.
    - SMTP: set the sender to ZeptoMail so sign-in, invitation, and password-reset emails are delivered.
    - Site URL and redirect URLs: the web app's address.
 4. Keys (Dashboard, Settings, API Keys): the project URL, the **publishable** key (`sb_publishable_...`, public), and the **secret** key (`sb_secret_...`: server only, never in the web app or the repository). If the page offers "Create new API keys", do that first. The legacy `anon` and `service_role` keys stop working at the end of 2026, so nothing here uses them.
@@ -27,9 +27,9 @@ What to set up before running the API against real services. Everything so far h
    update profiles set role = 'admin' where email = 'you@example.com';
    ```
 
-   Then enrol an authenticator app for that account. Everyone after that is invited through `POST /admin/staff`.
+   Then turn on the authenticator app for that account in Settings (advised). Everyone after that is invited through `POST /admin/staff`.
 
-6. Real data. Enter it through the admin API (Postman folder **Admin data**), signed in as the admin with the second factor: vehicle classes, daily rates, locations, delivery zones, extras, discounts, settings, and the USD rate (`PUT /admin/exchange-rates/USD`; there is no automatic rate refresh yet). Then add vehicles with `POST /admin/vehicles`. Set `staff_alert_email` to the address that should hear about new enquiries. `supabase/seed.sql` is a guide to the fields, not something to run.
+6. Real data. Enter it through the admin API (Postman folder **Admin data**), signed in as the admin: vehicle classes, daily rates, locations, delivery zones, extras, discounts, settings, and the USD rate (`PUT /admin/exchange-rates/USD`; there is no automatic rate refresh yet). Then add vehicles with `POST /admin/vehicles`. Set `staff_alert_email` to the address that should hear about new enquiries. `supabase/seed.sql` is a guide to the fields, not something to run.
 
 ## 2. Cloudflare R2
 
@@ -53,7 +53,6 @@ Set these in the Cloudflare dashboard, `carvo-api` → Settings → Variables an
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BUCKET` | Cloudflare R2: the private bucket, and the public one for guide images                                      |
 | `ZEPTOMAIL_TOKEN`, `ZEPTOMAIL_FROM`                                                          | ZeptoMail: the Send Mail token, and a sender address on a verified domain. Without them emails stay queued. |
 | `INTERNAL_JOB_SECRET`                                                                        | A long random string. The cron call must send it as `x-job-secret`.                                         |
-| `REQUIRE_STAFF_MFA`                                                                          | `true`. Only the local file sets it to `false`.                                                             |
 
 Leave `R2_ENDPOINT` and `R2_REGION` out: they are only for the local stand-in. The API then uses `https://<account>.r2.cloudflarestorage.com`.
 

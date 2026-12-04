@@ -88,6 +88,7 @@ export const agreementFile = {
     signed: (name, when) =>
       `Signed by ${name} on ${when}. It goes on every agreement a renter signs. You are asked again only if the wording changes.`,
     read: 'Read the agreement',
+    ownerSigns: 'Only the owner of the company can sign it.',
     accept: 'I accept this agreement for my company.',
     name: 'Your full name',
     submit: 'Sign the agreement',

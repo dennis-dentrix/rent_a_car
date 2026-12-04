@@ -93,7 +93,7 @@ export const privacy = {
         'We do not sell your personal information. These are the people and services that handle it:',
       ],
       items: [
-        'The rental company for your booking sees the details it needs, such as your name, contact details, and dates. Once the hire is agreed it also sees your date of birth, home address, and emergency contact.',
+        'The rental company for your booking sees the details it needs, such as your name, contact details, and dates. Once the hire is agreed it also sees your date of birth, home address, and emergency contact. This includes everyone the company has added to its team.',
         'Our staff see what they need to run bookings and to help you.',
         'Supabase hosts our database and sign-in service, with servers in Ireland.',
         'Cloudflare delivers the site, stores uploaded files, and resizes pictures.',

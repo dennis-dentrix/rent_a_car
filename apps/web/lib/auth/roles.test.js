@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { homeFor, isSecondFactorRequired, landingFor, needsSecondFactor } from './roles.js'
+import { homeFor, landingFor, needsSecondFactor } from './roles.js'
 
 describe('needsSecondFactor', () => {
   it.each([
-    ['staff', { role: 'staff' }, true],
-    ['an admin', { role: 'admin' }, true],
+    ['staff who did not turn it on', { role: 'staff', has_second_factor: false }, false],
+    ['an admin who turned it on', { role: 'admin', has_second_factor: true }, true],
     ['a customer', { role: 'customer' }, false],
     ['a customer who turned it on', { role: 'customer', has_second_factor: true }, true],
     ['a company person who did not', { role: 'operator', has_second_factor: false }, false],
@@ -21,17 +21,6 @@ describe('homeFor', () => {
       '/account',
       '/console',
       '/',
-    ])
-  })
-})
-
-describe('isSecondFactorRequired', () => {
-  it('is for staff and admin only', () => {
-    expect(['staff', 'admin', 'customer', 'operator'].map(isSecondFactorRequired)).toEqual([
-      true,
-      true,
-      false,
-      false,
     ])
   })
 })

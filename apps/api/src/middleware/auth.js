@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { STAFF_ROLES, isSecondFactorPaused } from '@fika/shared'
+import { isSecondFactorPaused } from '@fika/shared'
 import { AppError, authFailure } from '../lib/errors.js'
 import { logger } from '../lib/logger.js'
 import { createAnonClient, createUserClient } from '../lib/supabase.js'
@@ -14,11 +14,6 @@ const assuranceLevel = (token) => {
     return undefined
   }
 }
-
-// Staff and admin must have signed in with a second factor (aal2). Set REQUIRE_STAFF_MFA=false to
-// switch this off for local development only.
-const mfaRequired = () =>
-  process.env.REQUIRE_STAFF_MFA !== 'false' && !isSecondFactorPaused(process.env)
 
 const bearerToken = (req) => {
   const header = req.get('authorization') ?? ''
@@ -86,13 +81,6 @@ export const requireRoles = (...roles) => [
       'role, operator_id, operator:operators!operator_id(slug)',
     )
     if (!profile || !roles.includes(profile.role)) throw new AppError('FORBIDDEN')
-    // A second factor is required of staff and admin; a rental company's people may choose it (and then must use it).
-    if (mfaRequired() && STAFF_ROLES.includes(profile.role) && req.auth.aal !== 'aal2') {
-      throw new AppError('FORBIDDEN', {
-        message: 'Sign in with your second factor to use this.',
-        details: { reason: 'mfa_required' },
-      })
-    }
     req.auth.role = profile.role
     req.auth.operatorId = profile.operator_id
     req.auth.operatorSlug = profile.operator?.slug

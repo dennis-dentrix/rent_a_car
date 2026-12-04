@@ -16,12 +16,16 @@ export const updateProfileSchema = z
   })
   .refine(...hasAtLeastOneField)
 
-/** An admin invites a team member by email, or gives an existing account a staff role. */
-export const inviteStaffSchema = z.strictObject({
+/** A rental company's owner invites a team member by email. */
+export const inviteMemberSchema = z.strictObject({
   email: z.email(),
   full_name: z.string().trim().min(2).max(120),
-  role: z.enum(STAFF_ROLES),
 })
+
+/** An admin invites a team member by email, or gives an existing account a staff role. */
+export const inviteStaffSchema = inviteMemberSchema.extend({ role: z.enum(STAFF_ROLES) })
+
+export const updateMemberSchema = z.strictObject({ active: z.boolean() })
 
 export const updateStaffSchema = z
   .strictObject({ role: z.enum(STAFF_ROLES).optional(), active: z.boolean().optional() })

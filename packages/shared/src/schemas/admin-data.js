@@ -163,6 +163,7 @@ export const SETTING_SCHEMAS = {
   date_change_cutoff_hours: hours,
   max_date_changes: z.number().int().min(0).max(10),
   minimum_age: z.number().int().min(18).max(99),
+  company_team_limit: z.number().int().min(0).max(100),
   request_response_minutes: z
     .number()
     .int()

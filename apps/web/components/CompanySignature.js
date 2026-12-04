@@ -10,22 +10,23 @@ import { consoleGet } from '@/lib/console'
 const text = copy.agreementFile.company
 
 /** The company reads the agreement wording and signs it once, for every agreement after. */
-export default async function CompanySignature({ token }) {
+export default async function CompanySignature({ token, canSign }) {
   const { data, error } = await consoleGet('/operator/company/signature', token)
   if (error) return <Alert tone="error" title={copy.admin.loadError} />
   const { signature, clauses, version } = data
   return (
-    <Panel isCollapsible title={text.title}>
+    <Panel isCollapsible isDone={Boolean(signature)} title={text.title}>
       <div className="flex flex-col gap-3">
         <p className="text-body text-label-2">
           {signature
             ? text.signed(signature.signed_name, momentText(signature.signed_at))
             : text.intro}
         </p>
+        {!signature && !canSign && <p className="text-body text-label-2">{text.ownerSigns}</p>}
         <Fold title={text.read}>
           <Clauses clauses={clauses} />
         </Fold>
-        {!signature && (
+        {!signature && canSign && (
           <AgreementSignForm
             action={signCompanyAgreementAction}
             extra={{ terms_version: version }}

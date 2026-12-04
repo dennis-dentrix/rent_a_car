@@ -30,9 +30,9 @@ function Disclosure({ title, hint, className, headClass, isDone = false, childre
 const CARD = 'overflow-hidden rounded-panel border border-separator bg-surface shadow-1'
 
 /** A section with no card of its own, such as a list that already is one, that can be folded away. */
-export function Fold({ title, children }) {
+export function Fold({ title, hint, isDone, children }) {
   return (
-    <Disclosure title={title}>
+    <Disclosure title={title} hint={hint} isDone={isDone}>
       <div className="pt-3">{children}</div>
     </Disclosure>
   )

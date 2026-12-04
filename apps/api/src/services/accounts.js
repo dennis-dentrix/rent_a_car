@@ -9,7 +9,7 @@ import { updateOne } from './records.js'
 const PROFILE_COLUMNS =
   'id, full_name, phone, email, date_of_birth, role, marketing_opt_in, avatar_path, company:companies(id, name), ' +
   'home_address, emergency_name, emergency_phone, ' +
-  'operator:operators!operator_id(id, business_name, slug, status, status_reason)'
+  'operator:operators!operator_id(id, business_name, slug, status, status_reason, owner_user_id)'
 
 /** A user's profile with the given columns, or null when they have none or it was deleted. */
 export async function findProfile(db, userId, columns) {

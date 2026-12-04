@@ -12,6 +12,7 @@ import {
 } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { adminSend } from '@/lib/admin-send'
+import { changeMember, sendInvitation } from '@/lib/team-actions'
 
 const text = copy.admin
 
@@ -60,36 +61,23 @@ export async function documentLinkAction(_state, formData) {
   return result.error ? result : { url: result.data.url, at: Date.now() }
 }
 
+const STAFF_TEAM = { path: '/admin/staff', page: '/admin/team' }
+
 /** Gives a person the staff or admin role, sending an invite when they have no account yet. */
 export async function inviteStaffAction(_state, formData) {
   const values = { email: field(formData, 'email'), full_name: field(formData, 'full_name') }
   const input = inviteStaffSchema.safeParse({ ...values, role: field(formData, 'role') })
   if (!input.success) return { error: text.team.errors.email, values }
-  const result = await adminSend('POST', '/admin/staff', input.data)
-  if (result.error) return { ...result, values }
-  revalidatePath('/admin/team')
-  return { status: 'invited' }
-}
-
-const resendInvite = async (id) => {
-  const result = await adminSend('POST', `/admin/staff/${id}/invite`)
-  return result.error ? result : { status: 'invited' }
+  const result = await sendInvitation(STAFF_TEAM, input.data)
+  return result.error ? { ...result, values } : result
 }
 
 /** Sends an invitation again, changes a team member's role, or switches their access off or on. */
 export async function updateStaffAction(_state, formData) {
-  if (field(formData, 'resend')) return resendInvite(field(formData, 'id'))
-  const role = field(formData, 'role')
-  const active = field(formData, 'active')
-  const input = updateStaffSchema.safeParse({
-    ...(role && { role }),
-    ...(active && { active: active === 'true' }),
+  return changeMember(STAFF_TEAM, formData, {
+    schema: updateStaffSchema,
+    failed: text.team.errors.generic,
   })
-  if (!input.success) return { error: text.team.errors.generic }
-  const result = await adminSend('PATCH', `/admin/staff/${field(formData, 'id')}`, input.data)
-  if (result.error) return result
-  revalidatePath('/admin/team')
-  return { status: 'done' }
 }
 
 /** Puts a car, and a delivery's driver, on a booking. The database refuses a car that is busy on those dates. */

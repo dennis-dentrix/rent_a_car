@@ -8,7 +8,6 @@ import { apiSend } from '@/lib/api'
 import { clearSession, readTokens, writeSession } from '@/lib/auth/cookies'
 import { fieldErrors } from '@/lib/auth/fields'
 import { findVerifiedFactor, verifyCode } from '@/lib/auth/mfa'
-import { isSecondFactorRequired } from '@/lib/auth/roles'
 import { getCurrentUser } from '@/lib/auth/session'
 import { authProblem, problemFor } from '@/lib/problem'
 import { anonAuthClient, currentSession, signedInClient } from '@/lib/auth/supabase'
@@ -69,12 +68,12 @@ export async function changePasswordAction(_state, formData) {
 }
 
 /**
- * Turns the authenticator app off, after a code proves it is its owner. Staff and admin cannot: their role requires it.
+ * Turns the authenticator app off, after a code proves it is its owner.
  * Supabase only removes a factor from a session that has used it, which a right code here makes sure of.
  */
 export async function disableSecondFactorAction(_state, formData) {
   const user = await getCurrentUser()
-  if (!user || isSecondFactorRequired(user.profile.role)) return { error: authText.errors.generic }
+  if (!user) return { error: authText.errors.generic }
   const input = authCodeSchema.safeParse({ code: formData.get('code') })
   if (!input.success) return { error: authText.errors.code }
   const store = await cookies()

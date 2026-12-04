@@ -20,6 +20,7 @@ export const consoleRail = [
   fleet('/console/fleet', text.fleet, 'fleet'),
   fleet('/console/owners', text.owners, 'owners'),
   business('/console/company', text.company, 'company'),
+  business('/console/team', text.team, 'team'),
   business('/console/services', text.services, 'services'),
   business('/console/places', text.places, 'places'),
   business('/console/policies', copy.policies.page.title, 'policies'),
@@ -39,6 +40,9 @@ export const consoleTabs = [
 
 /** The signed-in person of a rental company. A page asks too, because it is drawn alongside its layout. */
 export const requireOperator = () => requireRole(['operator'], '/console')
+
+/** Whether this person owns their company, and so manages its team, signature, and legal details. */
+export const isCompanyOwner = (profile) => profile.operator.owner_user_id === profile.id
 
 /** One call to the API as the signed-in operator. */
 export const consoleGet = (path, token, query) => apiGet(path, { token, query })

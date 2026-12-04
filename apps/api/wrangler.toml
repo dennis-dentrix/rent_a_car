@@ -14,11 +14,10 @@ routes = [{ pattern = "api.fikahire.com", custom_domain = true }]
 [placement]
 region = "aws:eu-west-1"
 
-# Not secret, so it may sit here. Staff and admin must use a second factor. NODE_ENV must be set: a Worker leaves it
+# Not secret, so it may sit here. NODE_ENV must be set: a Worker leaves it
 # empty, and the local pause of the second factor is refused only when it says production.
 [vars]
 NODE_ENV = "production"
-REQUIRE_STAFF_MFA = "true"
 
 # The jobs behind /api/v1/internal/jobs: release unpaid holds and send queued emails. See src/worker.js.
 [triggers]

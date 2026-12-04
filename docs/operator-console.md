@@ -36,7 +36,7 @@ Only an approved company may add or change records (`operator_can_write`). Befor
 | Places        | Every airport and airstrip is served by default. An operator switches one off (a row in `operator_excluded_locations`) and may add its own (`locations.operator_id` set, never shown to renters).                                                                                         | "Default is all" means a new airstrip added to the list is served by every operator without anyone doing anything.    |
 | Airport list  | The 21 public aerodromes of the Kenya Airports Authority (kaa.go.ke/airports, read 24 November 2026): four international, four domestic, 13 airstrips. The safari strips already in the list stay.                                                                                        | KAA publishes the list on its website; it has no feed, so a change there is a new migration.                          |
 | Writing       | An operator never deletes. A vehicle is retired, a rate is ended, a place is switched off.                                                                                                                                                                                                | History and audit stay whole.                                                                                         |
-| Second factor | Optional for operators, required for staff and admin.                                                                                                                                                                                                                                     | Owner ruling, `docs/CLAUDE.md`.                                                                                       |
+| Second factor | Optional for everyone, staff and admin included.                                                                                                                                                                                                                                     | Owner ruling, `docs/CLAUDE.md`.                                                                                       |
 
 ## 4. Data added (migration `20261125000002_operator_console.sql`)
 
@@ -119,3 +119,10 @@ The owner asked for the Stitch "Executive Motorpool" screen as what renters see 
 - The booking keeps that copy (`bookings.terms`). The renter's booking page and the inspection report read it, so a later change by the company does not alter it.
 - The minimum rental days are not shown: booking does not enforce them.
 - Migration `20261201000004_signed_pickup_and_car_rules.sql`.
+
+## Team (4 December 2026)
+
+`/console/team` (migration `20261204000004_company_team.sql`). The first person linked to a company owns it (`operators.owner_user_id`). Only the owner invites people, sends an invitation again, and switches access off or on. A member does everything else, but cannot sign the agreement wording or change the business name, registration number, or KRA PIN; the database enforces each of these. An email that already has an account cannot be added. The owner may add up to `company_team_limit` people (10); switched-off people still count. Only an approved company adds or switches people on. Members receive no company emails of their own.
+
+API: `GET`/`POST /operator/team`, `POST /operator/team/{id}/invite`, `PATCH /operator/team/{id}`.
+

@@ -40,7 +40,8 @@ export const AUTH_EMAILS = {
   }),
   invite: ask({
     subject: `You have been invited to ${brand.name}`,
-    lead: `Join the ${brand.name} team. The link works once and expires in ${LASTS}.`,
+    // A rental company's invitation carries its name; the platform's own does not.
+    lead: `Join the {{ if .Data.company }}{{ .Data.company }} team on ${brand.name}{{ else }}${brand.name} team{{ end }}. The link works once and expires in ${LASTS}.`,
     action: button(confirmPage('invite'), 'Accept the invitation'),
     otherwise: 'If you were not expecting this, you can ignore this email.',
   }),
