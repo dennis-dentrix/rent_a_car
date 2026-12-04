@@ -31,10 +31,18 @@ const sign = async (id, overrides = {}, token = accounts.customer) => {
   const body = { signed_name: 'Test Customer', accept_terms: true, terms_sha256, ...overrides }
   return asCustomer('POST', `/bookings/${id}/agreement/sign`, body, token)
 }
-const verifyIdentity = async () => {
+const staffReview = (id) => staff('PATCH', `/staff/documents/${id}`, { status: 'verified' })
+const companyReview = (operator, bookingId) => (id) =>
+  asCompany(operator, 'PATCH', `/bookings/${bookingId}/documents/${id}`, { status: 'verified' })
+const confirmAsCompany = (operator, bookingId) =>
+  asCompany(operator, 'PATCH', `/bookings/${bookingId}/status`, {
+    to_status: 'confirmed',
+    note: 'M-PESA ABC123',
+  })
+const verifyIdentity = async (review = staffReview) => {
   for (const type of ['national_id', 'driving_licence']) {
     const { id } = await uploadDocument(accounts.customer, { type })
-    await staff('PATCH', `/staff/documents/${id}`, { status: 'verified' })
+    await review(id)
   }
 }
 const documents = async (id) =>
@@ -251,8 +259,8 @@ describe('a change of dates', () => {
 const pagesOf = async (pdf) => (await PDFDocument.load(pdf.bytes)).getPageCount()
 const signedForCompany = async () => {
   const { operator, bookingId } = await companyHandover('API Agreement Co')
-  await changeStatus(bookingId, 'confirmed', 'M-PESA ABC123')
-  await verifyIdentity()
+  await confirmAsCompany(operator, bookingId)
+  await verifyIdentity(companyReview(operator, bookingId))
   await sign(bookingId)
   return { operator, bookingId }
 }
@@ -289,11 +297,11 @@ describe('the company’s signature', () => {
 
   it('is given once, against the current wording, and stands on later agreements', async () => {
     const { operator, bookingId } = await companyHandover('API Agreement Co')
-    await changeStatus(bookingId, 'confirmed', 'M-PESA ABC123')
+    await confirmAsCompany(operator, bookingId)
     expect((await read(bookingId)).company_signature).toBeNull()
     expect((await give(operator, { terms_version: 'an-old-one' })).status).toBe(409)
     expect((await give(operator)).status).toBe(201)
-    await verifyIdentity()
+    await verifyIdentity(companyReview(operator, bookingId))
     await sign(bookingId)
     expect((await read(bookingId)).company_signature.signed_name).toBe('Company Signer')
     const state = await asCompany(operator, 'GET', `/bookings/${bookingId}/agreement`)

@@ -22,6 +22,7 @@ export async function hireStatusAction(_state, formData) {
   const to = field(formData, 'to_status')
   const note = field(formData, 'note')
   if (to === 'cancelled' && !note) return { error: text.next.reasonNeeded }
+  if (to === 'confirmed' && !note) return { error: text.next.confirmNoteNeeded }
   const body = { to_status: to, ...(note ? { note } : {}) }
   return change(field(formData, 'id'), { method: 'PATCH', suffix: 'status', body })
 }

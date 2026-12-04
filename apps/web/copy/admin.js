@@ -5,7 +5,6 @@ export const admin = {
     overview: 'Overview',
     bookings: 'Bookings',
     enquiries: 'Enquiries',
-    documents: 'Documents',
     companies: 'Companies',
     guides: 'Guides',
     team: 'Team',
@@ -23,7 +22,6 @@ export const admin = {
     title: 'Overview',
     tiles: {
       companies: 'Companies to review',
-      documents: 'Documents to check',
       waiting: 'Waiting for you',
       now: 'Right now',
     },
@@ -43,7 +41,6 @@ export const admin = {
         `${n} ${n === 1 ? 'email is' : 'emails are'} not going out. Check the email service settings`,
       emails_failed: (n) => `${n} ${n === 1 ? 'email' : 'emails'} could not be delivered`,
       companies_pending: (n) => `${n} ${n === 1 ? 'company' : 'companies'} to review`,
-      documents_to_review: (n) => `${n} ${n === 1 ? 'document' : 'documents'} to check`,
       bookings_to_confirm: (n) => `${n} ${n === 1 ? 'booking' : 'bookings'} awaiting payment`,
       enquiries_open: (n) => `${n} open ${n === 1 ? 'enquiry' : 'enquiries'}`,
       guides_draft: (n) => `${n} guide ${n === 1 ? 'draft' : 'drafts'}`,
@@ -73,6 +70,9 @@ export const admin = {
     moveTo: 'Move this booking to',
     noteLabel: 'Note (needed to confirm, cancel or expire)',
     noMoves: 'This booking is finished, so its status cannot change.',
+    companyRuns: (company) => `${company} processes this booking`,
+    companyRunsHint: 'You can follow it here. Only the company confirms, prepares, or changes it.',
+    checkDocuments: 'Check documents',
     errors: {
       generic: 'That did not save. Try again.',
       note: 'Add a note for this change.',
@@ -119,7 +119,7 @@ export const admin = {
   },
   documents: {
     title: 'Documents',
-    subtitle: 'Uploaded identity and licence files waiting for a check.',
+    subtitle: 'For bookings no rental company runs. A company checks its own renters.',
     uploaded: 'To check',
     verified: 'Verified',
     rejected: 'Rejected',

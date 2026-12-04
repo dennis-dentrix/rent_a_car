@@ -11,7 +11,6 @@ const ITEMS = [
   ['emails_overdue'],
   ['emails_failed'],
   ['companies_pending', '/admin/operators?status=pending'],
-  ['documents_to_review', '/admin/documents'],
   ['bookings_to_confirm', '/admin/bookings?status=pending_payment'],
   ['enquiries_open', '/admin/enquiries?status=open'],
   ['guides_draft', '/admin/posts'],

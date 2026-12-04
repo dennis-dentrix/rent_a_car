@@ -10,7 +10,9 @@ import {
 
 describe('what a company can do with a booking', () => {
   it('has one next step until the hire is closed', () => {
-    expect(['confirmed', 'ready', 'active', 'returned', 'closed'].map(nextStep)).toEqual([
+    const statuses = ['pending_payment', 'confirmed', 'ready', 'active', 'returned', 'closed']
+    expect(statuses.map(nextStep)).toEqual([
+      'confirmed',
       'ready',
       'active',
       'returned',

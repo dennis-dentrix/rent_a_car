@@ -4,13 +4,11 @@ import { countRows } from '../lib/counts.js'
 
 const COUNTS = {
   companies_pending: (db) => countRows(db, 'operators', (q) => q.eq('status', 'pending')),
-  documents_to_review: (db) =>
-    countRows(db, 'documents', (q) =>
-      q.eq('status', 'uploaded').not('file_confirmed_at', 'is', null),
-    ),
   enquiries_open: (db) =>
     countRows(db, 'enquiries', (q) => q.is('converted_booking_id', null).is('closed_at', null)),
-  bookings_to_confirm: (db) => countRows(db, 'bookings', (q) => q.eq('status', 'pending_payment')),
+  // Only the bookings the platform processes: a company confirms its own.
+  bookings_to_confirm: (db) =>
+    countRows(db, 'bookings', (q) => q.eq('status', 'pending_payment').is('operator_id', null)),
   guides_draft: (db) => countRows(db, 'posts', (q) => q.eq('status', 'draft')),
   rentals_active: (db) => countRows(db, 'bookings', (q) => q.eq('status', 'active')),
 }

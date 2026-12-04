@@ -44,8 +44,8 @@ const WITH_ID_DETAILS = WITH_PEOPLE.replace(
 const deliveryDriver = (db, bookingId) =>
   db.from('deliveries').select('driver:drivers(id, name, phone)').eq('booking_id', bookingId)
 
-/** One booking as staff see it: the customer, vehicle, driver, status history, documents, and payments. */
-export async function getStaffBooking({ db }, id) {
+/** One booking with its customer, vehicle, driver, status history, documents, and payments. */
+export async function readBooking({ db }, id) {
   const [booking, people, events, delivery] = await Promise.all([
     getBooking({ db }, id),
     findOne(db, 'bookings', WITH_ID_DETAILS, id),
@@ -58,12 +58,19 @@ export async function getStaffBooking({ db }, id) {
   ])
   return {
     ...booking,
+    company: people.operator?.business_name ?? null,
     customer: renterOf(people),
     vehicle: people.vehicle,
     driver: unwrap(delivery)[0]?.driver ?? null,
     events: unwrap(events),
     next_statuses: nextStatuses(booking.status),
   }
+}
+
+/** One booking as staff see it. A rental company processes its own, so on those the platform is offered no moves. */
+export async function getStaffBooking(auth, id) {
+  const booking = await readBooking(auth, id)
+  return booking.company ? { ...booking, next_statuses: [] } : booking
 }
 
 /**

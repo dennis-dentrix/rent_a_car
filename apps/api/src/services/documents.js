@@ -69,9 +69,17 @@ export async function createDocument(auth, input) {
   })
 }
 
+// A rental company handles its own renters' documents. The platform's part is only where no company runs the booking.
+function assertPlatformRun(isPlatformRun) {
+  if (isPlatformRun) return
+  const message = 'The rental company handles documents for this booking.'
+  throw new AppError('FORBIDDEN', { message })
+}
+
 /** Staff start uploading a document for a booking's customer, for example the signed agreement. */
 export async function createStaffDocument({ db, user }, bookingId, input) {
-  const booking = await findOne(db, 'bookings', 'id, customer_id', bookingId)
+  const booking = await findOne(db, 'bookings', 'id, customer_id, operator_id', bookingId)
+  assertPlatformRun(!booking.operator_id)
   return startUpload({ ownerId: booking.customer_id, uploaderId: user.id, bookingId, input })
 }
 
@@ -123,14 +131,21 @@ export function listDocumentQueue({ db }, { status, booking_id, limit, cursor })
     .from('documents')
     .select(QUEUE_COLUMNS)
     .eq('status', status)
+    .eq('platform_checks', true)
     .not('file_confirmed_at', 'is', null)
   if (booking_id) query = query.eq('booking_id', booking_id)
   return listPage(query, { limit, cursor })
 }
 
-/** Staff verify or reject an uploaded document. The reviewer and time are recorded. */
+/** Staff verify or reject an uploaded document of a booking no company runs. The reviewer and time are recorded. */
 export async function reviewDocument({ db, user }, id, { status, rejection_reason }) {
-  const document = await findOne(db, 'documents', 'id, status, file_confirmed_at', id)
+  const document = await findOne(
+    db,
+    'documents',
+    'id, status, file_confirmed_at, platform_checks',
+    id,
+  )
+  assertPlatformRun(document.platform_checks)
   if (document.status !== 'uploaded' || !document.file_confirmed_at) {
     throw fieldError('status', 'Only an uploaded document can be reviewed.')
   }
@@ -144,7 +159,8 @@ export async function reviewDocument({ db, user }, id, { status, rejection_reaso
 
 /** Staff open a customer's document. The reason and the reader are logged before the link is made. */
 export async function getStaffDocumentUrl({ db, user }, id, { reason }) {
-  const document = await findOne(db, 'documents', LINK_COLUMNS, id)
+  const document = await findOne(db, 'documents', `${LINK_COLUMNS}, platform_checks`, id)
+  assertPlatformRun(document.platform_checks)
   if (!document.file_confirmed_at) throw fieldError('id', 'That document has no file yet.')
   // Staff may add to the access log but not read it, so the row is not selected back.
   unwrap(

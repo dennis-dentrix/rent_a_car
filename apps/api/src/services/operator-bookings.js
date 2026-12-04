@@ -1,12 +1,12 @@
 import { unwrap } from '../lib/supabase.js'
 import { openFile } from './documents.js'
-import { getStaffBooking, listStaffBookings } from './staff-bookings.js'
+import { listStaffBookings, readBooking } from './staff-bookings.js'
 
 // What a rental company does with its own bookings. Each call acts as the signed-in person, and the database function
 // behind it first finds the booking as theirs.
 
 // The database decides what a company may know of a renter, so their bookings read the same way as staff's.
-export const getCompanyBooking = getStaffBooking
+export const getCompanyBooking = readBooking
 export const listCompanyBookings = listStaffBookings
 
 /** Accept or decline a renter's request. Accepting fails if the car has since been taken for those dates. */

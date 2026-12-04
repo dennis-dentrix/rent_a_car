@@ -46,6 +46,8 @@ export default function HireNextStep({ booking }) {
           action={hireStatusAction}
           id={booking.id}
           answerName="to_status"
+          noteName={next === 'confirmed' ? 'note' : undefined}
+          noteLabel={text.confirmNote}
           answers={[{ value: next, label: text.steps[next], variant: 'primary' }]}
         />
       )}

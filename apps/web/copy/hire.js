@@ -17,17 +17,21 @@ export const hire = {
   next: {
     title: 'Next step',
     steps: {
+      confirmed: 'Confirm booking',
       ready: 'Mark the car ready',
       active: 'Start the hire',
       returned: 'Car is back',
       closed: 'Close the booking',
     },
     needs: {
+      confirmed: 'Confirm once the renter has paid, or you have agreed how they will.',
       ready: 'Needs the ID, licence and agreement checked.',
       active: 'Needs the pickup report, signed by you and the renter.',
       returned: 'Needs the return inspection report.',
       closed: 'Close it once everything is settled.',
     },
+    confirmNote: 'How was it paid or agreed?',
+    confirmNoteNeeded: 'Say how it was paid or agreed.',
     done: 'Nothing left to do on this booking.',
     cancelTitle: 'Cancel this booking',
     cancelReason: 'Why? The renter sees this.',

@@ -7,8 +7,8 @@ import {
   putFile,
   realPng,
   signUpCustomer,
-  staff,
 } from './api-client.js'
+import { moveOntoCar } from './helpers.js'
 
 // What the inspection tests share: a report body, and a rental company with a renter's booking on its car.
 export const report = (bookingId, files, overrides = {}) => ({
@@ -37,7 +37,7 @@ export async function companyHandover(name) {
     class_id: IDS.SEDAN,
   })
   const bookingId = await newBookingId()
-  await staff('POST', `/staff/bookings/${bookingId}/assign`, { vehicle_id: car.body.data.id })
+  await moveOntoCar(bookingId, car.body.data.id)
   return { operator, bookingId }
 }
 

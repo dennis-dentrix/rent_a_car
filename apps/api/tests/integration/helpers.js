@@ -340,6 +340,16 @@ export function withApiTestData(setup) {
   return liveClient(state)
 }
 
+/** Put a booking on another car, as test setup: staff cannot hand a booking to a rental company. */
+export async function moveOntoCar(bookingId, vehicleId) {
+  const client = await connect()
+  try {
+    await client.query('update bookings set vehicle_id = $2 where id = $1', [bookingId, vehicleId])
+  } finally {
+    await client.end()
+  }
+}
+
 const DOCUMENT_TYPES = ['national_id', 'driving_licence', 'agreement']
 
 /** Verified ID, driving licence, and agreement for a booking, so it can become ready. */

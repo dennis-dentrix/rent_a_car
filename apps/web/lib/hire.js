@@ -13,8 +13,15 @@ export const REQUEST_ANSWERS = [
   },
 ]
 
-// The company's one next move from each status. Confirming happens when the renter books.
-const NEXT = { confirmed: 'ready', ready: 'active', active: 'returned', returned: 'closed' }
+// The company's one next move from each status. A car booked online is confirmed already; one waiting for payment is
+// confirmed by the company.
+const NEXT = {
+  pending_payment: 'confirmed',
+  confirmed: 'ready',
+  ready: 'active',
+  active: 'returned',
+  returned: 'closed',
+}
 const CANCELLABLE = ['confirmed', 'ready']
 
 export const nextStep = (status) => NEXT[status] ?? null

@@ -267,6 +267,22 @@ describe('a booking from confirmation to closed', () => {
   })
 })
 
+describe("a rental company's booking", () => {
+  it("offers no moves on a rental company's booking, and refuses one tried anyway", async () => {
+    const { id } = await newBooking()
+    await db.query(
+      "update bookings set operator_id = (select id from operators where slug = 'seed-fleet') where id = $1",
+      [id],
+    )
+    const { body } = await staff('GET', `/staff/bookings/${id}`)
+    expect([body.data.company, body.data.next_statuses]).toEqual(['Seed Fleet', []])
+    expect(errorOf(await changeStatus(id, 'confirmed', 'Paid'))).toEqual([403, 'FORBIDDEN'])
+    const scan = { type: 'agreement', content_type: 'application/pdf', size_bytes: 2048 }
+    const upload = await staff('POST', `/staff/bookings/${id}/documents`, scan)
+    expect(errorOf(upload)).toEqual([403, 'FORBIDDEN'])
+  })
+})
+
 describe('assigning a vehicle and driver', () => {
   it('needs a driver for a delivery and records it', async () => {
     const { id } = await newBooking({ quote: officeQuote({ handover: deliveryHandover }) })

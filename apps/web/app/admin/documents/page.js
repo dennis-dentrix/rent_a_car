@@ -5,6 +5,7 @@ import AdminDecision from '@/components/AdminDecision'
 import AdminFilters from '@/components/AdminFilters'
 import AdminMoreLink from '@/components/AdminMoreLink'
 import AdminCardList from '@/components/AdminCardList'
+import BackLink from '@/components/BackLink'
 import Badge from '@/components/Badge'
 import DocumentViewer from '@/components/DocumentViewer'
 import { copy } from '@/copy/en'
@@ -78,6 +79,7 @@ export default async function AdminDocumentsPage({ searchParams }) {
   const older = nextPageHref('/admin/documents', { status: filter }, meta?.next_cursor)
   return (
     <AdminPage title={text.title} subtitle={text.subtitle} isNarrow>
+      <BackLink href="/admin/bookings">← {copy.admin.bookings.title}</BackLink>
       <AdminFilters base="/admin/documents" name="status" current={filter} options={OPTIONS} />
       <AdminCardList
         items={data}

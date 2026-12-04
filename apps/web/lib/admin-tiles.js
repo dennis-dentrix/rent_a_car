@@ -1,10 +1,4 @@
-import {
-  Building2,
-  CalendarArrowDown,
-  CalendarArrowUp,
-  FileCheck,
-  KeyRound,
-} from '@/components/icons'
+import { Building2, CalendarArrowDown, CalendarArrowUp, KeyRound } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const text = copy.admin.overview
@@ -22,14 +16,6 @@ export function adminTiles(overview) {
       icon: Building2,
       tone: queue(overview.companies_pending),
       href: '/admin/operators?status=pending',
-    },
-    {
-      label: text.tiles.documents,
-      value: overview.documents_to_review,
-      note: text.tiles.waiting,
-      icon: FileCheck,
-      tone: queue(overview.documents_to_review),
-      href: '/admin/documents',
     },
     {
       label: text.pickups,
