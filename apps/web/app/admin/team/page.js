@@ -30,7 +30,12 @@ function Member({ item: member, viewerId }) {
       </div>
       {!isYou && (
         <div className="mt-3">
-          <StaffMemberActions id={member.id} role={member.role} isActive={isActive} />
+          <StaffMemberActions
+            id={member.id}
+            role={member.role}
+            isActive={isActive}
+            isPending={member.is_invite_pending}
+          />
         </div>
       )}
     </li>

@@ -160,6 +160,7 @@ export const admin = {
     you: 'You',
     invited: 'Invite sent.',
     resend: 'Resend invite',
+    accepted: 'Invite accepted',
     errors: {
       generic: 'That did not save. Try again.',
       email: 'Enter a valid email address.',

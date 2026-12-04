@@ -6,11 +6,15 @@ import { findOne, updateOne } from './records.js'
 
 const STAFF_COLUMNS = 'id, full_name, email, phone, role, deleted_at, created_at'
 
-export const listStaff = ({ db }, { limit, cursor }) =>
-  listPage(db.from('profiles').select(STAFF_COLUMNS).in('role', ['staff', 'admin']), {
-    limit,
-    cursor,
-  })
+/** The team, each marked `is_invite_pending` until their invitation has been accepted. */
+export async function listStaff({ db }, { limit, cursor }) {
+  const query = db.from('profiles').select(STAFF_COLUMNS).in('role', ['staff', 'admin'])
+  const page = await listPage(query, { limit, cursor })
+  const ids = page.data.map((member) => member.id)
+  const pending = new Set(unwrap(await db.rpc('pending_invites', { p_ids: ids })))
+  const data = page.data.map((member) => ({ ...member, is_invite_pending: pending.has(member.id) }))
+  return { ...page, data }
+}
 
 async function inviteByEmail({ email, full_name }) {
   return withServiceRole('invite_staff', async (admin) => {

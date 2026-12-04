@@ -158,6 +158,9 @@ describe('admin sends an invitation again', () => {
     const { rows } = await db.query("select id from profiles where email = 'staff@example.test'")
     const answers = [await resend(body.data.id), await resend(rows[0].id)]
     expect(answers.map((answer) => answer.status)).toEqual([200, 409])
+    const team = (await asAdmin('GET', '/admin/staff?limit=100')).body.data
+    const isPending = (id) => team.find((member) => member.id === id).is_invite_pending
+    expect([isPending(body.data.id), isPending(rows[0].id)]).toEqual([true, false])
   })
 })
 
