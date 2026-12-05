@@ -1,8 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { actAs, actAsOwner, attempt, ids, insertBooking, withSeededTransaction } from './helpers.js'
-import { opIds, seedOperators } from './operators-helpers.js'
+import {
+  actAs,
+  actAsOwner,
+  attempt,
+  ids,
+  insertBooking,
+  insertTracker,
+  isBlocked,
+  withSeededTransaction,
+} from './helpers.js'
+import { insertOperatorOwner, opIds, seedOperators } from './operators-helpers.js'
 
-// The platform watches a company's bookings and processes only those no company runs.
+// The platform watches a company's bookings and cars, and works only on those no company runs.
 const client = withSeededTransaction()
 beforeEach(() => seedOperators(client))
 
@@ -84,5 +93,55 @@ describe("a renter's documents", () => {
   it('are checked by the platform where no company runs the booking', async () => {
     await actAs(client, ids.admin)
     expect((await verify()).rowCount).toBe(1)
+  })
+})
+
+const rename = (car) => attempt(client, "update vehicles set colour = 'Red' where id = $1", [car])
+const readMileage = (car) =>
+  attempt(
+    client,
+    "insert into odometer_readings (vehicle_id, km, source) values ($1, 9000, 'manual')",
+    [car],
+  )
+const block = (car) =>
+  attempt(
+    client,
+    "insert into vehicle_blocks (vehicle_id, start_at, end_at) values ($1, '2027-03-01', '2027-03-02')",
+    [car],
+  )
+
+describe("the platform and a rental company's car", () => {
+  it('can be read by an admin, and not changed, hidden, or added to', async () => {
+    await actAs(client, ids.admin)
+    const read = await client.query('select id from vehicles where id = $1', [opIds.vehA])
+    expect(read.rows).toHaveLength(1)
+    const writes = [
+      await rename(opIds.vehA),
+      await attempt(client, 'update vehicles set operator_id = null where id = $1', [opIds.vehA]),
+      await attempt(client, 'delete from vehicles where id = $1', [opIds.vehA]),
+      await insertTracker(client, opIds.vehA, 'PLATFORM-1'),
+      await block(opIds.vehA),
+      await readMileage(opIds.vehA),
+    ]
+    expect(writes.map(isBlocked)).toEqual(writes.map(() => true))
+  })
+
+  it('has owner records the platform cannot change', async () => {
+    await actAsOwner(client)
+    const owner = await insertOperatorOwner(client, opIds.opA)
+    await actAs(client, ids.admin)
+    const change = "update vehicle_owners set phone = '+254700000009' where id = $1"
+    expect((await attempt(client, change, [owner])).rowCount).toBe(0)
+  })
+
+  it('takes no mileage reading from staff', async () => {
+    await actAs(client, ids.staff)
+    expect(isBlocked(await readMileage(opIds.vehA))).toBe(true)
+  })
+
+  it('leaves a car no company owns with the platform', async () => {
+    await actAs(client, ids.admin)
+    const writes = [await rename(ids.veh1), await block(ids.veh1), await readMileage(ids.veh1)]
+    expect(writes.map(isBlocked)).toEqual([false, false, false])
   })
 })

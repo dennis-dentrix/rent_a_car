@@ -31,6 +31,7 @@ const sender = (car) => (file, onStage, signal) =>
     signal,
   })
 
+// Without `onRemove` the photo is only shown.
 function Photo({ photo, isCover, onRemove }) {
   return (
     <li className="relative aspect-[4/3] overflow-hidden rounded-card bg-fill">
@@ -46,16 +47,18 @@ function Photo({ photo, isCover, onRemove }) {
           {text.cover}
         </span>
       )}
-      <ConfirmButton
-        words={text.confirmRemove}
-        onYes={onRemove}
-        variant="plain"
-        size="compact"
-        aria-label={text.remove}
-        className="absolute right-2 top-2 bg-surface shadow-1"
-      >
-        <Trash2 size={16} aria-hidden="true" />
-      </ConfirmButton>
+      {onRemove && (
+        <ConfirmButton
+          words={text.confirmRemove}
+          onYes={onRemove}
+          variant="plain"
+          size="compact"
+          aria-label={text.remove}
+          className="absolute right-2 top-2 bg-surface shadow-1"
+        >
+          <Trash2 size={16} aria-hidden="true" />
+        </ConfirmButton>
+      )}
     </li>
   )
 }
@@ -98,19 +101,26 @@ export default function VehiclePhotos({ car, photos }) {
   const { problem, isRemoving, remove } = useRemoval(car)
   const check = (file) => checkPicture(file, MAX_VEHICLE_PHOTO_BYTES)
   const queue = useFileQueue({ check, send: sender(car) })
-  const room = MAX_VEHICLE_PHOTOS - photos.length
+  const room = car.isViewOnly ? 0 : MAX_VEHICLE_PHOTOS - photos.length
+  const removal = (path) => (car.isViewOnly ? undefined : () => remove(path))
   return (
-    <Panel title={text.title} hint={text.hint(MAX_VEHICLE_PHOTOS)}>
+    <Panel title={text.title} hint={car.isViewOnly ? null : text.hint(MAX_VEHICLE_PHOTOS)}>
       <div className="flex flex-col gap-3" aria-busy={isRemoving || queue.isBusy}>
         {problem && <Alert tone="error" title={problem} />}
-        {photos.length === 0 && <EmptyState variant="inline" icon={ImagePlus} title={text.empty} />}
+        {photos.length === 0 && (
+          <EmptyState
+            variant="inline"
+            icon={ImagePlus}
+            title={car.isViewOnly ? text.none : text.empty}
+          />
+        )}
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {photos.map((photo, index) => (
             <Photo
               key={photo.path}
               photo={photo}
               isCover={index === 0}
-              onRemove={() => remove(photo.path)}
+              onRemove={removal(photo.path)}
             />
           ))}
           {room > queue.items.length && (

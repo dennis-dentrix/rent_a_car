@@ -3,6 +3,8 @@ export const adminFleet = {
   nav: { vehicles: 'Vehicles', owners: 'Owners', drivers: 'Drivers' },
   groups: { fleet: 'Fleet' },
   openVehicle: 'Open',
+  runBy: (company) => `Run by ${company}`,
+  viewOnly: 'You can see this car. Only the company can change it.',
   parts: {
     car: 'The car',
     pricing: 'Pricing',
@@ -34,6 +36,7 @@ export const adminFleet = {
     },
     cover: 'Cover',
     empty: 'No photos yet. Cars with photos are chosen more often.',
+    none: 'No photos yet.',
     errors: {
       type: 'Use a JPEG, PNG or WebP picture.',
       size: 'That picture is over 5 MB.',

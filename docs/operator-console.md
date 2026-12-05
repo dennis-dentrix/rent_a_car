@@ -9,7 +9,7 @@ What a rental company (an operator) does in its own area, `/console`, and how it
 
 ## 1. Who and what
 
-The console is for the people of one rental company. They see and change only their company's records. Fika staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason. They see a company's bookings but never process them: confirming, preparing, inspecting, assigning, and checking renters' documents are the company's alone (4 December 2026). A booking waiting for payment is confirmed by the company, which says how it was paid or agreed.
+The console is for the people of one rental company. They see and change only their company's records. Fika staff and admin keep their own area, `/admin`, and read an operator's private records only with a logged reason. They see a company's bookings but never process them: confirming, preparing, inspecting, assigning, and checking renters' documents are the company's alone (4 December 2026). A booking waiting for payment is confirmed by the company, which says how it was paid or agreed. The same holds for the company's cars: Fika sees them and does not change them.
 
 Only an approved company may add or change records (`operator_can_write`). Before that it can sign in, see where its review stands, and edit its company details.
 

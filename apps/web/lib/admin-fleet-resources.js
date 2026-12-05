@@ -19,6 +19,14 @@ const vehicleTitle = (row) =>
 
 const STATUS_TONES = { active: 'success', maintenance: 'warning', retired: 'neutral' }
 
+// Whose car it is: a rental company's by its name, otherwise the fleet's own or a managed one.
+const ownerLine = (row, refs) => {
+  if (row.company) return text.runBy(row.company)
+  return row.owner_id
+    ? `${copy.consoleUi.fleet.managed} · ${refs['vehicle-owners']?.get(row.owner_id) ?? ''}`
+    : copy.consoleUi.fleet.company
+}
+
 const vehicleCells = (row, refs) => ({
   vehicle: {
     main: [row.make, row.model].filter(Boolean).join(' ') || text.noMake,
@@ -29,9 +37,7 @@ const vehicleCells = (row, refs) => ({
   },
   chassis: {
     main: row.chassis_number,
-    sub: row.owner_id
-      ? `${copy.consoleUi.fleet.managed} · ${refs['vehicle-owners']?.get(row.owner_id) ?? ''}`
-      : copy.consoleUi.fleet.company,
+    sub: ownerLine(row, refs),
   },
   class: refs.classes.get(row.class_id),
   rate: row.daily_rate_kes
@@ -121,6 +127,8 @@ export const FLEET_RESOURCES = {
       tags: [row.status, row.owner_id ? 'managed' : 'company'],
       href: `/admin/vehicles/${row.id}`,
       linkLabel: text.openVehicle,
+      // The platform only reads a rental company's car, so its row offers no edit.
+      isLocked: Boolean(row.company),
     }),
   },
   drivers: {

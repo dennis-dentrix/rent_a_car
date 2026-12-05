@@ -1,3 +1,4 @@
+import { AppError } from '../lib/errors.js'
 import { NEWEST, listPage } from '../lib/pagination.js'
 import { removeStoredFiles } from '../lib/storage.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
@@ -10,6 +11,9 @@ export const VEHICLE_DETAIL_COLUMNS =
 const VEHICLE_COLUMNS =
   'id, registration, chassis_number, make, model, year, class_id, status, mileage_km, ' +
   `home_location_id, owner_id, daily_rate_kes, photo_paths, ${VEHICLE_DETAIL_COLUMNS}, created_at`
+// The company that runs the car; the platform's own cars have none.
+const WITH_COMPANY = `${VEHICLE_COLUMNS}, operator:operators(business_name)`
+const toCar = ({ operator, ...car }) => ({ ...car, company: operator?.business_name ?? null })
 const OWNER_SUMMARY = 'id, owner_type, full_name, phone, email, status'
 const AGREEMENT_COLUMNS = 'id, owner_id, vehicle_id, commission_percent, starts_on, ends_on'
 export const TRACKER_COLUMNS =
@@ -24,8 +28,19 @@ export const updateVehicle = (db, id, input) =>
 /** Cars that are not deleted. */
 export const liveVehicles = (query) => query.is('deleted_at', null)
 
-export const listVehicles = (db, { limit, cursor }) =>
-  listPage(liveVehicles(db.from('vehicles').select(VEHICLE_COLUMNS)), { limit, cursor })
+export async function listVehicles(db, { limit, cursor }) {
+  const query = liveVehicles(db.from('vehicles').select(WITH_COMPANY))
+  const page = await listPage(query, { limit, cursor })
+  return { ...page, data: page.data.map(toCar) }
+}
+
+/** Refuses the platform a change to a rental company's car. The database refuses it too; this says why. */
+export async function assertPlatformCar(db, id) {
+  const { company } = toCar(await findOne(db, 'vehicles', 'operator:operators(business_name)', id))
+  if (company) {
+    throw new AppError('FORBIDDEN', { message: `Only ${company} can change this car.` })
+  }
+}
 
 const DELETED_ORDER = { ...NEWEST, column: 'deleted_at' }
 
@@ -61,7 +76,7 @@ export async function purgeDeletedVehicles() {
 
 /** A vehicle with its owner (when it is a partner vehicle), agreement, and trackers. */
 export async function getVehicle(db, id) {
-  const vehicle = await findOne(db, 'vehicles', VEHICLE_COLUMNS, id)
+  const vehicle = toCar(await findOne(db, 'vehicles', WITH_COMPANY, id))
   const [owner, agreements, trackers] = await Promise.all([
     vehicle.owner_id ? findOne(db, 'vehicle_owners', OWNER_SUMMARY, vehicle.owner_id) : null,
     db

@@ -19,7 +19,7 @@ import { adminServicesRouter } from './admin-services.js'
 import { createOwner, getOwner, listOwners } from '../services/owners.js'
 import { decidePictureReport, listPictureReports } from '../services/picture-reports.js'
 import { inviteStaff, listStaff, resendInvite, updateStaff } from '../services/staff-accounts.js'
-import { createVehicle, updateVehicle } from '../services/vehicles.js'
+import { assertPlatformCar, createVehicle, updateVehicle } from '../services/vehicles.js'
 
 // Admin only.
 export const adminRouter = Router()
@@ -30,6 +30,11 @@ adminRouter.use(adminDataRouter)
 adminRouter.use(adminServicesRouter)
 adminRouter.use(adminPostsRouter)
 adminRouter.use(adminOperatorsRouter)
+// A rental company's car is read here, never changed. Before the car's routes, so no upload link is given for one.
+adminRouter.use('/vehicles/:id', async (req, _res, next) => {
+  if (req.method !== 'GET') await assertPlatformCar(req.auth.db, req.params.id)
+  next()
+})
 mountFleetDetails(adminRouter)
 
 adminRouter.get(
