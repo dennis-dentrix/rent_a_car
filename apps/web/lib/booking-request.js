@@ -1,8 +1,11 @@
-import { createBookingSchema } from '@carvo/shared'
+import { createBookingSchema } from '@fika/shared'
 import { copy } from '@/copy/en'
+import { problemFor } from '@/lib/problem'
 
 const text = copy.booking.errors
-const TYPED = ['full_name', 'phone', 'date_of_birth', 'destination', 'pickup_place']
+const CONTACTS = ['home_address', 'emergency_name', 'emergency_phone']
+const NEEDED = ['date_of_birth', ...CONTACTS, 'pickup_place', 'destination']
+const TYPED = ['full_name', 'phone', ...NEEDED]
 const TICKED = ['wants_dropoff', 'wants_pickup']
 // Stands in for the quote's id while the typed details are checked, before a quote is made.
 const NO_QUOTE_YET = '00000000-0000-4000-8000-000000000000'
@@ -13,7 +16,7 @@ export const typedValues = (formData) => ({
   ...Object.fromEntries(TICKED.map((name) => [name, formData.get(name) === 'on'])),
 })
 
-/** The booking the API takes. Every car booking needs a date of birth, a pick up location, and a destination. */
+/** The booking the API takes. A car booking needs everything in `NEEDED`. */
 export const bookingBody = ({ values, email, quoteId }) => ({
   quote_id: quoteId,
   customer: {
@@ -21,6 +24,7 @@ export const bookingBody = ({ values, email, quoteId }) => ({
     phone: values.phone,
     email,
     date_of_birth: values.date_of_birth || undefined,
+    ...Object.fromEntries(CONTACTS.map((name) => [name, values[name] || undefined])),
   },
   destination: values.destination,
   pickup_place: values.pickup_place || undefined,
@@ -34,7 +38,7 @@ export function bookingErrors(values, email) {
     bookingBody({ values, email, quoteId: NO_QUOTE_YET }),
   )
   const wrong = parsed.success ? [] : parsed.error.issues.map((issue) => issue.path.at(-1))
-  const missing = ['date_of_birth', 'pickup_place', 'destination'].filter((name) => !values[name])
+  const missing = NEEDED.filter((name) => !values[name])
   const fields = [...new Set([...wrong, ...missing])]
   return fields.length ? Object.fromEntries(fields.map((name) => [name, text[name]])) : null
 }
@@ -69,17 +73,18 @@ const boxErrors = (details) =>
 
 const underFields = (errors) => ({ errors, error: text.checkFields })
 
-/** The plain words for a refusal that is not about any one box. */
-export const refusalText = (code) => text[code] ?? text.generic
+/** The plain words for a refusal that is not about any one box: ours for a known case, else the server's own. */
+export const refusalText = (result) => text[result.error] ?? problemFor(result)
 
 /**
  * What the confirm page shows for a refusal from the API: `errors` under the boxes they are about, and `error`, the
  * sentence at the top. A reason with no box of its own (a start time already past) is said as the API worded it.
  */
-export function refusal({ error: code, details = {} }) {
+export function refusal(result) {
+  const { error: code, details = {} } = result
   if (code === 'UNDER_MINIMUM_AGE') return underFields({ date_of_birth: text.UNDER_MINIMUM_AGE })
   const errors = boxErrors(details)
   if (Object.keys(errors).length) return underFields(errors)
   const [stated] = Object.values(details)
-  return { error: typeof stated === 'string' ? stated : refusalText(code) }
+  return { error: typeof stated === 'string' ? stated : refusalText(result) }
 }

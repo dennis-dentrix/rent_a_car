@@ -1,7 +1,7 @@
 'use client'
 
 import SubmitButton from '@/components/SubmitButton'
-import { LogOut } from 'lucide-react'
+import { LogOut } from '@/components/icons'
 import { DISPLAY_CURRENCIES } from '@/lib/currency'
 import { signOutAction } from '@/app/auth/actions'
 import { useCurrency } from '@/components/CurrencyProvider'

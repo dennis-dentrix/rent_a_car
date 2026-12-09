@@ -1,8 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
-import { formatTime } from '@carvo/shared'
+import { ArrowLeft } from '@/components/icons'
+import { formatTime } from '@fika/shared'
 import Badge from '@/components/Badge'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'

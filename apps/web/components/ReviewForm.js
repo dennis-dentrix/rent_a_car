@@ -1,6 +1,6 @@
 'use client'
 
-import { Star } from 'lucide-react'
+import { Star } from '@/components/icons'
 import { reviewAction } from '@/app/(site)/book/actions'
 import Alert from '@/components/Alert'
 import HiddenFields from '@/components/HiddenFields'

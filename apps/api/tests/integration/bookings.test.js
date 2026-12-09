@@ -16,6 +16,7 @@ import {
   signIn,
   withApi,
 } from './api-client.js'
+import { moveOntoCar } from './helpers.js'
 
 // Bookings are made through the API on separate connections, so they cannot be rolled back.
 const db = withApi()
@@ -178,23 +179,26 @@ describe('GET /bookings/{id}', () => {
   })
 })
 
+// A confirmed booking on a car of the seeded company, and that company's token.
+async function companyBooking() {
+  const company = await signIn('operator@example.test')
+  const car = await call('POST', '/operator/vehicles', {
+    token: company,
+    body: { registration: 'API-JRN-1', chassis_number: 'API-JRN-CHASSIS-1', class_id: IDS.SEDAN },
+  })
+  const { id } = (await bookNewQuote()).body.data
+  await moveOntoCar(id, car.body.data.id)
+  await call('PATCH', `/operator/bookings/${id}/status`, {
+    token: company,
+    body: { to_status: 'confirmed', note: 'Paid' },
+  })
+  const tap = (path, body) =>
+    call('POST', `/operator/bookings/${id}/${path}`, { token: company, body })
+  return { id, tap }
+}
+
 describe('a company moving its booking along', () => {
   const asStaff = (method, path, body) => call(method, path, { body, token: accounts.staff })
-
-  // A confirmed booking on a car of the seeded company, and that company's token.
-  async function companyBooking() {
-    const company = await signIn('operator@example.test')
-    const car = await call('POST', '/operator/vehicles', {
-      token: company,
-      body: { registration: 'API-JRN-1', chassis_number: 'API-JRN-CHASSIS-1', class_id: IDS.SEDAN },
-    })
-    const { id } = (await bookNewQuote()).body.data
-    await asStaff('PATCH', `/staff/bookings/${id}/status`, { to_status: 'confirmed', note: 'Paid' })
-    await asStaff('POST', `/staff/bookings/${id}/assign`, { vehicle_id: car.body.data.id })
-    const tap = (path, body) =>
-      call('POST', `/operator/bookings/${id}/${path}`, { token: company, body })
-    return { id, tap }
-  }
 
   it('records a tap once, shows it to the renter, and refuses a step out of order', async () => {
     const { id, tap } = await companyBooking()
@@ -207,7 +211,7 @@ describe('a company moving its booking along', () => {
     expect(seen.steps.find((step) => step.state === 'current').key).toBe('car_prepared')
   }, 20_000)
 
-  it('lets only the company or staff move it, and no no-show before the start', async () => {
+  it('lets only the company move it, and no no-show before the start', async () => {
     const { id, tap } = await companyBooking()
     const asRenter = await call('POST', `/operator/bookings/${id}/milestones`, {
       token: accounts.customer,

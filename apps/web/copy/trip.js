@@ -26,8 +26,6 @@ export const trip = {
   getReady: 'Get ready',
   nothingYet: 'No bookings yet. Pick a car and your booking will appear here.',
   chat: (company) => `Message ${company}`,
-  calendar: 'Add to my calendar',
-  event: (car, reference) => `${car} hire (${reference})`,
   countdown: {
     pickup: (days) => ['Pickup today', 'Pickup tomorrow'][days] ?? `Pickup in ${days} days`,
     return: (days) => ['Return today', 'Return tomorrow'][days] ?? `Return in ${days} days`,
@@ -86,6 +84,7 @@ export const trip = {
     submit: 'Sign agreement',
     signing: 'Signing',
     signed: (name) => `Signed by ${name}.`,
+    companySigned: (name, when) => `Signed for the company by ${name} on ${when}.`,
     needTick: 'Tick the box to accept the agreement.',
     failed: 'The agreement could not be signed. Read it again and retry.',
   },

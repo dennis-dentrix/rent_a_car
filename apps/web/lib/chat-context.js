@@ -1,4 +1,4 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import { carPath } from '@/lib/live-cars'
 
 /** The days a booking covers, as the stay formatter takes them. */

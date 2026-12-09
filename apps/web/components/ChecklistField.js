@@ -1,4 +1,4 @@
-import { INSPECTION_CHECKS } from '@carvo/shared'
+import { INSPECTION_CHECKS } from '@fika/shared'
 import { copy } from '@/copy/en'
 
 const text = copy.inspections
@@ -12,8 +12,8 @@ const CHOICES = [
   },
 ]
 
-// Neither answer is chosen in advance, so each part of the car is looked at on purpose.
-function Check({ check }) {
+// On a new report neither answer is chosen in advance, so each part of the car is looked at on purpose.
+function Check({ check, saved }) {
   return (
     <fieldset className="flex items-center justify-between gap-3">
       <legend className="float-left">{text.checks[check]}</legend>
@@ -25,6 +25,7 @@ function Check({ check }) {
               name={`check_${check}`}
               value={choice.value}
               required
+              defaultChecked={saved === choice.value}
               className="peer sr-only"
             />
             <span
@@ -39,12 +40,12 @@ function Check({ check }) {
   )
 }
 
-/** The parts of the car to look at, each marked fine or a problem. */
-export default function ChecklistField() {
+/** The parts of the car to look at, each marked fine or a problem. `values` are those of a saved report. */
+export default function ChecklistField({ values }) {
   return (
     <div className="flex flex-col gap-3">
       {INSPECTION_CHECKS.map((check) => (
-        <Check key={check} check={check} />
+        <Check key={check} check={check} saved={values?.[check]} />
       ))}
     </div>
   )

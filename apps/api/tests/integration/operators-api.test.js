@@ -2,22 +2,24 @@ import { describe, expect, it } from 'vitest'
 import {
   IDS,
   accounts,
+  admin,
   call,
   errorOf,
   DATES,
   query,
   get,
+  mine,
+  newOperator,
   putFile,
   sampleFile,
   signUpCustomer,
+  start,
+  vehicle,
   withApi,
+  approveCompany,
 } from './api-client.js'
 
 withApi()
-
-const admin = (method, path, body) => call(method, path, { body, token: accounts.admin })
-const start = (token, name = 'API Fleet One') =>
-  call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
 
 describe('starting a company', () => {
   it('turns a new customer into the first person of a pending company, shown by /me', async () => {
@@ -53,15 +55,17 @@ const pendingId = async (name) => {
 
 describe("the admin's review", () => {
   it('lists the companies waiting, approves one, and says why when it refuses one', async () => {
-    const approvedId = await pendingId('API Fleet Three')
+    const { token } = await signUpCustomer()
+    const approvedId = (await start(token, 'API Fleet Three')).body.data.id
     const rejectedId = await pendingId('API Fleet Four')
     const queue = await admin('GET', '/admin/operators?status=pending')
     expect(queue.body.data.map((row) => row.id)).toEqual(
       expect.arrayContaining([approvedId, rejectedId]),
     )
-    const approved = await admin('POST', `/admin/operators/${approvedId}/review`, {
-      to: 'approved',
-    })
+    const early = await admin('POST', `/admin/operators/${approvedId}/review`, { to: 'approved' })
+    expect(errorOf(early)).toEqual([400, 'VALIDATION_FAILED'])
+    expect(early.body.error.message).toContain('KRA PIN')
+    const approved = await approveCompany(token, approvedId)
     expect(approved.body.data).toMatchObject({ status: 'approved' })
     const noReason = await admin('POST', `/admin/operators/${rejectedId}/review`, {
       to: 'rejected',
@@ -94,20 +98,6 @@ describe('who may review', () => {
   })
 })
 
-// Only an approved company may write, so the console is tried with one the admin has passed.
-const newOperator = async (name) => {
-  const { token } = await signUpCustomer()
-  const { id } = (await start(token, name)).body.data
-  await admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
-  return token
-}
-const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
-const vehicle = (suffix) => ({
-  registration: `API-${suffix}`,
-  chassis_number: `API-CHASSIS-${suffix}`,
-  class_id: IDS.SEDAN,
-})
-
 describe('the operator console', () => {
   it('is only for a rental company', async () => {
     expect(errorOf(await mine(accounts.staff, 'GET', '/overview'))[0]).toBe(403)
@@ -121,7 +111,7 @@ describe('the operator console', () => {
     await mine(token, 'POST', '/vehicles', vehicle('CON-T'))
     const { body } = await mine(token, 'GET', '/overview')
     expect(body.data).toMatchObject({
-      company: { status: 'approved', is_complete: false },
+      company: { status: 'approved', is_complete: true },
       vehicles: 1,
       vehicles_total: 1,
       services: 0,
@@ -158,6 +148,19 @@ describe('the operator console: fleet and classes', () => {
     expect(
       errorOf(await mine(two, 'PATCH', `/vehicles/${created.body.data.id}`, { make: 'Honda' }))[0],
     ).toBe(404)
+  })
+
+  it('moves a deleted car to the trash, restores it, and keeps it from other companies', async () => {
+    const [one, two] = await Promise.all([newOperator('API Trash A'), newOperator('API Trash B')])
+    const { id } = (await mine(one, 'POST', '/vehicles', vehicle('TRASH-1'))).body.data
+    expect(errorOf(await mine(two, 'DELETE', `/vehicles/${id}`))[0]).toBe(404)
+    expect((await mine(one, 'DELETE', `/vehicles/${id}`)).status).toBe(200)
+    expect((await mine(one, 'GET', '/vehicles')).body.data).toHaveLength(0)
+    const trash = (await mine(one, 'GET', '/vehicles/deleted')).body.data
+    expect(trash.map((car) => car.id)).toEqual([id])
+    expect(Date.parse(trash[0].erase_after)).toBeGreaterThan(Date.parse(trash[0].deleted_at))
+    expect((await mine(one, 'POST', `/vehicles/${id}/restore`)).body.data.status).toBe('active')
+    expect((await mine(one, 'GET', '/vehicles')).body.data).toHaveLength(1)
   })
 
   it("chooses from the platform's classes and cannot add or price one", async () => {
@@ -284,4 +287,29 @@ describe('the cars renters see', () => {
     const free = (await get(`/vehicles${stay}`)).body.data
     expect(free.find((item) => item.id === listed.id)).toMatchObject({ days: 3, total_kes: 21000 })
   }, 20_000)
+})
+
+const inviteTo = (token, email) =>
+  mine(token, 'POST', '/team', { email, full_name: 'New Colleague' })
+
+describe("a company's team", () => {
+  it('invites a new person, lists them as not accepted, and sends the invitation again', async () => {
+    const owner = await newOperator('API Team One')
+    const email = `invite-team-${Date.now()}@example.test`
+    const invited = await inviteTo(owner, email)
+    expect(invited.status).toBe(201)
+    expect(invited.body.data).toMatchObject({ email, is_owner: false, is_invite_pending: true })
+    expect((await mine(owner, 'GET', '/team')).body.data).toHaveLength(2)
+    expect((await mine(owner, 'POST', `/team/${invited.body.data.id}/invite`)).status).toBe(200)
+    const off = await mine(owner, 'PATCH', `/team/${invited.body.data.id}`, { active: false })
+    expect(off.body.data.deleted_at).not.toBeNull()
+  })
+
+  it('refuses an email with an account, and a person of another company', async () => {
+    const [one, two] = await Promise.all([newOperator('API Team Two'), newOperator('API Team Ten')])
+    expect(errorOf(await inviteTo(one, 'customer@example.test'))).toEqual([409, 'CONFLICT'])
+    const member = (await inviteTo(one, `invite-team-b-${Date.now()}@example.test`)).body.data
+    expect(errorOf(await mine(two, 'POST', `/team/${member.id}/invite`))[0]).toBe(404)
+    expect(errorOf(await mine(two, 'PATCH', `/team/${member.id}`, { active: false }))[0]).toBe(404)
+  })
 })

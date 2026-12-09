@@ -10,6 +10,8 @@ import TableToolbar from '@/components/TableToolbar'
 import { useToast } from '@/components/Toast'
 import { copy } from '@/copy/en'
 import { filterPills, visibleRows } from '@/lib/table-rows'
+import { Inbox, SearchX } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.consoleUi
 const ACTION =
@@ -101,9 +103,10 @@ export default function ResourceTable({ items, columns, filters = [], formProps 
         getRowId={(item) => item.id}
       />
       {rows.length === 0 && (
-        <p className="px-5 py-10 text-center text-cell text-label-2">
-          {items.length ? text.noMatch : copy.adminSetup.empty}
-        </p>
+        <EmptyState
+          icon={items.length ? SearchX : Inbox}
+          title={items.length ? text.noMatch : copy.adminSetup.empty}
+        />
       )}
       <p className="border-t border-separator bg-bg-grouped px-5 py-2.5 text-meta text-label-2">
         {text.showing(rows.length, items.length)}

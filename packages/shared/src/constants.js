@@ -58,6 +58,10 @@ export const STAFF_DOCUMENT_TYPES = [...CUSTOMER_DOCUMENT_TYPES, 'agreement']
 // Images in a blog or guide: JPEG, PNG, or WebP up to 5 MB. Never SVG, which can carry scripts.
 export const BLOG_IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const MAX_BLOG_IMAGE_BYTES = 5 * 1024 * 1024
+// The pictures a visitor can report: a car photo and a company logo, named by where they are stored.
+export const REPORTABLE_PICTURE_PATH =
+  /^(vehicles|logos)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[^/]+$/
+export const PICTURE_REPORT_REASONS = ['offensive', 'misleading', 'personal_information', 'other']
 
 // A profile picture: the same picture types as a guide's, but a smaller file.
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024
@@ -104,6 +108,9 @@ export const orderedChecks = (checklist = {}) => {
 }
 
 // How a renter pays the company at handover.
+/** A booking's two inspection reports, in the order they are made. */
+export const HANDOVER_TYPES = ['pickup', 'return']
+
 export const HANDOVER_PAYMENT_METHODS = ['cash', 'mpesa', 'bank']
 
 // Whether a booking of a car is confirmed at once, or waits for its company to accept it.
@@ -111,3 +118,25 @@ export const BOOKING_MODES = ['instant', 'request']
 
 // Digits in an emailed sign-up code. Must match `otp_length` in supabase/config.toml and the hosted project.
 export const EMAIL_CODE_LENGTH = 8
+
+// What a rental company must give before it can be approved: its rental agreement is headed with these. A logo is
+// printed when there is one, and is not required.
+const COMPANY_LEGAL_FIELDS = {
+  registration_number: 'registration number',
+  kra_pin: 'KRA PIN',
+  address: 'address',
+  phone: 'phone number',
+  email: 'email',
+}
+
+/** The names of the required details a company has not given. */
+export const missingCompanyDetails = (company) =>
+  Object.entries(COMPANY_LEGAL_FIELDS)
+    .filter(([field]) => !company[field]?.trim())
+    .map(([, name]) => name)
+
+/**
+ * The version of the terms and conditions a person accepts at sign-up: the date they last changed. Raise it when
+ * copy/terms.js changes, so each acceptance says which wording it was for.
+ */
+export const TERMS_VERSION = '2026-12-03'

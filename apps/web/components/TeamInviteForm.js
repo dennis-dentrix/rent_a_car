@@ -2,6 +2,7 @@
 
 import { useFormAction } from '@/lib/use-form-action'
 import { inviteStaffAction } from '@/app/admin/actions'
+import { inviteMemberAction } from '@/app/console/team-actions'
 import Alert from '@/components/Alert'
 import SubmitButton from '@/components/SubmitButton'
 import TextField from '@/components/Field'
@@ -10,18 +11,22 @@ import { copy } from '@/copy/en'
 
 const text = copy.admin.team
 
-/** Adds a team member by email. The form clears when the invite is sent, and keeps what was typed when it is refused. */
-export default function StaffInviteForm() {
-  const [state, run] = useFormAction(inviteStaffAction, null)
+/**
+ * Adds a team member by email. The form clears when the invite is sent, and keeps what was typed when it is refused.
+ * `scope` is 'admin' for the platform's team, which also chooses a role, or 'console' for a rental company's.
+ */
+export default function TeamInviteForm({ scope }) {
+  const [state, run] = useFormAction(
+    scope === 'admin' ? inviteStaffAction : inviteMemberAction,
+    null,
+  )
   const values = state?.values
   return (
     <form
       key={state?.status === 'invited' ? 'sent' : 'typing'}
       action={run}
-      className="flex flex-col gap-3 rounded-panel border border-separator bg-surface p-5 shadow-1"
+      className="flex flex-col gap-3 pt-4"
     >
-      <h2 className="text-section">{text.inviteTitle}</h2>
-      <p className="text-cell text-label-2">{text.inviteHint}</p>
       {state?.error && <Alert tone="error" title={state.error} />}
       {state?.status === 'invited' && <Alert tone="success" title={text.invited} />}
       <TextField
@@ -37,7 +42,9 @@ export default function StaffInviteForm() {
         defaultValue={values?.email}
         autoComplete="off"
       />
-      <Select label={text.role} name="role" defaultValue="staff" options={roleOptions()} />
+      {scope === 'admin' && (
+        <Select label={text.role} name="role" defaultValue="staff" options={roleOptions()} />
+      )}
       <SubmitButton>{text.invite}</SubmitButton>
     </form>
   )

@@ -6,6 +6,7 @@ import { readTokens } from '@/lib/auth/cookies'
 import { needsSecondFactor } from '@/lib/auth/roles'
 import { signedInClient } from '@/lib/auth/supabase'
 import { REQUESTED_PATH, readClaims, safeNext } from '@/lib/auth/token'
+import { isOutage } from '@/lib/problem'
 
 const SIGN_IN = '/auth'
 // The page that asks for the authenticator code (or sends someone to set one up).
@@ -20,17 +21,28 @@ export async function getTokens() {
   return claims ? { ...tokens, claims } : null
 }
 
+// Asked once per page request, however many parts of the page want to know, so they all get the same answer.
+const askWho = cache(async () => {
+  const tokens = await getTokens()
+  if (!tokens) return {}
+  const { data, error } = await apiGet('/me', { token: tokens.accessToken })
+  if (!data) return { error }
+  return { user: { profile: data, token: tokens.accessToken, aal: tokens.claims.aal } }
+})
+
 /**
  * Who is signed in, from the API (which checks the token on every call): their profile, the token, and whether
- * they have used a second factor. Null when nobody is, or the session is no longer good. Asked once per page request,
- * however many parts of the page want to know, so they all get the same answer.
+ * they have used a second factor. Null when that is not known, so a public page still draws while the API is down.
  */
-export const getCurrentUser = cache(async () => {
-  const tokens = await getTokens()
-  if (!tokens) return null
-  const { data } = await apiGet('/me', { token: tokens.accessToken })
-  return data ? { profile: data, token: tokens.accessToken, aal: tokens.claims.aal } : null
-})
+export const getCurrentUser = async () => (await askWho()).user ?? null
+
+// For pages that need a person. When the API could not say who this is, the page fails and offers to try again:
+// sending them to sign in would claim their session is bad.
+async function currentUserOrFail() {
+  const { user, error } = await askWho()
+  if (isOutage(error)) throw new Error(`who_is_signed_in_failed: ${error}`)
+  return user ?? null
+}
 
 /**
  * For a page that only some people may see. Sends a visitor to sign in and back again, sends staff and admin on
@@ -41,7 +53,7 @@ export async function requireRole(roles, areaRoot) {
   // A layout only knows the root of its area; the proxy knows the page that was actually asked for.
   const asked = safeNext((await headers()).get(REQUESTED_PATH), areaRoot)
   const next = asked.startsWith(areaRoot) ? asked : areaRoot
-  const user = await getCurrentUser()
+  const user = await currentUserOrFail()
   if (!user) redirect(withNext(SIGN_IN, next))
   if (roles && !roles.includes(user.profile.role)) notFound()
   if (needsSecondFactor(user.profile) && user.aal !== 'aal2') redirect(withNext(SECOND_STEP, next))
@@ -58,7 +70,7 @@ export const nextStep = (profile, next) =>
  */
 export async function secondStepContext(searchParams) {
   const next = safeNext((await searchParams).next, '/')
-  const user = await getCurrentUser()
+  const user = await currentUserOrFail()
   if (!user) redirect(SIGN_IN)
   if (!needsSecondFactor(user.profile) || user.aal === 'aal2') redirect(next)
   const tokens = await getTokens()

@@ -1,22 +1,18 @@
-import { FileText, X } from 'lucide-react'
+import { FileText, X } from '@/components/icons'
 import Button from '@/components/Button'
-import Spinner from '@/components/Spinner'
+import ProgressBar from '@/components/ProgressBar'
+import Waiting from '@/components/Waiting'
 import { copy } from '@/copy/en'
+import { fileFraction } from '@/lib/waiting'
 
 const text = copy.uploads
-const WORKING = ['preparing', 'uploading', 'processing']
-
+const IN_HAND = ['preparing', 'uploading', 'processing']
 // Where one photo has got to, in words; a failure says why.
 function Status({ item, errors }) {
   if (['refused', 'failed'].includes(item.status)) {
     return <p className="text-meta text-error">{item.message ?? errors[item.problem]}</p>
   }
-  return (
-    <p className="flex items-center gap-2 text-meta text-label-2">
-      {WORKING.includes(item.status) && <Spinner />}
-      {text.stages[item.status](item.percent ?? 0)}
-    </p>
-  )
+  return <p className="text-meta text-label-2">{text.stages[item.status](item.percent ?? 0)}</p>
 }
 
 // A picture shows itself; a document shows its name.
@@ -50,13 +46,8 @@ function Entry({ item, errors, isBusy, onRemove }) {
           </button>
         )}
       </div>
-      {item.status === 'uploading' && (
-        <progress
-          max="100"
-          value={item.percent ?? 0}
-          aria-label={text.progress(item.file.name)}
-          className="h-1.5 w-full accent-primary"
-        />
+      {IN_HAND.includes(item.status) && (
+        <ProgressBar fraction={fileFraction(item)} label={text.progress(item.file.name)} />
       )}
       <Status item={item} errors={errors} />
     </li>
@@ -68,7 +59,7 @@ function Entry({ item, errors, isBusy, onRemove }) {
  * `errors` says each kind of refusal in the words of what is being sent.
  */
 export default function FileQueue({ queue, errors }) {
-  const { items, remove, upload, isBusy, waiting } = queue
+  const { items, remove, upload, stop, isBusy, waiting, batch } = queue
   if (!items.length) return null
   return (
     <section aria-label={text.queue} className="flex flex-col gap-3">
@@ -78,6 +69,12 @@ export default function FileQueue({ queue, errors }) {
           <Entry key={item.id} item={item} errors={errors} isBusy={isBusy} onRemove={remove} />
         ))}
       </ul>
+      <Waiting
+        isActive={isBusy}
+        label={text.count(Math.min(batch.done + 1, batch.total), batch.total)}
+        fraction={batch.fraction}
+        onCancel={stop}
+      />
       {isBusy && <p className="text-meta text-label-2">{text.stay}</p>}
       {waiting > 0 && (
         <Button onClick={upload} isLoading={isBusy} className="self-start">

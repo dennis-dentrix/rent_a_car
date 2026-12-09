@@ -1,4 +1,4 @@
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import AuthShell from '@/components/AuthShell'
 import { copy } from '@/copy/en'
 

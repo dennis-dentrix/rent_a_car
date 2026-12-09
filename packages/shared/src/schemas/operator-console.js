@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { createAvatarUploadSchema, setAvatarSchema } from './accounts.js'
 import { e164Phone, hasAtLeastOneField } from './common.js'
 import { CROSS_BORDER_RULES, FUEL_POLICIES, HANDOVER_PAYMENT_METHODS } from '../constants.js'
 import { createLocationSchema, updateSchemaFrom } from './admin-data.js'
@@ -26,7 +27,7 @@ export const updateOperatorPlaceSchema = updateSchemaFrom(placeFields, {
 /** An owner is recorded with contact details only; the private ID and payout details are not collected here. */
 export const createOperatorOwnerSchema = createOwnerSchema.omit({ private: true })
 
-/** Switch one of Carvo's airports or airstrips on or off for this company. */
+/** Switch one of the platform's airports or airstrips on or off for this company. */
 export const setPlaceServedSchema = z.strictObject({ is_served: z.boolean() })
 
 /** A company's own contact and registration details. Its status and plan are the admin's. */
@@ -40,6 +41,8 @@ export const updateCompanySchema = z
     email: z.email(),
     offers_dropoff: z.boolean(),
     offers_pickup: z.boolean(),
+    // What the company says about itself on its public page. Null removes it.
+    about: text(1500).nullable(),
     // Where the company is, pinned for renters. Both together, or both null to remove it.
     latitude: z.number().min(-90).max(90).nullable(),
     longitude: z.number().min(-180).max(180).nullable(),
@@ -96,3 +99,7 @@ export const blockDatesSchema = z
     message: 'The last day cannot be before the first.',
     path: ['end_date'],
   })
+
+/** The company's logo is sent and saved as a profile picture is: same types, same size limit. */
+export const createLogoUploadSchema = createAvatarUploadSchema
+export const setLogoSchema = setAvatarSchema

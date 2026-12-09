@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { listQuerySchema, replySchema, startConversationSchema } from '@carvo/shared'
+import { listQuerySchema, replySchema, startConversationSchema } from '@fika/shared'
 import { authenticate, idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import {

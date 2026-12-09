@@ -1,9 +1,13 @@
 import BackLink from '@/components/BackLink'
 import { notFound } from 'next/navigation'
+import AgreementLinks from '@/components/AgreementLinks'
+import { signAgreementAction } from '@/app/(site)/account/actions'
 import AgreementSignForm from '@/components/AgreementSignForm'
+import Clauses from '@/components/Clauses'
 import Alert from '@/components/Alert'
 import LargeTitle from '@/components/LargeTitle'
 import { copy } from '@/copy/en'
+import { momentText } from '@/lib/admin-format'
 import { apiGet } from '@/lib/api'
 import { requireRole } from '@/lib/auth/session'
 
@@ -11,18 +15,14 @@ const text = copy.trip.agreement
 
 export const metadata = { title: text.title, robots: { index: false, follow: false } }
 
-function Clauses({ clauses }) {
+function Signatures({ signature, company }) {
+  const companyLine =
+    company && text.companySigned(company.signed_name, momentText(company.signed_at))
+  if (!signature) return companyLine ? <Alert title={companyLine} /> : null
   return (
-    <ol className="flex flex-col gap-4">
-      {clauses.map((clause) => (
-        <li key={clause.number}>
-          <h2 className="text-headline">
-            {clause.number}. {clause.title}
-          </h2>
-          <p className="mt-1 text-reading text-label-2">{clause.text}</p>
-        </li>
-      ))}
-    </ol>
+    <Alert tone="success" title={text.signed(signature.signed_name)}>
+      {companyLine}
+    </Alert>
   )
 }
 
@@ -37,12 +37,14 @@ export default async function AgreementPage({ params }) {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <BackLink href={`/account/bookings/${id}`}>← {text.back}</BackLink>
       <LargeTitle subtitle={data.reference}>{text.title}</LargeTitle>
+      <AgreementLinks bookingId={id} of="renter" />
       <Clauses clauses={data.clauses} />
-      {data.signature && <Alert tone="success" title={text.signed(data.signature.signed_name)} />}
+      <Signatures signature={data.signature} company={data.company_signature} />
       {data.can_sign && (
         <AgreementSignForm
-          bookingId={id}
-          fingerprint={data.terms_sha256}
+          action={signAgreementAction.bind(null, id)}
+          extra={{ terms_sha256: data.terms_sha256 }}
+          labels={text}
           name={profile.full_name}
         />
       )}

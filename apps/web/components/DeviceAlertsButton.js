@@ -2,7 +2,7 @@
 
 import { attempt } from '@/lib/attempt'
 import { useState, useSyncExternalStore } from 'react'
-import { BellRing } from 'lucide-react'
+import { BellRing } from '@/components/icons'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'
 import { askForDeviceAlerts, deviceAlertState } from '@/lib/device-alerts'

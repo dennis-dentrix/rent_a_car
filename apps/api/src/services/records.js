@@ -21,3 +21,9 @@ export async function updateOne(db, table, columns, id, values) {
   if (!row) throw new AppError('NOT_FOUND')
   return row
 }
+
+/** The named settings as `{ key: value }`. Only the service role may read settings. */
+export async function loadSettings(db, keys) {
+  const rows = unwrap(await db.from('settings').select('key, value').in('key', keys))
+  return Object.fromEntries(rows.map((row) => [row.key, row.value]))
+}

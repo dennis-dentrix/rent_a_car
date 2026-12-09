@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { setOperatorServicesSchema } from '@carvo/shared'
+import { setOperatorServicesSchema } from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { getOperatorServices, setOperatorServices } from '../services/services.js'

@@ -249,3 +249,59 @@ describe('telling the renter of a change', () => {
     expect(await newsFor(ids.custA)).toBe(0)
   })
 })
+
+const emailed = async () => {
+  await actAsOwner(client)
+  const { rows } = await client.query('select kind from notifications where booking_id = $1', [
+    BOOKING,
+  ])
+  return rows.map((row) => row.kind)
+}
+const pickupReport = async () =>
+  (await insertInspection(client, { booking: BOOKING, vehicle: opIds.vehA })).rows[0].id
+
+describe('the other side is emailed after each step', () => {
+  it('tells the renter as the car is prepared, handed over, and returned', async () => {
+    await as(opIds.userA, 'select record_milestone($1, $2)', [BOOKING, 'car_prepared'])
+    await actAsOwner(client)
+    await insertVerifiedDocuments(client, { booking: BOOKING })
+    await signInspection(client, await pickupReport())
+    await move('ready')
+    await move('active')
+    await actAsOwner(client)
+    await insertInspection(client, { booking: BOOKING, vehicle: opIds.vehA, type: 'return' })
+    await move('returned')
+    expect(await emailed()).toEqual(
+      expect.arrayContaining(['booking_car_prepared', 'booking_active', 'booking_returned']),
+    )
+  })
+})
+
+describe('emails about reports and ratings', () => {
+  it('asks the other side to sign, and says when a report changed or is complete', async () => {
+    const id = await pickupReport()
+    await signInspection(client, id, ['operator'])
+    expect(await emailed()).toContain('report_to_sign')
+    await client.query("select amend_inspection($1, $2, '{\"damage_noted\": false}', '{}', '[]')", [
+      id,
+      ids.staff,
+    ])
+    expect(await emailed()).toEqual(['report_changed'])
+    await client.query('delete from notifications')
+    await client.query(
+      `insert into inspection_reports (handover_record_id, storage_path, size_bytes, pdf_sha256, report_sha256)
+       values ($1, 'reports/a.pdf', 1, 'pdf', 'report')`,
+      [id],
+    )
+    expect(await emailed()).toEqual(['company_report_sealed'])
+  })
+
+  it('tells the company when the renter rates the hire', async () => {
+    await client.query(
+      `insert into car_reviews (booking_id, vehicle_id, customer_id, rating)
+       values ($1, $2, $3, 5)`,
+      [BOOKING, opIds.vehA, ids.custA],
+    )
+    expect(await emailed()).toContain('company_review')
+  })
+})

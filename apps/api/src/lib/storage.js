@@ -7,10 +7,12 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { allowsContentType } from '@carvo/shared'
+import { randomUUID } from 'node:crypto'
+import { allowsContentType } from '@fika/shared'
 import { AppError } from './errors.js'
 import { logger } from './logger.js'
 import { SNIFF_BYTES, detectContentType } from './file-sniff.js'
+import { isScreeningOn, screenPicture } from './screening.js'
 
 // The private bucket for identity documents and inspection files (Cloudflare R2, which speaks the S3
 // protocol). Files go straight from the browser to the bucket on short-lived signed links; the API never
@@ -45,7 +47,7 @@ function s3() {
 // Blog images, profile pictures, and car photos are public (search engines, share previews, and every page that shows a face must
 // fetch them), so everything under these folders lives in the public bucket. Every other file is private. The key
 // alone says which, so no caller can choose wrongly.
-const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/']
+const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/', 'logos/']
 const isPublicKey = (key) => PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix))
 const bucket = (key) => (isPublicKey(key) ? process.env.R2_PUBLIC_BUCKET : process.env.R2_BUCKET)
 
@@ -57,6 +59,9 @@ export const blogImageKey = (postId, imageId, contentType) =>
 
 export const avatarKey = (userId, fileId, contentType) =>
   `avatars/${userId}/${fileId}.${EXTENSIONS[contentType]}`
+
+export const companyLogoKey = (operatorId, fileId, contentType) =>
+  `logos/${operatorId}/${fileId}.${EXTENSIONS[contentType]}`
 
 export const vehiclePhotoKey = (vehicleId, fileId, contentType) =>
   `vehicles/${vehicleId}/${fileId}.${EXTENSIONS[contentType]}`
@@ -149,6 +154,29 @@ export async function assertUploaded(key, { sizeBytes, contentType, purpose }) {
     throw refuse('That file is not the kind of file it was declared to be, so it was not accepted.')
   }
   return stored.etag
+}
+
+/**
+ * Checks an uploaded public picture and, when screening is on, has it looked at. Resolves to the path to save.
+ * The upload link still works for some minutes and could overwrite what was just looked at, so the very bytes that
+ * passed are stored again under a name no link knows.
+ */
+export async function publishPicture(key, declared) {
+  await assertUploaded(key, declared)
+  if (!isScreeningOn()) return key
+  const bytes = await readFile(key)
+  const kinds = await screenPicture(bytes)
+  if (kinds.length) {
+    await discard(key)
+    logger.warn('picture_refused', { folder: key.split('/')[0], kinds: kinds.join(',') })
+    throw refuse(
+      'That picture was not accepted: our automatic check found adult or violent content. Choose another.',
+    )
+  }
+  const published = key.replace(/[^/]+(?=\.[a-z]+$)/, randomUUID())
+  await putObject(published, bytes, declared.contentType)
+  await discard(key)
+  return published
 }
 
 /** The stored file is still the one that was checked. A signed upload link must not swap it afterwards. */

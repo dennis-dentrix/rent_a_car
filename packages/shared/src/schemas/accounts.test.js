@@ -13,12 +13,12 @@ const signUp = {
   email: 'amina@example.com',
   password: 'longenough1',
   confirm_password: 'longenough1',
+  accept_terms: true,
 }
 
 describe('the sign-in forms', () => {
   it('accepts a sign-up with a name, an email, and a password of 8 to 72 characters', () => {
     expect(signUpSchema.safeParse(signUp).success).toBe(true)
-    expect(resetPasswordSchema.safeParse({ password: 'x'.repeat(72) }).success).toBe(true)
   })
 
   it.each([
@@ -35,6 +35,7 @@ describe('the sign-in forms', () => {
     ],
     ['a one-letter name', { ...signUp, full_name: 'A' }, 'full_name'],
     ['an address with no @', { ...signUp, email: 'amina.example.com' }, 'email'],
+    ['terms not accepted', { ...signUp, accept_terms: false }, 'accept_terms'],
   ])('refuses %s, naming the field', (_name, input, field) => {
     const result = signUpSchema.safeParse(input)
     expect(result.error?.issues[0].path).toEqual([field])
@@ -68,5 +69,20 @@ describe('pausing the authenticator code', () => {
     expect(isSecondFactorPaused({ PAUSE_SECOND_FACTOR: 'true', NODE_ENV: 'production' })).toBe(
       false,
     )
+  })
+})
+
+describe('a new password after a reset link', () => {
+  it('may be as long as 72 characters', () => {
+    const longest = 'x'.repeat(72)
+    const typed = { password: longest, confirm_password: longest }
+    expect(resetPasswordSchema.safeParse(typed).success).toBe(true)
+  })
+
+  it('is typed twice, the same both times', () => {
+    const typed = { password: 'longenough1', confirm_password: 'longenough2' }
+    const { error } = resetPasswordSchema.safeParse(typed)
+    expect(error.issues[0].path).toEqual(['confirm_password'])
+    expect(resetPasswordSchema.safeParse({ password: 'longenough1' }).success).toBe(false)
   })
 })

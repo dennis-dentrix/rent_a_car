@@ -122,3 +122,19 @@ describe('what a form starts with', () => {
     expect(startingValue(find('seats'), null)).toBe('')
   })
 })
+
+describe('a car in the admin list', () => {
+  const summarize = (company) =>
+    RESOURCES.vehicles.summarize(
+      { id: 'v1', registration: 'KDA 001A', status: 'active', company },
+      { classes: new Map() },
+    )
+
+  it("names a rental company's car and offers no edit for it", () => {
+    expect(summarize('Seed Fleet')).toMatchObject({
+      isLocked: true,
+      cells: { chassis: { sub: 'Run by Seed Fleet' } },
+    })
+    expect(summarize(null).isLocked).toBe(false)
+  })
+})

@@ -6,11 +6,12 @@ import {
   listQuerySchema,
   placeQuerySchema,
   quoteBodySchema,
+  reportPictureSchema,
   reportFingerprintSchema,
   vehicleFacetsQuerySchema,
   vehicleQuerySchema,
   vehiclesQuerySchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { publicCache } from '../middleware/cache.js'
 import { handle } from '../middleware/respond.js'
@@ -24,6 +25,8 @@ import {
   listLocations,
 } from '../services/catalogue.js'
 import { createPublicEnquiry } from '../services/enquiries.js'
+import { reportPicture } from '../services/picture-reports.js'
+import { getPublicCompany, listPublicCompanies } from '../services/public-companies.js'
 import { getPublicVehicle, listPublicVehicles } from '../services/public-vehicles.js'
 import { verifySealedReport } from '../services/inspection-lists.js'
 import { createQuote } from '../services/quotes.js'
@@ -38,10 +41,30 @@ catalogueRouter.param('id', idParam)
 // Cached at the edge: data that rarely changes. A list with dates carries live availability, so it is never cached.
 const hasDates = (req) => Boolean(req.query.from || req.query.to)
 
+// Anyone may report a picture. Nothing is removed until an admin decides.
+catalogueRouter.post(
+  '/picture-reports',
+  handle(async (req) => ({
+    data: await reportPicture(createAnonClient(), reportPictureSchema.parse(req.body)),
+    status: 201,
+  })),
+)
+
 // Real cars of approved companies. It carries a price, so it is never cached.
 catalogueRouter.get(
   '/vehicles',
   handle((req) => listPublicVehicles(createAnonClient(), vehiclesQuerySchema.parse(req.query))),
+)
+
+// A company's page shows its cars with their prices, so these are never cached either.
+catalogueRouter.get(
+  '/companies',
+  handle((req) => listPublicCompanies(createAnonClient(), listQuerySchema.parse(req.query))),
+)
+
+catalogueRouter.get(
+  '/companies/:slug',
+  handle(async (req) => ({ data: await getPublicCompany(createAnonClient(), req.params.slug) })),
 )
 
 catalogueRouter.get(

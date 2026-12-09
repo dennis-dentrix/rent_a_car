@@ -5,7 +5,7 @@ import { cx } from '@/lib/cx'
 
 const VARIANTS = {
   primary: 'bg-primary text-on-primary',
-  tonal: 'bg-accent-subtle text-primary',
+  tonal: 'bg-accent-subtle text-accent',
   plain: 'bg-transparent text-primary',
   destructive: 'bg-error-bg text-error',
   // For navy panels: a white button and a frosted one.

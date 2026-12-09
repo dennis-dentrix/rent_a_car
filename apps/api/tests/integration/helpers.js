@@ -262,8 +262,9 @@ export async function resetTestData(client) {
   )
   await client.query("delete from vehicle_owners where full_name like 'API %'")
   // Accounts that edited their profile are named in the audit log, which is append-only; TRUNCATE is the
-  // one way to clear it. Profiles are only soft-deleted in production, so this is test cleanup only.
-  await client.query('truncate audit_log')
+  // one way to clear it. A company's signature names its signer too. Profiles are only soft-deleted in production, so
+  // this is test cleanup only.
+  await client.query('truncate audit_log, operator_signatures, picture_reports')
   await client.query(
     "delete from auth.users where email like 'walkin-%' or email like 'signup-%' or email like 'invite-%' or email like 'trigger-%'",
   )
@@ -337,6 +338,16 @@ export function withApiTestData(setup) {
   })
   beforeEach(() => resetTestData(state.client))
   return liveClient(state)
+}
+
+/** Put a booking on another car, as test setup: staff cannot hand a booking to a rental company. */
+export async function moveOntoCar(bookingId, vehicleId) {
+  const client = await connect()
+  try {
+    await client.query('update bookings set vehicle_id = $2 where id = $1', [bookingId, vehicleId])
+  } finally {
+    await client.end()
+  }
 }
 
 const DOCUMENT_TYPES = ['national_id', 'driving_licence', 'agreement']

@@ -5,7 +5,8 @@ import {
   listQuerySchema,
   signInspectionSchema,
   signWithCodeSchema,
-} from '@carvo/shared'
+  updateHandoverSchema,
+} from '@fika/shared'
 import { authenticate, idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { listCompanyInspections, listMyInspections } from '../services/inspection-lists.js'
@@ -21,6 +22,7 @@ import {
   createInspection,
   createInspectionUploads,
   listInspections,
+  updateInspection,
 } from '../services/inspections.js'
 
 // What a signature carries besides itself: where it came from.
@@ -39,8 +41,8 @@ function mountReading(router) {
   )
 }
 
-/** The company records a handover, signs it, and takes the renter's signature on its own screen. */
-export function mountCompanyInspections(router) {
+// Writing the report: the list, the photo links, the report itself, and its correction.
+function mountRecording(router) {
   router.get(
     '/inspections',
     handle((req) => listCompanyInspections(req.auth, listQuerySchema.parse(req.query))),
@@ -62,6 +64,15 @@ export function mountCompanyInspections(router) {
       status: 201,
     })),
   )
+  router.patch(
+    '/inspections/:id',
+    data((req) => updateInspection(req.auth, req.params.id, updateHandoverSchema.parse(req.body))),
+  )
+}
+
+/** The company records a handover, signs it, and takes the renter's signature on its own screen. */
+export function mountCompanyInspections(router) {
+  mountRecording(router)
   mountReading(router)
   router.post(
     '/inspections/:id/sign',

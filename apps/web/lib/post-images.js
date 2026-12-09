@@ -1,5 +1,7 @@
-import { MAX_BLOG_IMAGE_BYTES } from '@carvo/shared'
+import { MAX_BLOG_IMAGE_BYTES } from '@fika/shared'
 import { addImageAction, requestImageUploadAction } from '@/app/admin/posts/actions'
+import { reencode } from '@/lib/image'
+import { problemFor } from '@/lib/problem'
 import { checkPicture, sendToLink } from '@/lib/upload'
 
 // Sending a picture for a guide, from the browser: ask the server for a signed link, send the file straight to the
@@ -21,18 +23,19 @@ export async function uploadPostImage({ postId, file, altText, caption }) {
   const problem = checkPostPicture(file)
   if (problem) return { error: problem }
   try {
-    const declaration = { content_type: file.type, size_bytes: file.size }
+    const picture = await reencode(file, { longestSide: 2000 })
+    const declaration = { content_type: picture.type, size_bytes: picture.size }
     const link = await requestImageUploadAction(postId, declaration)
     if (link.error) return { error: 'upload' }
-    if (!(await sendToLink(link.data, file))) return { error: 'upload' }
+    if (!(await sendToLink(link.data, picture))) return { error: 'upload' }
     const saved = await addImageAction(postId, {
       ...declaration,
       storage_path: link.data.storage_path,
-      ...(await pixelSize(file)),
+      ...(await pixelSize(picture)),
       alt_text: altText.trim(),
       ...(caption.trim() ? { caption: caption.trim() } : {}),
     })
-    return saved.error ? { error: 'save' } : { image: saved.data }
+    return saved.error ? { error: 'save', message: problemFor(saved) } : { image: saved.data }
   } catch {
     return { error: 'upload' }
   }

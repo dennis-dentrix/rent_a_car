@@ -3,13 +3,16 @@
 import { revalidatePath } from 'next/cache'
 import {
   assignBookingSchema,
+  enquiryReplySchema,
   inviteStaffSchema,
   reviewDocumentSchema,
   updateBookingStatusSchema,
+  updateEnquirySchema,
   updateStaffSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { copy } from '@/copy/en'
 import { adminSend } from '@/lib/admin-send'
+import { changeMember, sendInvitation } from '@/lib/team-actions'
 
 const text = copy.admin
 
@@ -58,30 +61,23 @@ export async function documentLinkAction(_state, formData) {
   return result.error ? result : { url: result.data.url, at: Date.now() }
 }
 
+const STAFF_TEAM = { path: '/admin/staff', page: '/admin/team' }
+
 /** Gives a person the staff or admin role, sending an invite when they have no account yet. */
 export async function inviteStaffAction(_state, formData) {
   const values = { email: field(formData, 'email'), full_name: field(formData, 'full_name') }
   const input = inviteStaffSchema.safeParse({ ...values, role: field(formData, 'role') })
   if (!input.success) return { error: text.team.errors.email, values }
-  const result = await adminSend('POST', '/admin/staff', input.data)
-  if (result.error) return { ...result, values }
-  revalidatePath('/admin/team')
-  return { status: 'invited' }
+  const result = await sendInvitation(STAFF_TEAM, input.data)
+  return result.error ? { ...result, values } : result
 }
 
-/** Changes a team member's role, or switches their access off or on. */
+/** Sends an invitation again, changes a team member's role, or switches their access off or on. */
 export async function updateStaffAction(_state, formData) {
-  const role = field(formData, 'role')
-  const active = field(formData, 'active')
-  const input = updateStaffSchema.safeParse({
-    ...(role && { role }),
-    ...(active && { active: active === 'true' }),
+  return changeMember(STAFF_TEAM, formData, {
+    schema: updateStaffSchema,
+    failed: text.team.errors.generic,
   })
-  if (!input.success) return { error: text.team.errors.generic }
-  const result = await adminSend('PATCH', `/admin/staff/${field(formData, 'id')}`, input.data)
-  if (result.error) return result
-  revalidatePath('/admin/team')
-  return { status: 'done' }
 }
 
 /** Puts a car, and a delivery's driver, on a booking. The database refuses a car that is busy on those dates. */
@@ -97,4 +93,34 @@ export async function assignVehicleAction(_state, formData) {
   if (result.error) return { error: copy.adminFleet.assign.failed }
   revalidatePath(`/admin/bookings/${id}`)
   return { status: 'done' }
+}
+
+const refreshEnquiry = (id) => {
+  revalidatePath(`/admin/enquiries/${id}`)
+  revalidatePath('/admin')
+  return { status: 'done' }
+}
+
+/** Answers an enquiry. The API keeps the answer and queues it to the person's email. */
+export async function enquiryReplyAction(_state, formData) {
+  const id = field(formData, 'id')
+  const values = { body: field(formData, 'body') }
+  const input = enquiryReplySchema.safeParse(values)
+  if (!input.success) return { error: text.enquiries.errors.reply, values }
+  const result = await adminSend('POST', `/staff/enquiries/${id}/replies`, input.data)
+  return result.error ? { ...result, values } : refreshEnquiry(id)
+}
+
+/** Connects an enquiry to one of the person's bookings, or closes or reopens it. */
+export async function enquiryUpdateAction(_state, formData) {
+  const id = field(formData, 'id')
+  const bookingId = field(formData, 'booking_id')
+  const closed = field(formData, 'is_closed')
+  const input = updateEnquirySchema.safeParse({
+    ...(bookingId && { booking_id: bookingId }),
+    ...(closed && { is_closed: closed === 'true' }),
+  })
+  if (!input.success) return { error: text.bookings.errors.generic }
+  const result = await adminSend('PATCH', `/staff/enquiries/${id}`, input.data)
+  return result.error ? result : refreshEnquiry(id)
 }

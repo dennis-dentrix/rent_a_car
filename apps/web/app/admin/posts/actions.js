@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { copy } from '@/copy/en'
 import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
+import { problemFor } from '@/lib/problem'
 
 const text = copy.auth.adminPosts
 
@@ -17,9 +18,10 @@ const call = async (method, path, body) =>
 export async function createPostAction(_state, formData) {
   const title = (formData.get('title') ?? '').trim()
   if (!title) return { error: text.errors.title }
-  const { data, error } = await call('POST', '/admin/posts', { title })
-  if (error) return { error: error === 'CONFLICT' ? text.errors.exists : text.errors.generic }
-  redirect(`/admin/posts/${data.id}`)
+  const result = await call('POST', '/admin/posts', { title })
+  if (result.error === 'CONFLICT') return { error: text.errors.exists }
+  if (result.error) return { error: problemFor(result) }
+  redirect(`/admin/posts/${result.data.id}`)
 }
 
 /** Saves the text of a guide, and publishes or unpublishes it when `status` is part of the change. */

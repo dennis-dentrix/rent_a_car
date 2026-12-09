@@ -11,7 +11,7 @@ export const servicePages = {
     meta: {
       title: 'Car hire in Kenya: self-drive or with a driver',
       description:
-        'Car hire in Kenya, self-drive or with a driver, by the day, week or month. Compare cars and see the total for your dates before you book. No deposit is taken.',
+        'Car hire in Kenya, self-drive or with a driver, by the day, week or month. Compare cars and see the total for your dates before you book.',
     },
     hero: {
       badge: 'Car hire',
@@ -94,7 +94,7 @@ export const servicePages = {
       },
       {
         q: 'Do I pay a deposit?',
-        a: 'No. You pay nothing to book.',
+        a: 'Not to book. At pickup you pay the company a refundable security deposit, shown with your price, and it comes back after the car is checked on return.',
       },
       {
         q: 'Can I take the car upcountry?',

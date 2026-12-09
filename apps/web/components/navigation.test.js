@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import Footer from '@/components/Footer'
 import SiteRail from '@/components/SiteRail'
 import TabBar from '@/components/TabBar'
-import { accountTab, customerTabs, railItems } from '@/lib/nav'
+import { accountTab, carMenuColumns, customerTabs, railItems } from '@/lib/nav'
 import ConsoleShell from '@/components/ConsoleShell'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
@@ -61,5 +61,23 @@ describe('footer choices', () => {
     const groups = html(Footer, {}).match(/<ul.*?<\/ul>/g)
     expect(groups.length).toBeGreaterThan(1)
     groups.forEach((group) => expect(group.match(/<li/g).length).toBeLessThanOrEqual(5))
+  })
+})
+
+describe('the header’s car menu', () => {
+  const classes = [
+    { slug: 'suv', name: 'SUV', price_per_day_kes: 4500 },
+    { slug: 'van', name: 'Van', price_per_day_kes: null },
+  ]
+
+  it('offers only what has cars behind it', () => {
+    const [types, budgets, ...rest] = carMenuColumns({ classes, companies: [] })
+    expect(types.links.map((link) => link.href)).toEqual(['/cars?types=suv'])
+    expect(budgets.links[0].href).toBe('/cars?max=5000')
+    expect(rest).toEqual([])
+  })
+
+  it('is empty before any car is listed', () => {
+    expect(carMenuColumns({ classes: [] })).toEqual([])
   })
 })

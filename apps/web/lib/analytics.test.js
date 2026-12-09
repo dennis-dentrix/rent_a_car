@@ -51,9 +51,11 @@ describe('the last guard before sending', () => {
   it('cuts the address at the path, so what the visitor typed never leaves', () => {
     const event = prepareEvent({
       event: 'search_submitted',
-      properties: { $current_url: 'https://carvo.co.ke/cars?place=Westlands&start=2026-11-25#top' },
+      properties: {
+        $current_url: 'https://fikahire.com/cars?place=Westlands&start=2026-11-25#top',
+      },
     })
-    expect(event.properties.$current_url).toBe('https://carvo.co.ke/cars')
+    expect(event.properties.$current_url).toBe('https://fikahire.com/cars')
   })
 
   it('removes the referrer and the profile bags, and keeps the rest', () => {
@@ -63,7 +65,7 @@ describe('the last guard before sending', () => {
         $referrer: 'https://www.google.com/search?q=private',
         $referring_domain: 'www.google.com',
         $set: { $browser: 'x' },
-        $set_once: { $initial_current_url: 'https://carvo.co.ke/?a=b' },
+        $set_once: { $initial_current_url: 'https://fikahire.com/?a=b' },
         class_id: 'c1',
         device: 'phone',
       },
@@ -114,13 +116,13 @@ describe('what is measured', () => {
 })
 
 describe('where a visit came from', () => {
-  const from = (facts) => sourceFor({ ownHost: 'carvo.co.ke', ...facts })
+  const from = (facts) => sourceFor({ ownHost: 'fikahire.com', ...facts })
 
   it('names a campaign, a search engine, another site, or neither', () => {
     expect(from({ utmSource: 'Instagram', referrerHost: 'l.instagram.com' })).toBe('instagram')
     expect(from({ referrerHost: 'www.google.co.ke' })).toBe('google_organic')
     expect(from({ referrerHost: 'news.example.com' })).toBe('referral')
-    expect(from({ referrerHost: 'carvo.co.ke' })).toBe('direct')
+    expect(from({ referrerHost: 'fikahire.com' })).toBe('direct')
     expect(from({})).toBe('direct')
   })
 

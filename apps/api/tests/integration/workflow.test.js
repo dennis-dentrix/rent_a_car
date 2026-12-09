@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import {
   actAs,
+  actAsOwner,
   attempt,
   ids,
   insertDocument,
   insertInspection,
+  insertInspectionFile,
   insertVerifiedDocuments,
+  isBlocked,
+  signInspection,
   tryTransition,
   withSeededTransaction,
 } from './helpers.js'
+import { opIds, seedOperators } from './operators-helpers.js'
 
 const client = withSeededTransaction()
 
@@ -66,6 +71,13 @@ describe('status rules: inspections', () => {
     )
     await insertInspection(client, { type: 'return' })
     expect((await tryTransition(client, ids.bookingA, 'returned')).error).toBeNull()
+  })
+
+  it('takes one pickup report and one return report for a booking, never a second', async () => {
+    expect((await insertInspection(client, { type: 'pickup' })).error).toBeNull()
+    expect((await insertInspection(client, { type: 'return' })).error).toBeNull()
+    const second = await insertInspection(client, { type: 'pickup' })
+    expect(second.error?.message).toBe('INSPECTION_EXISTS')
   })
 })
 
@@ -145,5 +157,102 @@ describe('assigning a vehicle', () => {
   it('refuses a customer', async () => {
     await actAs(client, ids.custA)
     expect((await assign(ids.veh1)).error).not.toBeNull()
+  })
+})
+
+const recorded = async () => (await insertInspection(client)).rows[0].id
+const correct = (id) =>
+  attempt(client, "select amend_inspection($1, $2, $3, '{}', '[]')", [
+    id,
+    ids.staff,
+    JSON.stringify({ fuel_level: 'half', mileage_km: 1100, damage_noted: false }),
+  ])
+
+describe('a report is corrected until both sides have signed it', () => {
+  it('takes a correction, removing the one signature given and logging the new mileage', async () => {
+    const id = await recorded()
+    await signInspection(client, id, ['operator'])
+    expect((await correct(id)).error).toBeNull()
+    const { rows } = await client.query(
+      `select fuel_level, revision,
+         (select count(*)::int from inspection_signatures where handover_record_id = h.id) as signatures,
+         (select mileage_km from vehicles where id = h.vehicle_id) as car_km
+       from handover_records h where id = $1`,
+      [id],
+    )
+    expect(rows[0]).toEqual({ fuel_level: 'half', revision: 2, signatures: 0, car_km: 1100 })
+  })
+
+  it('refuses every change once both have signed', async () => {
+    const id = await recorded()
+    await signInspection(client, id)
+    expect(errorOf(await correct(id))).toBe('INSPECTION_SIGNED')
+    expect(errorOf(await insertInspectionFile(client, id))).toBe('INSPECTION_SIGNED')
+    const removed = await attempt(client, 'delete from inspection_signatures')
+    expect(errorOf(removed)).toBe('INSPECTION_SIGNED')
+  })
+
+  it('refuses a signature given for the words as they were before a correction', async () => {
+    const id = await recorded()
+    await correct(id)
+    const stale = await attempt(
+      client,
+      `insert into inspection_signatures (handover_record_id, party, signer_id, signed_name, method, report_sha256)
+       values ($1, 'operator', $2, 'Test Signer', 'account', 'fixture')`,
+      [id, ids.staff],
+    )
+    expect(errorOf(stale)).toBe('CONFLICT')
+  })
+})
+
+describe('the company copy of a signed agreement', () => {
+  const asCompany = async (sql) => {
+    await actAs(client, opIds.userA)
+    return attempt(client, sql, [opIds.bookingA])
+  }
+  const files = async () =>
+    (await asCompany('select type from operator_agreement_files($1)')).rows?.map((row) => row.type)
+  const signedWithIdentity = async () => {
+    await seedOperators(client)
+    await insertVerifiedDocuments(client, { booking: opIds.bookingA })
+  }
+
+  it('carries the ID and licence, and logs that they were read', async () => {
+    await signedWithIdentity()
+    const [first, ...identity] = await files()
+    expect(first).toBe('agreement')
+    expect(new Set(identity)).toEqual(new Set(['national_id', 'driving_licence']))
+    await actAsOwner(client)
+    const { rows } = await client.query('select count(*)::int as reads from document_access_log')
+    expect(rows[0].reads).toBe(identity.length)
+  })
+
+  it('leaves them out once the hire is off, and is refused to another company', async () => {
+    await signedWithIdentity()
+    await asCompany("select operator_move_booking($1, 'cancelled', 'Car broke down')")
+    expect(await files()).toEqual(['agreement'])
+    await actAs(client, opIds.userB)
+    const other = await attempt(client, 'select * from operator_agreement_files($1)', [
+      opIds.bookingA,
+    ])
+    expect(errorOf(other)).toBe('NOT_FOUND')
+  })
+})
+
+describe('a company’s signature on agreements', () => {
+  const sign = (signer, operator) =>
+    attempt(
+      client,
+      "insert into operator_signatures (operator_id, signer_id, signed_name, terms_version) values ($1, $2, 'Signer', 'v')",
+      [operator, signer],
+    )
+
+  it('is given only by the company itself, and never rewritten', async () => {
+    await seedOperators(client)
+    await actAs(client, opIds.userA)
+    expect((await sign(opIds.userA, opIds.opA)).error).toBeNull()
+    expect(isBlocked(await sign(opIds.userA, opIds.opB))).toBe(true)
+    const rewrite = "update operator_signatures set signed_name = 'Other'"
+    expect(isBlocked(await attempt(client, rewrite))).toBe(true)
   })
 })

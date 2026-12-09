@@ -22,6 +22,7 @@ export async function hireStatusAction(_state, formData) {
   const to = field(formData, 'to_status')
   const note = field(formData, 'note')
   if (to === 'cancelled' && !note) return { error: text.next.reasonNeeded }
+  if (to === 'confirmed' && !note) return { error: text.next.confirmNoteNeeded }
   const body = { to_status: to, ...(note ? { note } : {}) }
   return change(field(formData, 'id'), { method: 'PATCH', suffix: 'status', body })
 }
@@ -67,4 +68,22 @@ export async function recordPaymentAction(_state, formData) {
     ...(reference ? { reference } : {}),
   }
   return change(field(formData, 'id'), { method: 'POST', suffix: 'payments', body })
+}
+
+// The picker gives a wall-clock time; the company means Nairobi's.
+const nairobiTime = (formData, name) => `${field(formData, name)}:00+03:00`
+
+export async function priceDatesAction(_state, formData) {
+  const dates = {
+    start_at: nairobiTime(formData, 'start_at'),
+    end_at: nairobiTime(formData, 'end_at'),
+  }
+  const path = `${bookingPath(field(formData, 'id'))}/date-quote`
+  const result = await adminSend('POST', path, dates)
+  return result.error ? result : { quote: { ...result.data, ...dates } }
+}
+
+export async function applyDatesAction(_state, formData) {
+  const body = { quote_id: field(formData, 'quote_id') }
+  return change(field(formData, 'id'), { method: 'POST', suffix: 'dates', body })
 }

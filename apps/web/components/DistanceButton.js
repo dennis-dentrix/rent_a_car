@@ -1,6 +1,6 @@
 'use client'
 
-import { Navigation } from 'lucide-react'
+import { Navigation } from '@/components/icons'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'
 import { usePosition } from '@/lib/use-position'

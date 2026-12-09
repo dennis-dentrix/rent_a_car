@@ -1,4 +1,4 @@
-import { Car } from 'lucide-react'
+import { CarFront } from '@/components/icons'
 import Button from '@/components/Button'
 import Hero from '@/components/Hero'
 import HeroSearch from '@/components/HeroSearch'
@@ -16,7 +16,7 @@ export default function SearchHero({ hero, search, initialGroup, initialService 
       </div>
       <div className="mt-3 flex justify-center">
         <Button href="/cars" variant="tonal">
-          <Car size={20} aria-hidden="true" />
+          <CarFront size={20} aria-hidden="true" />
           {copy.liveCars.home.seeAll}
         </Button>
       </div>

@@ -15,7 +15,7 @@ import {
   updateLocationSchema,
   updateRateSchema,
   updateZoneSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { resource } from './resources.js'
@@ -50,7 +50,7 @@ export const ADMIN_RESOURCES = {
   rates: resource('rates', 'class_id, price_kes, usd_override, effective_from, effective_to', {
     create: createRateSchema,
     update: updateRateSchema,
-    // An operator's own rates are not Carvo's rate table.
+    // An operator's own rates are not the platform's rate table.
     scope: (query) => query.is('operator_id', null),
   }),
   discounts: resource(

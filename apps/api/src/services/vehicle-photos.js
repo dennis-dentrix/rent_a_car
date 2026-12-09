@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { MAX_VEHICLE_PHOTOS } from '@carvo/shared'
+import { MAX_VEHICLE_PHOTOS } from '@fika/shared'
 import { fieldError } from '../lib/errors.js'
 import {
-  assertUploaded,
   createUploadUrl,
+  publishPicture,
   removeStoredFiles,
   vehiclePhotoKey,
 } from '../lib/storage.js'
@@ -36,14 +36,12 @@ export async function addPhoto(db, vehicleId, input) {
   if (!input.storage_path.startsWith(`vehicles/${vehicleId}/`)) {
     throw fieldError('storage_path', 'That file is not for this car. Request an upload link first.')
   }
-  await assertUploaded(input.storage_path, {
+  const path = await publishPicture(input.storage_path, {
     sizeBytes: input.size_bytes,
     contentType: input.content_type,
     purpose: 'vehicle_photo',
   })
-  const paths = unwrap(
-    await db.rpc('add_vehicle_photo', { p_vehicle_id: vehicleId, p_path: input.storage_path }),
-  )
+  const paths = unwrap(await db.rpc('add_vehicle_photo', { p_vehicle_id: vehicleId, p_path: path }))
   return { id: vehicleId, photo_paths: paths }
 }
 

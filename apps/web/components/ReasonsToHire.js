@@ -1,23 +1,25 @@
 import Link from 'next/link'
-import { ArrowRight, CarFront, PartyPopper, Plane } from 'lucide-react'
+import { ArrowRight } from '@/components/icons'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
+import { SERVICE_GROUP_ICONS } from '@/lib/service-icons'
 
 const text = copy.home.reasons
 const REASONS = [
-  { group: 'car_hire', href: '/car-hire', icon: CarFront },
-  { group: 'transfers', href: '/transfers', icon: Plane },
-  { group: 'events', href: '/events', icon: PartyPopper },
+  { group: 'car_hire', href: '/car-hire' },
+  { group: 'transfers', href: '/transfers' },
+  { group: 'events', href: '/events' },
 ]
 
-function Reason({ group, href, icon: Icon }) {
+function Reason({ group, href }) {
+  const Icon = SERVICE_GROUP_ICONS[group]
   return (
     <li>
       <Link
         href={href}
         className="flex h-full items-start gap-4 rounded-panel border border-separator bg-surface p-5 transition-shadow duration-standard hover:shadow-2"
       >
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-primary">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-card bg-accent-subtle text-accent">
           <Icon size={24} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">

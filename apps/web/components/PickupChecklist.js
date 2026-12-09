@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const text = copy.trip

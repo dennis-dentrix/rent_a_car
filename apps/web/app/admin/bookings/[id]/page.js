@@ -4,6 +4,7 @@ import AssignVehicleForm from '@/components/AssignVehicleForm'
 import Alert from '@/components/Alert'
 import BookingHead from '@/components/BookingHead'
 import BookingFacts, { BookingTimeline } from '@/components/BookingFacts'
+import Button from '@/components/Button'
 import { copy } from '@/copy/en'
 import { adminGet, getClassNames, requireAdmin } from '@/lib/admin'
 import { driverOptions, needsAssignment, vehicleOptions } from '@/lib/assignment'
@@ -40,6 +41,31 @@ function MoveSection({ booking }) {
   )
 }
 
+// A rental company processes its own bookings, so the admin is told whose it is and offered nothing to do.
+function CompanyRuns({ company }) {
+  return <Alert title={text.companyRuns(company)}>{text.companyRunsHint}</Alert>
+}
+
+// Moving a booking and putting a car on it are only for a booking no company runs.
+function Processing({ booking, vehicles, drivers }) {
+  if (booking.company) return <CompanyRuns company={booking.company} />
+  return (
+    <>
+      <MoveSection booking={booking} />
+      <AssignSection booking={booking} vehicles={vehicles} drivers={drivers} />
+      <Button
+        href="/admin/documents"
+        variant="tonal"
+        size="compact"
+        isFullWidth={false}
+        className="self-start"
+      >
+        {text.checkDocuments}
+      </Button>
+    </>
+  )
+}
+
 function AssignSection({ booking, vehicles, drivers }) {
   if (!needsAssignment(booking)) return null
   const isDelivery = booking.handover.type === 'delivery'
@@ -69,8 +95,7 @@ export default async function AdminBookingPage({ params }) {
     <div className="flex max-w-3xl flex-col gap-6">
       <BookingHead booking={booking} backHref="/admin/bookings" backLabel={text.title} />
       <BookingFacts booking={booking} className={classNames.get(booking.class_id)} />
-      <MoveSection booking={booking} />
-      <AssignSection booking={booking} vehicles={vehicles.data} drivers={drivers.data} />
+      <Processing booking={booking} vehicles={vehicles.data} drivers={drivers.data} />
       <BookingTimeline events={booking.events} />
     </div>
   )

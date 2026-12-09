@@ -6,9 +6,9 @@ import {
   updateOperatorPlaceSchema,
   updatePolicySchema,
   updateVehicleSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { resource } from './resources.js'
-import { VEHICLE_DETAIL_COLUMNS, getVehicle } from './vehicles.js'
+import { VEHICLE_DETAIL_COLUMNS, getVehicle, liveVehicles } from './vehicles.js'
 
 // What a rental company fills in. Every list is narrowed to its own rows, and every new row is stamped with its
 // operator by the server, so a company can never write for another one. Row Level Security is the real rule.
@@ -34,7 +34,7 @@ export const OPERATOR_RESOURCES = {
     {
       create: createVehicleSchema,
       update: updateVehicleSchema,
-      scope: ownRows,
+      scope: (query, auth) => liveVehicles(ownRows(query, auth)),
       prepare: stamp,
       read: ({ db }, id) => getVehicle(db, id),
     },

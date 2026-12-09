@@ -1,4 +1,4 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import AdminPage from '@/components/AdminPage'
 import BlockForm from '@/components/BlockForm'
 import BlockList from '@/components/BlockList'
@@ -9,6 +9,8 @@ import { copy } from '@/copy/en'
 import { addDays } from '@/lib/calendar'
 import { calendarDays, calendarRows } from '@/lib/calendar-grid'
 import { consoleGet, requireOperator } from '@/lib/console'
+import { CarFront } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.calendar
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -31,7 +33,7 @@ function Weeks({ from, days }) {
 
 function Calendar({ data }) {
   const rows = calendarRows(data)
-  if (!rows.length) return <p className="text-label-2">{text.none}</p>
+  if (!rows.length) return <EmptyState variant="card" icon={CarFront} title={text.none} />
   const names = new Map(
     data.vehicles.map((car) => [
       car.id,

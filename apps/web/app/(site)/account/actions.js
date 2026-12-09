@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
+import { adminSend } from '@/lib/admin-send'
 import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
 
@@ -16,7 +17,7 @@ export async function requestAvatarUploadAction(declaration) {
 
 /** Makes the picture that was just sent the person's own. */
 export async function setAvatarAction(picture) {
-  return call('PUT', '/me/avatar', picture)
+  return adminSend('PUT', '/me/avatar', picture)
 }
 
 export async function removeAvatarAction() {

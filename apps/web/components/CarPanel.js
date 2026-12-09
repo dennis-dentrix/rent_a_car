@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MessageCircle, X } from 'lucide-react'
+import { MessageCircle, X } from '@/components/icons'
 import Button from '@/components/Button'
 import CarBooking from '@/components/CarBooking'
 import CarHeading from '@/components/CarHeading'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { IDS, accounts, bookNewQuote, call, withApi } from './api-client.js'
+import { IDS, accounts, bookNewQuote, call, insertPricedCar, withApi } from './api-client.js'
 
 let counter = 0
 const db = withApi()
@@ -104,6 +104,15 @@ describe('vehicle management', () => {
     const unknown = await as('staff', 'GET', `/staff/vehicles/${IDS.UNKNOWN}`)
     const malformed = await as('staff', 'GET', '/staff/vehicles/abc')
     expect([unknown.status, malformed.status]).toEqual([404, 404])
+  })
+})
+
+describe("a rental company's car", () => {
+  it('is named to staff and takes no change from an admin, not even an upload link', async () => {
+    const id = await insertPricedCar(db)
+    const body = { content_type: 'image/jpeg', size_bytes: 1000 }
+    const link = await as('admin', 'POST', `/admin/vehicles/${id}/photo-uploads`, { body })
+    expect([(await staffView(id)).company, link.status]).toEqual([expect.any(String), 403])
   })
 })
 

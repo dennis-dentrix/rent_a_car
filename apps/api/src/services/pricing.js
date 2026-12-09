@@ -1,4 +1,4 @@
-import { assertKes } from '@carvo/shared'
+import { assertKes } from '@fika/shared'
 
 // The pricing service: the only place prices and totals are calculated.
 // Pure functions. Rates, extras, discounts, and percentages are passed in from the database.
@@ -42,6 +42,27 @@ export const calculateDepositKes = (totalKes, depositPercent) =>
 /** VAT already included in a VAT-inclusive total, rounded to the nearest shilling. */
 export const vatIncludedKes = (totalKes, vatPercent) =>
   Math.round((assertKes(totalKes) * vatPercent) / (100 + vatPercent))
+
+/** The settings a security deposit is worked out from. */
+export const SECURITY_DEPOSIT_SETTINGS = [
+  'security_deposit_enabled',
+  'security_deposit_percent',
+  'security_deposit_min_kes',
+  'security_deposit_max_kes',
+]
+
+/**
+ * The refundable security deposit of a hire: a share of its total, held between a floor and a ceiling. A class's own
+ * switch wins over the system one, and a class with a fixed amount uses that instead.
+ */
+export function securityDepositKes(totalKes, { cls, settings }) {
+  const isHeld = cls.security_deposit_enabled ?? settings.security_deposit_enabled === true
+  if (!isHeld) return 0
+  if (Number.isInteger(cls.security_deposit_kes)) return cls.security_deposit_kes
+  const share = Math.round((assertKes(totalKes) * settings.security_deposit_percent) / 100)
+  const floored = Math.max(share, settings.security_deposit_min_kes)
+  return Math.min(floored, settings.security_deposit_max_kes)
+}
 
 /**
  * Pick the discount that saves the customer the most.
@@ -115,13 +136,13 @@ function chargeLines({ dailyRateKes, days, extras, deliveryFeeKes, discounts }) 
 }
 
 /** Lines shown after the total: VAT included, the refundable deposit (none while the percent is 0), the security deposit. */
-const summaryLines = ({ totalKes, vatPercent, depositKes, securityDepositKes }) => [
+const summaryLines = ({ totalKes, vatPercent, depositKes, securityKes }) => [
   ...when(
     vatPercent > 0,
     line('tax', `VAT included (${vatPercent}%)`, vatIncludedKes(totalKes, vatPercent)),
   ),
   ...when(depositKes > 0, line('refundable_deposit', 'Refundable deposit', depositKes)),
-  ...when(securityDepositKes > 0, line('security_deposit', 'Security deposit', securityDepositKes)),
+  ...when(securityKes > 0, line('security_deposit', 'Refundable security deposit', securityKes)),
 ]
 
 /**
@@ -130,7 +151,7 @@ const summaryLines = ({ totalKes, vatPercent, depositKes, securityDepositKes }) 
  *   extras?: Array<{ name: string, priceKes: number, pricingType: 'per_day'|'per_booking' }>,
  *   deliveryFeeKes?: number,
  *   discounts?: Array<object>,
- *   depositPercent: number, vatPercent?: number, securityDepositKes?: number,
+ *   depositPercent: number, vatPercent?: number, securityRule?: { cls: object, settings: object } | null,
  * }} input
  * @returns {{ lines: QuoteLine[], totalKes: number, depositKes: number, balanceKes: number, securityDepositKes: number }}
  */
@@ -142,18 +163,19 @@ export function calculateQuote({
   discounts = [],
   depositPercent,
   vatPercent = 0,
-  securityDepositKes = 0,
+  securityRule = null,
 }) {
   const charges = chargeLines({ dailyRateKes, days, extras, deliveryFeeKes, discounts })
   const totalKes = charges.reduce((sum, charge) => sum + charge.amountKes, 0)
   const depositKes = calculateDepositKes(totalKes, depositPercent)
-  const summary = summaryLines({ totalKes, vatPercent, depositKes, securityDepositKes })
+  const securityKes = securityRule ? securityDepositKes(totalKes, securityRule) : 0
+  const summary = summaryLines({ totalKes, vatPercent, depositKes, securityKes })
 
   return {
     lines: [...charges, ...summary],
     totalKes,
     depositKes,
     balanceKes: totalKes - depositKes,
-    securityDepositKes,
+    securityDepositKes: securityKes,
   }
 }

@@ -44,7 +44,7 @@ const TEXT_ON_PAGE = [
   'error',
   'verified',
 ]
-const SURFACES = ['bg', 'bg-grouped', 'surface']
+const SURFACES = ['bg', 'bg-grouped', 'surface', 'surface-raised']
 
 describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
   const c = colors[theme]
@@ -77,10 +77,13 @@ describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
     expect(ratio(c.accent, c['accent-subtle'], c.bg)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('reads white and soft white text on the navy hero', () => {
-    expect(ratio(c['on-hero'], c.hero, c.bg)).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(c['on-hero-2'], c.hero, c.bg)).toBeGreaterThanOrEqual(4.5)
-  })
+  it.each(['hero', 'hero-mid', 'hero-to'])(
+    'reads white and soft white text on the %s stop of the hero',
+    (stop) => {
+      expect(ratio(c['on-hero'], c[stop], c.bg)).toBeGreaterThanOrEqual(4.5)
+      expect(ratio(c['on-hero-2'], c[stop], c.bg)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
 
   it('shows a control that is off at 3:1 or better on a panel', () => {
     expect(ratio(c['control-off'], c.surface, c.bg)).toBeGreaterThanOrEqual(3)
@@ -90,6 +93,14 @@ describe.each(['light', 'dark'])('%s theme contrast', (theme) => {
     expect(ratio(c['label-3'], c.fill, c.bg)).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+// Every line of the app's markup that matches.
+const inMarkup = (pattern) =>
+  ['app', 'components'].flatMap((folder) =>
+    readdirSync(folder, { recursive: true })
+      .filter((path) => path.endsWith('.js'))
+      .flatMap((path) => readFileSync(`${folder}/${path}`, 'utf8').match(pattern) ?? []),
+  )
 
 // The colours are CSS variables, so Tailwind makes no style for a faded one (`bg-label-3/50`): it would silently
 // show nothing. A tint that is wanted gets a token of its own.
@@ -101,11 +112,14 @@ describe('colour classes', () => {
   )
 
   it('are never faded with a slash', () => {
-    const found = ['app', 'components'].flatMap((folder) =>
-      readdirSync(folder, { recursive: true })
-        .filter((path) => path.endsWith('.js'))
-        .flatMap((path) => readFileSync(`${folder}/${path}`, 'utf8').match(faded) ?? []),
-    )
+    const found = inMarkup(faded)
     expect(found).toEqual([])
+  })
+
+  // The button blue is too light to read on the pale blue tint (under 4.5:1); the accent is the shade made for it.
+  it('never put the button blue on the accent tint', () => {
+    const pair =
+      /(bg-accent-subtle[^'"`\n]* text-primary|text-primary[^'"`\n]* bg-accent-subtle)\b/g
+    expect(inMarkup(pair)).toEqual([])
   })
 })

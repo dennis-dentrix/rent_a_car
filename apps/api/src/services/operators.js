@@ -1,4 +1,5 @@
-import { listPage } from '../lib/pagination.js'
+import { missingCompanyDetails } from '@fika/shared'
+import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
 
@@ -15,16 +16,20 @@ export async function registerOperator(db, { business_name: name, phone }) {
   )
 }
 
-/** Rental companies for the admin's review queue, newest first, optionally only those with one status. */
-export function listOperators(db, { status, limit, cursor }) {
-  const query = db.from('operators').select(LIST_COLUMNS)
-  return listPage(status ? query.eq('status', status) : query, { limit, cursor })
-}
-
 export const getOperator = (db, id) => findOne(db, 'operators', DETAIL_COLUMNS, id)
+
+// A company's agreements are headed with its legal details, so it is not approved without them.
+async function assertDetailsGiven(db, id) {
+  const missing = missingCompanyDetails(await getOperator(db, id))
+  if (missing.length) {
+    const message = `Before approval the company must add its ${missing.join(', ')}.`
+    throw new AppError('VALIDATION_FAILED', { message })
+  }
+}
 
 /** An admin approves, rejects, or suspends a company. The database checks the move is allowed and a "no" has a reason. */
 export async function reviewOperator(db, id, { to, reason }) {
+  if (to === 'approved') await assertDetailsGiven(db, id)
   return unwrap(
     await db.rpc('review_operator', {
       p_operator_id: id,

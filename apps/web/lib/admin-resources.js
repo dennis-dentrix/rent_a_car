@@ -1,4 +1,4 @@
-import { LOCATION_TYPES, formatMoney, formatShortDate } from '@carvo/shared'
+import { LOCATION_TYPES, formatMoney, formatShortDate } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { FLEET_RESOURCES } from '@/lib/admin-fleet-resources'
 

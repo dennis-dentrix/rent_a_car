@@ -27,7 +27,7 @@ function Item({ item, isCurrent }) {
         {/* The same mark as the site's rail: a bar at the left edge of the page in view. */}
         {isCurrent && <span className="absolute inset-y-2 left-0 w-1 rounded-pill bg-primary" />}
         <LinkPending size={18}>
-          <Icon size={18} strokeWidth={isCurrent ? 2.25 : 1.75} aria-hidden="true" />
+          <Icon size={18} isFilled={isCurrent} aria-hidden="true" />
         </LinkPending>
         <span className="truncate">{item.label}</span>
         {item.badge && <NavBadge name={item.badge} className="ml-auto" />}

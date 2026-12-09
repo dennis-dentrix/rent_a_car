@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 

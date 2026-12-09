@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   IDS,
   asCustomer,
@@ -141,6 +141,9 @@ describe('a customer opens their documents', () => {
 })
 
 describe('staff review documents', () => {
+  // The platform checks documents only for a booking no company runs.
+  beforeEach(() => bookNewQuote())
+
   it('shows the queue with only documents whose file arrived, and who owns them', async () => {
     await asCustomer('POST', '/documents', declare())
     const { id } = await uploadDocument(accounts.customer, { type: 'driving_licence' })
@@ -165,6 +168,8 @@ describe('staff review documents', () => {
 })
 
 describe('staff accept or reject documents', () => {
+  beforeEach(() => bookNewQuote())
+
   it('needs a reason to reject, and the customer then sees it', async () => {
     const { id } = await uploadDocument(accounts.customer)
     expect((await reviewDocument(id, { status: 'rejected' })).status).toBe(400)
@@ -195,6 +200,8 @@ describe('staff accept or reject documents', () => {
 })
 
 describe('staff open an identity document', () => {
+  beforeEach(() => bookNewQuote())
+
   it('must give a reason, and the reading is logged with it', async () => {
     const { id } = await uploadDocument(accounts.customer)
     expect((await staff('GET', `/staff/documents/${id}/url`)).status).toBe(400)

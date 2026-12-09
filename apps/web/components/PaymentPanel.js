@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import Panel from '@/components/Panel'
 import PaymentForm from '@/components/PaymentForm'
 import { copy } from '@/copy/en'
@@ -11,7 +11,12 @@ export default function PaymentPanel({ booking }) {
   const { paid, owed } = paymentTotals(booking)
   const isOpen = owed > 0 && !['cancelled', 'expired'].includes(booking.status)
   return (
-    <Panel title={text.title} hint={text.paid(formatMoney(paid), formatMoney(booking.total_kes))}>
+    <Panel
+      isCollapsible
+      isDone={!isOpen}
+      title={text.title}
+      hint={text.paid(formatMoney(paid), formatMoney(booking.total_kes))}
+    >
       {isOpen && <PaymentForm key={paid} bookingId={booking.id} owed={owed} />}
     </Panel>
   )

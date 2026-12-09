@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
-import { httpsRedirects } from './lib/https-redirect.js'
+import { brand } from '@fika/shared/brand'
+import { domainRedirects, httpsRedirects } from './lib/https-redirect.js'
 import { remoteImagePatterns } from './lib/media.js'
 import { searchHeaders } from './lib/search-visibility.js'
 
@@ -32,7 +33,7 @@ const nextConfig = {
   // shared package is included.
   output: 'standalone',
   outputFileTracingRoot: repositoryRoot,
-  transpilePackages: ['@carvo/shared'],
+  transpilePackages: ['@fika/shared'],
   poweredByHeader: false,
   // Photos and guide images kept on a separate host (the media base address) may be served through next/image.
   // In development that host is the local storage on 127.0.0.1, which next/image refuses unless told to allow it.
@@ -41,7 +42,7 @@ const nextConfig = {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== 'production',
   },
   async redirects() {
-    return httpsRedirects(process.env.NEXT_PUBLIC_SITE_URL)
+    return [...domainRedirects(brand), ...httpsRedirects(process.env.NEXT_PUBLIC_SITE_URL)]
   },
   async headers() {
     return [

@@ -1,4 +1,4 @@
-import { formatFullDate, readingMinutes } from '@carvo/shared'
+import { formatFullDate, readingMinutes } from '@fika/shared'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Button from '@/components/Button'
 import ArticleText from '@/components/ArticleText'

@@ -2,14 +2,15 @@
 
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
-import { reviewOperatorSchema } from '@carvo/shared'
+import { reviewOperatorSchema } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { apiSend } from '@/lib/api'
 import { readTokens } from '@/lib/auth/cookies'
+import { problemFor } from '@/lib/problem'
 
-const text = copy.auth.adminOperators
+const text = copy.adminCompanies
 
-/** An admin approves or rejects a company. A rejection must say why, and the API checks the move is allowed. */
+/** An admin approves, rejects, suspends, or reinstates a company. A "no" must say why; the API checks the move. */
 export async function reviewOperatorAction(_state, formData) {
   const reason = (formData.get('reason') ?? '').trim()
   const input = reviewOperatorSchema.safeParse({
@@ -18,11 +19,11 @@ export async function reviewOperatorAction(_state, formData) {
   })
   if (!input.success) return { error: text.errors.reason }
   const token = readTokens(await cookies()).accessToken
-  const { error } = await apiSend('POST', `/admin/operators/${formData.get('id')}/review`, {
+  const result = await apiSend('POST', `/admin/operators/${formData.get('id')}/review`, {
     token,
     body: input.data,
   })
-  if (error) return { error: text.errors.generic }
-  revalidatePath('/admin/operators')
+  if (result.error) return { error: problemFor(result) }
+  revalidatePath('/admin/operators', 'layout')
   return { status: 'done' }
 }

@@ -105,6 +105,10 @@ export function row(writer, label, value) {
   writer.y -= 3
 }
 
+/** A stored JPEG or PNG, ready to draw. The key's ending says which. */
+export const embedPicture = (doc, bytes, key) =>
+  key.endsWith('.png') ? doc.embedPng(bytes) : doc.embedJpg(bytes)
+
 /** A picture at the cursor, shrunk to fit the box and never enlarged. */
 export function picture(writer, image, maxWidth, maxHeight) {
   const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1)

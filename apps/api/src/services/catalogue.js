@@ -1,7 +1,7 @@
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
-import { convertFromKes, nairobiDate } from '@carvo/shared'
+import { convertFromKes, nairobiDate } from '@fika/shared'
 
 /**
  * The daily rates in force on a date, as a Map of class id to rate. One query for any number of classes;
@@ -15,7 +15,7 @@ export async function ratesOn(db, classIds, date) {
       .select('class_id, price_kes, usd_override')
       .in('class_id', classIds)
       .eq('duration_type', 'day')
-      // Renters are priced from Carvo's rates. An operator's own rates are not read here until request-and-accept
+      // Renters are priced from platform rates. An operator's own rates are not read here until request-and-accept
       // prices a booking from the operator (product pack section 25.9).
       .is('operator_id', null)
       .lte('effective_from', day)

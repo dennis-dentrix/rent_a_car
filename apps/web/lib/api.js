@@ -1,8 +1,10 @@
-import { logger } from '@carvo/shared/logger'
+import { logger } from '@fika/shared/logger'
 
 // The web app reads data from the API only, never from the database. Server-side only.
 const API_URL = process.env.API_URL ?? 'http://localhost:4000'
 const TIMEOUT_MS = 5000
+// Joining several files into one PDF takes longer than reading a record.
+const FILE_TIMEOUT_MS = 30_000
 
 const toUrl = (path, query = {}) => {
   const url = new URL(`/api/v1${path}`, API_URL)
@@ -62,3 +64,18 @@ export function apiGet(path, { query = {}, revalidate = 60, token, schema } = {}
 /** POST, PATCH, PUT, or DELETE as a signed-in person. Never cached. */
 export const apiSend = (method, path, { token, body, schema } = {}) =>
   request(method, path, { token, body, schema, cache: { cache: 'no-store' } })
+
+/** A file the API makes for a signed-in person: its response, to hand on as it is, or null when there is none. */
+export async function apiFile(path, token) {
+  try {
+    const response = await fetch(toUrl(path), {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(FILE_TIMEOUT_MS),
+      cache: 'no-store',
+    })
+    return response.ok ? response : null
+  } catch (error) {
+    logger.error('api_unreachable', { method: 'GET', path, reason: error?.name })
+    return null
+  }
+}

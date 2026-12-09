@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { queueReducer, sendable, stagedFiles } from './file-queue.js'
+import { largestFirst, queueReducer, sendable, stagedFiles } from './file-queue.js'
 import { checkPicture } from './upload.js'
 
 const picture = (name, extra) => ({ name, type: 'image/jpeg', size: 1000, ...extra })
@@ -39,5 +39,16 @@ describe('files chosen but not yet sent', () => {
     })
     expect(sendable(failed).map((item) => item.id)).toEqual(['a', 'b'])
     expect(queueReducer(failed, { type: 'remove', id: 'a' }).map((item) => item.id)).toEqual(['b'])
+  })
+})
+
+describe('the order files are sent in', () => {
+  it('starts with the biggest, which take longest', () => {
+    const items = stage([
+      picture('a', { size: 100 }),
+      picture('b', { size: 900 }),
+      picture('c', { size: 400 }),
+    ])
+    expect(largestFirst(items).map((item) => item.id)).toEqual(['b', 'c', 'a'])
   })
 })

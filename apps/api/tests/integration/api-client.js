@@ -109,7 +109,14 @@ export const createBooking = (body, token = accounts.customer) =>
 export const createCarBooking = (quoteId, customer = {}) =>
   createBooking({
     quote_id: quoteId,
-    customer: { ...CUSTOMER, date_of_birth: '1990-05-01', ...customer },
+    customer: {
+      ...CUSTOMER,
+      date_of_birth: '1990-05-01',
+      home_address: 'Kileleshwa, Nairobi',
+      emergency_name: 'Test Relative',
+      emergency_phone: '+254700000009',
+      ...customer,
+    },
     destination: 'Naivasha',
     pickup_place: 'Nairobi',
   })
@@ -327,3 +334,47 @@ export const reviewDocument = (id, review) => staff('PATCH', `/staff/documents/$
 
 /** The status and error code of a response, for asserting a refused request in one line. */
 export const errorOf = ({ status, body }) => [status, body.error?.code]
+
+export const admin = (method, path, body) => call(method, path, { body, token: accounts.admin })
+export const start = (token, name = 'API Fleet One') =>
+  call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
+
+// Only an approved company may write, so the console is tried with one the admin has passed.
+// What a company must say about itself before it can be approved.
+export const LEGAL_DETAILS = {
+  registration_number: 'PVT-TEST123',
+  kra_pin: 'P051234567X',
+  address: '1 Test Road, Nairobi',
+  phone: '+254700000000',
+  email: 'office@example.test',
+}
+
+export async function approveCompany(token, id) {
+  await call('PATCH', '/operator/company', { body: LEGAL_DETAILS, token })
+  return admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
+}
+
+export async function newOperator(name) {
+  const { token } = await signUpCustomer()
+  const { id } = (await start(token, name)).body.data
+  await approveCompany(token, id)
+  return token
+}
+export const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
+export const vehicle = (suffix) => ({
+  registration: `API-${suffix}`,
+  chassis_number: `API-CHASSIS-${suffix}`,
+  class_id: IDS.SEDAN,
+})
+
+// A car of the seeded rental company, with its own daily price. Test cleanup removes `API-` cars.
+export const SEED_FLEET = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'
+export async function insertPricedCar(db, dailyKes = 4000, plate = 'API-CAR1') {
+  const { rows } = await db.query(
+    `insert into vehicles (registration, chassis_number, class_id, operator_id, daily_rate_kes)
+     values ($4, $5, $1, $2, $3) returning id`,
+    [IDS.SEDAN, SEED_FLEET, dailyKes, plate, `API-CHASSIS-${plate}`],
+  )
+  return rows[0].id
+}
+export const quoteCar = (vehicle_id) => postQuote(officeQuote({ class_id: undefined, vehicle_id }))

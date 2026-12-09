@@ -1,13 +1,13 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import { countRows } from '../lib/counts.js'
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { getToday } from './operator-today.js'
 import { findOne, updateOne } from './records.js'
 
-const COMPANY_COLUMNS =
+export const COMPANY_COLUMNS =
   'id, business_name, slug, registration_number, kra_pin, address, phone, email, status, status_reason, ' +
-  'offers_dropoff, offers_pickup, latitude, longitude'
+  'offers_dropoff, offers_pickup, latitude, longitude, about, logo_path'
 
 /** The company's own record, for its Company page. */
 export const getCompany = ({ db }, operatorId) =>
@@ -77,7 +77,7 @@ export async function getOperatorOverview({ db }, operatorId, now = new Date()) 
 
 const AIRPORT_TYPES = ['airport', 'airstrip']
 
-/** Carvo's airports and airstrips, each with whether this company serves it. Everything is served unless switched off. */
+/** The platform's airports and airstrips, each with whether this company serves it. Everything is served unless switched off. */
 export async function listAirports({ db }, operatorId) {
   const [places, off] = await Promise.all([
     db
@@ -94,7 +94,7 @@ export async function listAirports({ db }, operatorId) {
   return unwrap(places).map((place) => ({ ...place, is_served: !switchedOff.has(place.id) }))
 }
 
-/** Serve or stop serving one of Carvo's airports or airstrips. Only those can be switched. */
+/** Serve or stop serving one of the platform's airports or airstrips. Only those can be switched. */
 export async function setAirportServed({ db }, operatorId, locationId, isServed) {
   const place = unwrap(
     await db

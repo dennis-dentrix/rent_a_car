@@ -1,4 +1,4 @@
-import { MessageSquare } from 'lucide-react'
+import { MessageSquare } from '@/components/icons'
 import Avatar from '@/components/Avatar'
 import Button from '@/components/Button'
 import EmptyState from '@/components/EmptyState'

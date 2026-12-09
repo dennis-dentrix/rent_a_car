@@ -1,6 +1,6 @@
 'use client'
 
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import Chip from '@/components/Chip'
 import DateRangePicker from '@/components/DateRangePicker'
 import Select from '@/components/Select'

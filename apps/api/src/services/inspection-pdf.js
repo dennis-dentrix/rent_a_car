@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib'
-import { INSPECTION_CHECK_LABELS, brand, orderedChecks } from '@carvo/shared'
+import { INSPECTION_CHECK_LABELS, brand, orderedChecks } from '@fika/shared'
 import { readFile } from '../lib/storage.js'
 import { when } from './agreement-terms.js'
 import {

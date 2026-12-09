@@ -32,6 +32,23 @@ export async function removePhotoAction(car, storagePath) {
   return change('DELETE', car, 'photos', { storage_path: storagePath })
 }
 
+const carUrl = ({ scope, vehicleId }) =>
+  `${AREAS[scope].api}/vehicles/${encodeURIComponent(vehicleId)}`
+
+/** Moves a car to the deleted cars, where it can be restored for 30 days. */
+export async function deleteCarAction(car) {
+  const result = await adminSend('DELETE', carUrl(car))
+  if (!result.error) revalidatePath(AREAS[car.scope].pages)
+  return result
+}
+
+/** Brings a deleted car back as it was. */
+export async function restoreCarAction(car) {
+  const result = await adminSend('POST', `${carUrl(car)}/restore`)
+  if (!result.error) revalidatePath(AREAS[car.scope].pages)
+  return result
+}
+
 /** Gives a car its own price per day, or takes it away (null) so the class rate applies. */
 export async function setCarRateAction(car, dailyRate) {
   const { api, pages } = AREAS[car.scope]

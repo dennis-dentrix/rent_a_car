@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { CarFront } from 'lucide-react'
+import { CarFront } from '@/components/icons'
 import CarPhoto from '@/components/CarPhoto'
 import Price from '@/components/Price'
 import StatusBadge from '@/components/StatusBadge'
@@ -10,7 +10,7 @@ import { mediaUrl } from '@/lib/media'
 import { formatStayRange } from '@/lib/stay-range'
 
 const text = copy.messages
-const LINK = 'inline-flex min-h-touch shrink-0 items-center text-callout font-semibold text-primary'
+const LINK = 'inline-flex min-h-touch shrink-0 items-center text-callout font-semibold text-accent'
 
 function CarRow({ conversation, href }) {
   const { car } = conversation

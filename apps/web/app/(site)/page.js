@@ -1,6 +1,6 @@
 import CtaBand from '@/components/CtaBand'
 import Faq from '@/components/Faq'
-import HomeCars from '@/components/HomeCars'
+import GuidesSection from '@/components/GuidesSection'
 import JsonLd from '@/components/JsonLd'
 import ReasonsToHire from '@/components/ReasonsToHire'
 import SearchHero, { SEARCH_ID } from '@/components/SearchHero'
@@ -8,20 +8,20 @@ import SeoIntro from '@/components/SeoIntro'
 import StickySearchCta from '@/components/StickySearchCta'
 import TrustPoints from '@/components/TrustPoints'
 import { copy } from '@/copy/en'
-import { getSearchOptions, getVehicles } from '@/lib/catalogue'
+import { getSearchOptions } from '@/lib/catalogue'
 import { pageMetadata } from '@/lib/seo'
 import { faqJsonLd } from '@/lib/structured-data'
 
 export const metadata = pageMetadata({ ...copy.home.meta, path: '/' })
 
-// A failed API call hides the cars instead of breaking the page; /cars shows the error in full.
+// The home page lists no cars until real companies have listed theirs; the guides carry it meanwhile.
 export default async function HomePage() {
-  const [vehicles, search] = await Promise.all([getVehicles(), getSearchOptions()])
+  const search = await getSearchOptions()
   return (
     <div className="flex flex-col gap-16 md:gap-20">
       <SearchHero hero={{}} search={search} />
-      <HomeCars cars={vehicles.data ?? []} />
       <ReasonsToHire />
+      <GuidesSection />
       <TrustPoints />
       <Faq />
       <SeoIntro />

@@ -8,9 +8,11 @@ import { carriedChoices } from '@/lib/stay-query'
 
 const text = copy.booking.stay
 
-// A car that is free for the chosen dates is booked from here; otherwise the button leads to the dates.
+// A car that is free for the chosen dates is booked from here. With no dates the button asks for them; with dates the
+// car cannot be had for, it asks for others.
 const nextStep = (car, query) => {
-  if (!car.is_free || car.total_kes === undefined) return { label: text.chooseDates }
+  if (car.is_free === undefined) return { label: text.chooseDates }
+  if (!car.is_free || car.total_kes === undefined) return { label: text.changeDates }
   const action = car.booking_mode === 'request' ? text.reserve : text.book
   return {
     href: withParams(`/book/${car.id}`, carriedChoices(query)),

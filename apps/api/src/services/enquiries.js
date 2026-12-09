@@ -1,11 +1,11 @@
 import { AppError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
-import { withServiceRole } from '../lib/supabase.js'
+import { unwrap, withServiceRole } from '../lib/supabase.js'
 import { findOne, insertOne, updateOne } from './records.js'
 
 const ENQUIRY_COLUMNS =
   'id, source, name, phone, email, message, class_id, vehicle_id, start_at, end_at, ' +
-  'customer_id, converted_booking_id, handled_by, created_at'
+  'customer_id, converted_booking_id, handled_by, closed_at, created_at'
 
 /** A visitor's enquiry. Visitors cannot read or write the table, so it is saved with the service role. */
 export const createPublicEnquiry = (input) =>
@@ -17,13 +17,59 @@ export const createPublicEnquiry = (input) =>
 export const createStaffEnquiry = ({ db, user }, input) =>
   insertOne(db, 'enquiries', ENQUIRY_COLUMNS, { ...input, handled_by: user.id })
 
+// What one enquiry is about, in words: the class, the car with its company, and what has been answered.
+const ENQUIRY_DETAIL_COLUMNS = `${ENQUIRY_COLUMNS}, car_class:vehicle_classes(name), vehicle:vehicles(registration, make, model, year, operator:operators(business_name)), replies:enquiry_replies(id, body, created_at, author:profiles(full_name))`
+
+const PERSON_COLUMNS = 'id, full_name, role, operator:operators!operator_id(business_name, status)'
+const OFFERED_BOOKINGS = 5
+
+/** The account with the enquiry's email (or, with no email, its phone), and its newest bookings. Null if none. */
+async function findEnquirer(db, { email, phone }) {
+  if (!email && !phone) return null
+  const [column, value] = email ? ['email', email.toLowerCase()] : ['phone', phone]
+  const query = db.from('profiles').select(PERSON_COLUMNS).eq(column, value)
+  const [person] = unwrap(await query.is('deleted_at', null).limit(1))
+  if (!person) return null
+  const bookings = unwrap(
+    await db
+      .from('bookings')
+      .select('id, reference, status, start_at')
+      .eq('customer_id', person.id)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(OFFERED_BOOKINGS),
+  )
+  return { ...person, bookings }
+}
+
+export async function getEnquiry({ db }, id) {
+  const query = db.from('enquiries').select(ENQUIRY_DETAIL_COLUMNS).eq('id', id)
+  const enquiry = unwrap(
+    await query.order('created_at', { referencedTable: 'enquiry_replies' }).maybeSingle(),
+  )
+  if (!enquiry) throw new AppError('NOT_FOUND')
+  return { ...enquiry, person: await findEnquirer(db, enquiry) }
+}
+
+/** Keep the answer; the database queues it to the enquiry's email address in the same step. */
+export async function replyToEnquiry({ db, user }, id, { body }) {
+  await findOne(db, 'enquiries', 'id', id)
+  return insertOne(db, 'enquiry_replies', 'id, body, created_at', {
+    enquiry_id: id,
+    author_id: user.id,
+    body,
+  })
+}
+
+const FILTERS = {
+  open: (query) => query.is('converted_booking_id', null).is('closed_at', null),
+  converted: (query) => query.not('converted_booking_id', 'is', null),
+  closed: (query) => query.not('closed_at', 'is', null),
+}
+
 export function listEnquiries({ db }, { status, limit, cursor }) {
   const query = db.from('enquiries').select(ENQUIRY_COLUMNS)
-  if (status === 'open') return listPage(query.is('converted_booking_id', null), { limit, cursor })
-  if (status === 'converted') {
-    return listPage(query.not('converted_booking_id', 'is', null), { limit, cursor })
-  }
-  return listPage(query, { limit, cursor })
+  return listPage(FILTERS[status]?.(query) ?? query, { limit, cursor })
 }
 
 /** An enquiry that exists and has not been turned into a booking yet. */
@@ -36,8 +82,30 @@ export async function findOpenEnquiry(db, id) {
 }
 
 export const markEnquiryConverted = (db, id, { bookingId, customerId, staffId }) =>
-  updateOne(db, 'enquiries', 'id', id, {
+  updateOne(db, 'enquiries', 'id, converted_booking_id', id, {
     converted_booking_id: bookingId,
     customer_id: customerId,
     handled_by: staffId,
   })
+
+async function connectBooking({ db, user }, id, bookingId) {
+  await findOpenEnquiry(db, id)
+  const booking = await findOne(db, 'bookings', 'id, customer_id', bookingId)
+  return markEnquiryConverted(db, id, {
+    bookingId,
+    customerId: booking.customer_id,
+    staffId: user.id,
+  })
+}
+
+async function setClosed({ db, user }, id, isClosed) {
+  await findOpenEnquiry(db, id)
+  return updateOne(db, 'enquiries', 'id', id, {
+    closed_at: isClosed ? new Date().toISOString() : null,
+    handled_by: user.id,
+  })
+}
+
+/** Connect an enquiry to a booking, or close or reopen it. One that became a booking stays as it is. */
+export const updateEnquiry = (auth, id, { booking_id: bookingId, is_closed: isClosed }) =>
+  bookingId ? connectBooking(auth, id, bookingId) : setClosed(auth, id, isClosed)

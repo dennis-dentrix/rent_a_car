@@ -1,5 +1,5 @@
 {
-  "name": "carvo",
+  "name": "fika",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,15 +11,15 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:api": "npm run dev -w @carvo/api",
-    "dev:api:local": "npm run dev:local -w @carvo/api",
-    "dev:web": "npm run dev -w @carvo/web",
+    "dev:api": "npm run dev -w @fika/api",
+    "dev:api:local": "npm run dev:local -w @fika/api",
+    "dev:web": "npm run dev -w @fika/web",
     "lint": "eslint .",
     "format": "prettier --check .",
     "dup": "jscpd",
     "test": "npm run test --workspaces --if-present",
-    "test:db": "npm run test:db -w @carvo/api",
-    "test:e2e": "npm run test:e2e -w @carvo/web",
+    "test:db": "npm run test:db -w @fika/api",
+    "test:e2e": "npm run test:e2e -w @fika/web",
     "check": "npm run lint && npm run format && npm run dup && npm test",
     "db:start": "supabase start",
     "db:reset": "supabase db reset"

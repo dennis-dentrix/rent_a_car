@@ -1,10 +1,14 @@
+'use client'
+
+import { useState } from 'react'
 import Image from 'next/image'
 import NoPhoto from '@/components/NoPhoto'
+import PhotoViewer from '@/components/PhotoViewer'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 import { mediaUrl } from '@/lib/media'
 
-const text = copy.liveCars
+const text = copy.liveCars.page
 
 // A swipeable row on phones that snaps photo by photo; from tablet, a large cover with the rest beneath it.
 const ROW =
@@ -21,36 +25,69 @@ function Empty() {
   )
 }
 
-/** Every photo of one car. The first is the cover. */
-export default function CarGallery({ paths, name }) {
-  const sources = paths
-    .map((path) => mediaUrl(path, process.env.NEXT_PUBLIC_MEDIA_BASE_URL))
-    .filter(Boolean)
-  if (!sources.length) return <Empty />
+const toPhotos = (paths, name) =>
+  paths
+    .map((path, index) => ({
+      src: mediaUrl(path, process.env.NEXT_PUBLIC_MEDIA_BASE_URL),
+      alt: text.photo(name, index + 1),
+      path,
+    }))
+    .filter((photo) => photo.src)
+
+function Slide({ photo, index, isOnly, onOpen }) {
+  const isCover = index === 0
   return (
-    <ul className={ROW}>
-      {sources.map((src, index) => (
-        <li
-          key={src}
-          className={cx(
-            SLIDE,
-            index === 0 && 'reveal-across md:col-span-3',
-            index === 0 && 'md:aspect-[16/10]',
-            sources.length === 1 && 'w-full',
-          )}
-        >
-          <Image
-            src={src}
-            alt={text.page.photo(name, index + 1)}
-            fill
-            priority={index === 0}
-            sizes={
-              index === 0 ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 768px) 20vw, 88vw'
-            }
-            className="object-cover"
+    <li
+      className={cx(
+        SLIDE,
+        isCover && 'reveal-across md:col-span-3 md:aspect-[16/10]',
+        isOnly && 'w-full',
+      )}
+    >
+      <button
+        type="button"
+        aria-label={text.openPhoto(index + 1)}
+        onClick={onOpen}
+        className="absolute inset-0 cursor-zoom-in"
+      >
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          priority={isCover}
+          sizes={isCover ? '(min-width: 1024px) 60vw, 100vw' : '(min-width: 768px) 20vw, 88vw'}
+          className="object-cover"
+        />
+      </button>
+    </li>
+  )
+}
+
+/** Every photo of one car. The first is the cover. A photo opens full screen, where it can be zoomed. */
+export default function CarGallery({ paths, name }) {
+  const [openAt, setOpenAt] = useState(null)
+  const photos = toPhotos(paths, name)
+  if (!photos.length) return <Empty />
+  return (
+    <>
+      <ul className={ROW}>
+        {photos.map((photo, index) => (
+          <Slide
+            key={photo.src}
+            photo={photo}
+            index={index}
+            isOnly={photos.length === 1}
+            onOpen={() => setOpenAt(index)}
           />
-        </li>
-      ))}
-    </ul>
+        ))}
+      </ul>
+      <PhotoViewer
+        photos={photos}
+        startAt={openAt ?? 0}
+        label={text.viewer.title(name)}
+        isOpen={openAt !== null}
+        onClose={() => setOpenAt(null)}
+      />
+    </>
   )
 }

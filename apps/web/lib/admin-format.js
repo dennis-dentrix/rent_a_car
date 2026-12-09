@@ -1,4 +1,4 @@
-import { formatFullDate, formatTime } from '@carvo/shared'
+import { formatFullDate, formatTime } from '@fika/shared'
 
 /** "Tue 24 Nov, 10:00" for a moment, in Nairobi time. */
 export const momentText = (date) => `${formatFullDate(date)}, ${formatTime(date)}`
@@ -12,3 +12,11 @@ export function nextPageHref(base, query, cursor) {
   const params = new URLSearchParams({ ...query, cursor })
   return `${base}?${params}`
 }
+
+/** What an enquiry is headed with: the name, or else however they can be reached. */
+export const enquirerName = (enquiry, fallback) =>
+  enquiry.name || enquiry.email || enquiry.phone || fallback
+
+/** List rows from [id, value] pairs, labelled by id. A value nobody gave is left out. */
+export const factRows = (pairs, labels) =>
+  pairs.filter(([, value]) => value).map(([id, detail]) => ({ id, title: labels[id], detail }))

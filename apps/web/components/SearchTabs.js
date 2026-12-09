@@ -1,11 +1,9 @@
 'use client'
 
-import { CarFront, PartyPopper, Plane } from 'lucide-react'
-import { SERVICE_GROUP_IDS } from '@carvo/shared'
+import { SERVICE_GROUP_IDS } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
-
-const ICONS = { car_hire: CarFront, transfers: Plane, events: PartyPopper }
+import { SERVICE_GROUP_ICONS } from '@/lib/service-icons'
 
 /** The service lines as tabs: car hire, transfers, events. Swipeable on a narrow phone. */
 export default function SearchTabs({ value, onChange }) {
@@ -16,7 +14,7 @@ export default function SearchTabs({ value, onChange }) {
       className="flex flex-wrap gap-1 md:shrink-0 md:gap-2"
     >
       {SERVICE_GROUP_IDS.map((group) => {
-        const Icon = ICONS[group]
+        const Icon = SERVICE_GROUP_ICONS[group]
         const isSelected = group === value
         return (
           <button
@@ -28,7 +26,7 @@ export default function SearchTabs({ value, onChange }) {
             className={cx(
               'state-layer flex min-h-touch flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border px-1 text-callout font-semibold transition-[transform,background-color,border-color,color] duration-fast active:scale-[0.97] md:flex-none md:gap-2 md:px-4',
               isSelected
-                ? 'border-primary bg-accent-subtle text-primary'
+                ? 'border-primary bg-accent-subtle text-accent'
                 : 'border-transparent text-label-2 hover:text-label',
             )}
           >

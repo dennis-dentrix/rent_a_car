@@ -1,6 +1,8 @@
 // The page for rental companies. Every claim follows product pack section 25: free in the early stage, listed
-// after Carvo reviews the company, owner details private to the operator, chauffeurs verified by the operator.
+// after the platform reviews the company, owner details private to the operator, chauffeurs verified by the operator.
 // A company creates its own account here; it is listed once it has been reviewed.
+import { brand } from '@fika/shared/brand'
+
 export const operators = {
   path: '/operators',
   crumb: 'For rental companies',
@@ -11,9 +13,8 @@ export const operators = {
   },
   hero: {
     badge: 'For rental companies',
-    title: 'List your rental cars on Carvo',
-    subtitle:
-      'Renters see your cars and daily prices, and book them. Carvo is free while we launch.',
+    title: `List your rental cars on ${brand.name}`,
+    subtitle: `Renters see your cars and daily prices, and book them. ${brand.name} is free while we launch.`,
     apply: 'Create a company account',
     signIn: 'Sign in',
     ask: 'Talk to our team',
@@ -95,7 +96,7 @@ export const operators = {
   talk: {
     title: 'Prefer to talk first?',
     text: 'Ask us what is on offer, how review works, or how your cars would appear. We reply to your email.',
-    action: 'Ask the Carvo team',
+    action: `Ask the ${brand.name} team`,
     message: 'Hello, I run a rental company and would like to know what is on offer for operators.',
   },
   faq: {

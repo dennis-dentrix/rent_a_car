@@ -1,14 +1,17 @@
+import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import {
   accounts,
   asCustomer,
   bookNewQuote,
   changeStatus,
+  errorOf,
   getBinary,
   staff,
   uploadDocument,
   withApi,
 } from './api-client.js'
+import { asCompany, companyHandover } from './inspections-helpers.js'
 
 const db = withApi()
 
@@ -28,10 +31,18 @@ const sign = async (id, overrides = {}, token = accounts.customer) => {
   const body = { signed_name: 'Test Customer', accept_terms: true, terms_sha256, ...overrides }
   return asCustomer('POST', `/bookings/${id}/agreement/sign`, body, token)
 }
-const verifyIdentity = async () => {
+const staffReview = (id) => staff('PATCH', `/staff/documents/${id}`, { status: 'verified' })
+const companyReview = (operator, bookingId) => (id) =>
+  asCompany(operator, 'PATCH', `/bookings/${bookingId}/documents/${id}`, { status: 'verified' })
+const confirmAsCompany = (operator, bookingId) =>
+  asCompany(operator, 'PATCH', `/bookings/${bookingId}/status`, {
+    to_status: 'confirmed',
+    note: 'M-PESA ABC123',
+  })
+const verifyIdentity = async (review = staffReview) => {
   for (const type of ['national_id', 'driving_licence']) {
     const { id } = await uploadDocument(accounts.customer, { type })
-    await staff('PATCH', `/staff/documents/${id}`, { status: 'verified' })
+    await review(id)
   }
 }
 const documents = async (id) =>
@@ -135,7 +146,7 @@ describe('the evidence of a signature', () => {
     const customerView = (await read(id)).signature
     const staffView = (await staff('GET', `/staff/bookings/${id}/agreement`)).body.data.signature
     expect(customerView).not.toHaveProperty('ip_address')
-    expect(staffView).toMatchObject({ terms_sha256, terms_version: '2026-11-draft-2' })
+    expect(staffView).toMatchObject({ terms_sha256, terms_version: '2026-12-draft-4' })
     expect(staffView.ip_address).toBeTruthy()
     const { rows } = await db.query('select snapshot from agreement_signatures')
     expect(rows[0].snapshot.booking.reference).toMatch(/^BK-/)
@@ -243,4 +254,57 @@ describe('a change of dates', () => {
     ).rejects.toThrow()
     await expect(db.query('delete from agreement_signatures')).rejects.toThrow()
   })
+})
+
+const pagesOf = async (pdf) => (await PDFDocument.load(pdf.bytes)).getPageCount()
+const signedForCompany = async () => {
+  const { operator, bookingId } = await companyHandover('API Agreement Co')
+  await confirmAsCompany(operator, bookingId)
+  await verifyIdentity(companyReview(operator, bookingId))
+  await sign(bookingId)
+  return { operator, bookingId }
+}
+
+describe('keeping a signed agreement', () => {
+  it('gives the renter the signed copy, and the company that copy with the ID pages behind it', async () => {
+    const { operator, bookingId } = await signedForCompany()
+    const kept = await getBinary(`/bookings/${bookingId}/agreement/pdf`, accounts.customer)
+    const { rows } = await db.query(
+      "select size_bytes from documents where booking_id = $1 and type = 'agreement'",
+      [bookingId],
+    )
+    expect(kept.bytes.length).toBe(rows[0].size_bytes)
+    const state = await asCompany(operator, 'GET', `/bookings/${bookingId}/agreement`)
+    expect(state.body.data).toMatchObject({ signed_name: 'Test Customer', has_identity: true })
+    const pack = await getBinary(`/operator/bookings/${bookingId}/agreement/pdf`, operator)
+    expect(pack.status).toBe(200)
+    expect(await pagesOf(pack)).toBe((await pagesOf(kept)) + 2)
+  }, 40_000)
+})
+
+describe('the company’s signature', () => {
+  const OWN = '/company/signature'
+  const give = async (operator, overrides = {}) => {
+    const { version } = (await asCompany(operator, 'GET', OWN)).body.data
+    return asCompany(operator, 'POST', OWN, {
+      signed_name: 'Company Signer',
+      accept_terms: true,
+      terms_version: version,
+      signature_image: PNG,
+      ...overrides,
+    })
+  }
+
+  it('is given once, against the current wording, and stands on later agreements', async () => {
+    const { operator, bookingId } = await companyHandover('API Agreement Co')
+    await confirmAsCompany(operator, bookingId)
+    expect((await read(bookingId)).company_signature).toBeNull()
+    expect((await give(operator, { terms_version: 'an-old-one' })).status).toBe(409)
+    expect((await give(operator)).status).toBe(201)
+    await verifyIdentity(companyReview(operator, bookingId))
+    await sign(bookingId)
+    expect((await read(bookingId)).company_signature.signed_name).toBe('Company Signer')
+    const state = await asCompany(operator, 'GET', `/bookings/${bookingId}/agreement`)
+    expect(state.body.data.company_signed_by).toBe('Company Signer')
+  }, 40_000)
 })

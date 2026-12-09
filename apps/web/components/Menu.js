@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import { cx } from '@/lib/cx'
 import { useDismiss } from '@/lib/use-dismiss'
@@ -33,11 +33,34 @@ function MenuItem({ item, onChoose }) {
   )
 }
 
+function Popup({ label, items, onChoose, isAlignedLeft }) {
+  return (
+    <div
+      role="menu"
+      aria-label={label}
+      className={cx(
+        'animate-menu-in absolute top-full z-sheet mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-panel border border-separator bg-surface-raised p-1 shadow-2',
+        isAlignedLeft ? 'left-0 origin-top-left' : 'right-0 origin-top-right',
+      )}
+    >
+      {items.map((item) => (
+        <MenuItem key={item.value} item={item} onChoose={onChoose} />
+      ))}
+    </div>
+  )
+}
+
 /**
- * A small popover menu anchored to a round button: closes on Escape, on a tap outside, or after a
+ * A small popover menu anchored to a round button (opening to the right of it with `isAlignedLeft`, for a button at the left edge): closes on Escape, on a tap outside, or after a
  * choice, and gives focus back to the button. `triggerIcon` is an element, so it can change with state.
  */
-export default function Menu({ label, triggerIcon, triggerClassName, items }) {
+export default function Menu({
+  label,
+  triggerIcon,
+  triggerClassName,
+  items,
+  isAlignedLeft = false,
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const root = useRef(null)
 
@@ -64,15 +87,7 @@ export default function Menu({ label, triggerIcon, triggerClassName, items }) {
         {triggerIcon}
       </IconButton>
       {isOpen && (
-        <div
-          role="menu"
-          aria-label={label}
-          className="animate-menu-in absolute right-0 top-full origin-top-right z-sheet mt-2 w-60 rounded-panel border border-separator bg-surface p-1 shadow-2"
-        >
-          {items.map((item) => (
-            <MenuItem key={item.value} item={item} onChoose={choose} />
-          ))}
-        </div>
+        <Popup label={label} items={items} onChoose={choose} isAlignedLeft={isAlignedLeft} />
       )}
     </div>
   )

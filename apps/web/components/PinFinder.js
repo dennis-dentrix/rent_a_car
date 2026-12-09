@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { LocateFixed, Search } from 'lucide-react'
+import { LocateFixed, Search } from '@/components/icons'
 import { findPlaceAction } from '@/app/console/actions'
 import Button from '@/components/Button'
 import PlaceField from '@/components/PlaceField'

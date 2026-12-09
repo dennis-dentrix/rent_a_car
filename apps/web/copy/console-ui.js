@@ -2,6 +2,7 @@
 export const consoleUi = {
   close: 'Close',
   viewSite: 'View the website',
+  newTab: '(opens in a new tab)',
   search: 'Search',
   filter: 'Filter',
   edit: 'Edit',
@@ -30,5 +31,15 @@ export const consoleUi = {
     noPhoto: 'No photo',
     company: 'Company owned',
     managed: 'Managed',
+    deletedLink: 'Deleted cars',
+    deleted: {
+      title: 'Deleted cars',
+      subtitle:
+        'Restore a car within 30 days. After that it is erased, unless it has bookings or reports.',
+      back: 'Back to the fleet',
+      empty: 'No deleted cars.',
+      restore: 'Restore',
+      eraseAfter: (date) => `Erased after ${date}`,
+    },
   },
 }

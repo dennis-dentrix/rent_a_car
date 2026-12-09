@@ -26,7 +26,7 @@ function TabItem({ Icon, isActive, badge, children }) {
         )}
       >
         <LinkPending size={24}>
-          <Icon size={24} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+          <Icon size={24} isFilled={isActive} aria-hidden="true" />
         </LinkPending>
         {badge && <NavBadge name={badge} className="absolute right-1 top-0" />}
       </span>
@@ -66,7 +66,7 @@ function RailLink({ href, Icon, isActive, badge, children }) {
     >
       {isActive && <span className="absolute inset-y-2 left-0 w-1 rounded-pill bg-primary" />}
       <span className="relative">
-        <Icon size={22} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+        <Icon size={22} isFilled={isActive} aria-hidden="true" />
         {badge && <NavBadge name={badge} className="absolute -right-3 -top-2" />}
       </span>
       <span className="text-caption">{children}</span>

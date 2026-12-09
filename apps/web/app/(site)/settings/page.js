@@ -4,13 +4,13 @@ import AuthForm from '@/components/AuthForm'
 import AvatarForm from '@/components/AvatarForm'
 import LargeTitle from '@/components/LargeTitle'
 import MarketingSetting from '@/components/MarketingSetting'
+import { Fold } from '@/components/Panel'
 import ProfileSettings from '@/components/ProfileSettings'
 import SecondFactorSettings from '@/components/SecondFactorSettings'
 import SettingsSection from '@/components/SettingsSection'
 import ThemeSetting from '@/components/ThemeSetting'
 import { copy } from '@/copy/en'
 import { changePasswordFields } from '@/lib/auth/fields'
-import { isSecondFactorRequired } from '@/lib/auth/roles'
 import { requireRole } from '@/lib/auth/session'
 import { avatarUrl } from '@/lib/avatar'
 
@@ -26,23 +26,17 @@ function Security({ profile }) {
   const { password, everywhere } = text.security
   return (
     <SettingsSection id="security" title={text.security.title}>
-      <div className="flex flex-col gap-3">
-        <div>
-          <p className="text-headline">{password.title}</p>
-          <p className="text-callout text-label-2">{password.hint}</p>
-        </div>
+      {/* Rarely needed, so folded until asked for. */}
+      <Fold title={password.title} hint={password.hint} isDone>
         <AuthForm
           action={changePasswordAction}
           fields={changePasswordFields}
           submitLabel={password.save}
           saved={password.saved}
         />
-      </div>
+      </Fold>
       <hr className="border-separator" />
-      <SecondFactorSettings
-        isEnabled={profile.has_second_factor}
-        isRequired={isSecondFactorRequired(profile.role)}
-      />
+      <SecondFactorSettings isEnabled={profile.has_second_factor} />
       <hr className="border-separator" />
       <form action={signOutEverywhereAction} className="flex flex-col items-start gap-2">
         <div>

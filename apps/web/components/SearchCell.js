@@ -1,7 +1,7 @@
 'use client'
 
 import { useId } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import { TYPED_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

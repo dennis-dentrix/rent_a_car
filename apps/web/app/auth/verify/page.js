@@ -9,7 +9,7 @@ import { secondStepContext } from '@/lib/auth/session'
 
 const text = copy.auth.verify
 
-// The second step for staff and admin. Someone who has not set up an authenticator is sent to do that first.
+// The second step for someone who turned on the authenticator. Without one, they are sent to set it up first.
 export default async function VerifyPage({ searchParams }) {
   const { next, client } = await secondStepContext(searchParams)
   if (!client || !(await findVerifiedFactor(client))) {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { DOCUMENT_CONTENT_TYPES, MAX_DOCUMENT_FILES } from '@carvo/shared'
+import { DOCUMENT_CONTENT_TYPES, MAX_DOCUMENT_FILES } from '@fika/shared'
 import Button from '@/components/Button'
 import FileQueue from '@/components/FileQueue'
 import { copy } from '@/copy/en'
@@ -17,7 +17,7 @@ export default function DocumentUpload({ bookingId, type, label }) {
   const input = useRef(null)
   const queue = useFileQueue({
     check: checkDocument,
-    send: (file, onStage) => uploadDocument(file, { bookingId, type, onStage }),
+    send: (file, onStage, signal) => uploadDocument(file, { bookingId, type, onStage, signal }),
   })
   const choose = (event) => {
     queue.add([...event.target.files], MAX_DOCUMENT_FILES)

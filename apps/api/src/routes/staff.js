@@ -8,14 +8,16 @@ import {
   createStaffEnquirySchema,
   documentAccessQuerySchema,
   documentQueueQuerySchema,
+  enquiryReplySchema,
   inspectionUploadsSchema,
   listEnquiriesQuerySchema,
   listQuerySchema,
   reviewDocumentSchema,
+  updateEnquirySchema,
   staffBookingsQuerySchema,
   updateBookingStatusSchema,
   moderateReviewSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import {
@@ -24,7 +26,13 @@ import {
   listDocumentQueue,
   reviewDocument,
 } from '../services/documents.js'
-import { createStaffEnquiry, listEnquiries } from '../services/enquiries.js'
+import {
+  createStaffEnquiry,
+  getEnquiry,
+  listEnquiries,
+  replyToEnquiry,
+  updateEnquiry,
+} from '../services/enquiries.js'
 import {
   createInspection,
   createInspectionUploads,
@@ -78,6 +86,26 @@ staffRouter.get(
 staffRouter.get(
   '/enquiries',
   handle((req) => listEnquiries(req.auth, listEnquiriesQuerySchema.parse(req.query))),
+)
+
+staffRouter.get(
+  '/enquiries/:id',
+  handle(async (req) => ({ data: await getEnquiry(req.auth, req.params.id) })),
+)
+
+staffRouter.patch(
+  '/enquiries/:id',
+  handle(async (req) => ({
+    data: await updateEnquiry(req.auth, req.params.id, updateEnquirySchema.parse(req.body)),
+  })),
+)
+
+staffRouter.post(
+  '/enquiries/:id/replies',
+  handle(async (req) => ({
+    data: await replyToEnquiry(req.auth, req.params.id, enquiryReplySchema.parse(req.body)),
+    status: 201,
+  })),
 )
 
 staffRouter.post(

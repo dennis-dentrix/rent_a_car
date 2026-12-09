@@ -36,13 +36,15 @@ export default function Mileage({ car, current, readings }) {
         <p className="num text-title-2">
           {current === null ? text.unknown : text.reading(current)}
         </p>
-        <AuthForm
-          action={addReadingAction}
-          fields={FIELDS}
-          hidden={{ scope: car.scope, vehicle_id: car.vehicleId }}
-          submitLabel={text.add}
-          saved={text.saved}
-        />
+        {!car.isViewOnly && (
+          <AuthForm
+            action={addReadingAction}
+            fields={FIELDS}
+            hidden={{ scope: car.scope, vehicle_id: car.vehicleId }}
+            submitLabel={text.add}
+            saved={text.saved}
+          />
+        )}
         {shown.length > 0 && <InsetList items={shown} />}
       </div>
     </Panel>

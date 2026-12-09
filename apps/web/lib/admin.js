@@ -23,7 +23,7 @@ export const adminRail = [
   { ...work('/admin', text.overview, 'today'), isExact: true },
   work('/admin/enquiries', text.enquiries, 'inbox'),
   work('/admin/bookings', text.bookings, 'requests'),
-  work('/admin/documents', text.documents, 'documents'),
+  work('/admin/picture-reports', copy.pictureReport.admin.nav, 'documents'),
   supply('/admin/operators', text.companies, 'companies'),
   supply('/admin/setup/drivers', fleet.nav.drivers, 'drivers'),
   price('/admin/setup/classes', setup.nav.classes, 'classes'),
@@ -41,7 +41,7 @@ export const adminRail = [
 export const adminTabs = [
   { href: '/admin', label: text.overview, icon: 'today', isExact: true },
   { href: '/admin/bookings', label: text.bookings, icon: 'requests' },
-  { href: '/admin/documents', label: text.documents, icon: 'documents' },
+  { href: '/admin/enquiries', label: text.enquiries, icon: 'inbox' },
   { href: '/admin/operators', label: text.companies, icon: 'companies' },
 ]
 

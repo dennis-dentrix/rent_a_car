@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays } from '@/components/icons'
 import Button from '@/components/Button'
 import DateRangePicker from '@/components/DateRangePicker'
 import CellButton from '@/components/CellButton'

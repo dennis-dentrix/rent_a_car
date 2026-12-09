@@ -163,6 +163,7 @@ export const SETTING_SCHEMAS = {
   date_change_cutoff_hours: hours,
   max_date_changes: z.number().int().min(0).max(10),
   minimum_age: z.number().int().min(18).max(99),
+  company_team_limit: z.number().int().min(0).max(100),
   request_response_minutes: z
     .number()
     .int()
@@ -171,6 +172,9 @@ export const SETTING_SCHEMAS = {
   minimum_hire_days: z.number().int().min(1).max(30),
   review_threshold: z.number().int().min(1).max(5),
   security_deposit_enabled: z.boolean(),
+  security_deposit_percent: z.number().int().min(0).max(100),
+  security_deposit_min_kes: kes,
+  security_deposit_max_kes: kes,
   currency_selector_enabled: z.boolean(),
   etims_enabled: z.boolean(),
   staff_alert_email: z.union([z.email(), z.literal('')]),

@@ -1,6 +1,6 @@
 import { AppError, fieldError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import { availableCount, findPublicClass, rateOn } from './catalogue.js'
 import { chauffeurDailyKes, discountsForCar } from './pricing.js'
 import { findOne } from './records.js'

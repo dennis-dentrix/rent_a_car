@@ -1,4 +1,4 @@
-import { CarFront, MapPin } from 'lucide-react'
+import { CarFront, MapPin } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 

@@ -1,4 +1,4 @@
-import { vehicleFilterFields } from '@carvo/shared'
+import { vehicleFilterFields } from '@fika/shared'
 
 /** The cars of one car type. */
 export const carsOfType = (cars, slug) => cars.filter((car) => car.class?.slug === slug)
@@ -49,9 +49,26 @@ export function searchRequest({ type, types, service, ...query }) {
   return { ...Object.fromEntries(checked), sort, cursor: query.cursor, limit: PAGE_SIZE }
 }
 
-/** The "types" choice after ticking or unticking one car type. */
-export function toggledTypes(types, slug) {
-  const chosen = types ? types.split(',') : []
-  const next = chosen.includes(slug) ? chosen.filter((entry) => entry !== slug) : [...chosen, slug]
-  return next.join(',')
+// Under this many cars in the whole list, the page says more are coming.
+const FEW_CARS = 6
+// The choices that leave cars out of a list. The order and the car on show leave none out.
+const NARROWING = ['start', 'q', 'type', 'types', 'class', 'tag', 'gear', 'fuel', 'max', 'service']
+const ALSO_NARROWING = ['passengers', 'cars', 'place', 'saved', 'cursor']
+
+/** Whether the whole list is still small, as opposed to a search that matched little. */
+export function isListFilling({ cars, params, page }) {
+  const isNarrowed = [...NARROWING, ...ALSO_NARROWING].some((name) => params[name])
+  return !isNarrowed && !page.next && cars.length < FEW_CARS
+}
+
+const PRICE_CAPS = 5
+const PRICE_ROUNDING = 500
+
+/** The daily budgets a renter may cap a search at: a few round amounts, from the cheapest car to under the dearest. */
+export function priceCaps(lowest, highest) {
+  const spread = (highest - lowest) / PRICE_CAPS
+  const step = Math.max(1, Math.ceil(spread / PRICE_ROUNDING)) * PRICE_ROUNDING
+  const first = Math.ceil(lowest / PRICE_ROUNDING) * PRICE_ROUNDING
+  const count = Math.max(0, Math.ceil((highest - first) / step))
+  return Array.from({ length: count }, (_, index) => first + index * step)
 }

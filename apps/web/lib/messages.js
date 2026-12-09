@@ -1,4 +1,4 @@
-import { formatFullDate, nairobiDate } from '@carvo/shared'
+import { formatFullDate, nairobiDate } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { formatStayRange } from '@/lib/stay-range'
 
