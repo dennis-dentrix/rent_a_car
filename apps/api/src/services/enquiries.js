@@ -10,12 +10,16 @@ const ENQUIRY_COLUMNS =
 /** A visitor's enquiry. Visitors cannot read or write the table, so it is saved with the service role. */
 export const createPublicEnquiry = (input) =>
   withServiceRole('create_enquiry', (admin) =>
-    insertOne(admin, 'enquiries', 'id', { ...input, source: 'form' }),
+    insertOne(admin, { table: 'enquiries', columns: 'id', values: { ...input, source: 'form' } }),
   )
 
 /** An enquiry staff log from a WhatsApp message or a call. */
 export const createStaffEnquiry = ({ db, user }, input) =>
-  insertOne(db, 'enquiries', ENQUIRY_COLUMNS, { ...input, handled_by: user.id })
+  insertOne(db, {
+    table: 'enquiries',
+    columns: ENQUIRY_COLUMNS,
+    values: { ...input, handled_by: user.id },
+  })
 
 // What one enquiry is about, in words: the class, the car with its company, and what has been answered.
 const ENQUIRY_DETAIL_COLUMNS = `${ENQUIRY_COLUMNS}, car_class:vehicle_classes(name), vehicle:vehicles(registration, make, model, year, operator:operators(business_name)), replies:enquiry_replies(id, body, created_at, author:profiles(full_name))`
@@ -53,11 +57,15 @@ export async function getEnquiry({ db }, id) {
 
 /** Keep the answer; the database queues it to the enquiry's email address in the same step. */
 export async function replyToEnquiry({ db, user }, id, { body }) {
-  await findOne(db, 'enquiries', 'id', id)
-  return insertOne(db, 'enquiry_replies', 'id, body, created_at', {
-    enquiry_id: id,
-    author_id: user.id,
-    body,
+  await findOne(db, { table: 'enquiries', columns: 'id', id })
+  return insertOne(db, {
+    table: 'enquiry_replies',
+    columns: 'id, body, created_at',
+    values: {
+      enquiry_id: id,
+      author_id: user.id,
+      body,
+    },
   })
 }
 
@@ -74,7 +82,7 @@ export function listEnquiries({ db }, { status, limit, cursor }) {
 
 /** An enquiry that exists and has not been turned into a booking yet. */
 export async function findOpenEnquiry(db, id) {
-  const enquiry = await findOne(db, 'enquiries', 'id, converted_booking_id', id)
+  const enquiry = await findOne(db, { table: 'enquiries', columns: 'id, converted_booking_id', id })
   if (enquiry.converted_booking_id) {
     throw new AppError('CONFLICT', { message: 'That enquiry already became a booking.' })
   }
@@ -82,15 +90,24 @@ export async function findOpenEnquiry(db, id) {
 }
 
 export const markEnquiryConverted = (db, id, { bookingId, customerId, staffId }) =>
-  updateOne(db, 'enquiries', 'id, converted_booking_id', id, {
-    converted_booking_id: bookingId,
-    customer_id: customerId,
-    handled_by: staffId,
+  updateOne(db, {
+    table: 'enquiries',
+    columns: 'id, converted_booking_id',
+    id,
+    values: {
+      converted_booking_id: bookingId,
+      customer_id: customerId,
+      handled_by: staffId,
+    },
   })
 
 async function connectBooking({ db, user }, id, bookingId) {
   await findOpenEnquiry(db, id)
-  const booking = await findOne(db, 'bookings', 'id, customer_id', bookingId)
+  const booking = await findOne(db, {
+    table: 'bookings',
+    columns: 'id, customer_id',
+    id: bookingId,
+  })
   return markEnquiryConverted(db, id, {
     bookingId,
     customerId: booking.customer_id,
@@ -100,9 +117,14 @@ async function connectBooking({ db, user }, id, bookingId) {
 
 async function setClosed({ db, user }, id, isClosed) {
   await findOpenEnquiry(db, id)
-  return updateOne(db, 'enquiries', 'id', id, {
-    closed_at: isClosed ? new Date().toISOString() : null,
-    handled_by: user.id,
+  return updateOne(db, {
+    table: 'enquiries',
+    columns: 'id',
+    id,
+    values: {
+      closed_at: isClosed ? new Date().toISOString() : null,
+      handled_by: user.id,
+    },
   })
 }
 

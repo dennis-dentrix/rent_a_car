@@ -25,7 +25,7 @@ function makeSafe(font) {
   return (text) => [...String(text).replace(/\s+/g, ' ')].map(substitute).join('')
 }
 
-function wrap(text, font, size, maxWidth) {
+function wrap(text, font, { size, maxWidth }) {
   const lines = []
   let line = ''
   for (const word of text.split(' ')) {
@@ -39,7 +39,7 @@ function wrap(text, font, size, maxWidth) {
   return [...lines, line]
 }
 
-export const INK = rgb(0.1, 0.1, 0.1)
+const INK = rgb(0.1, 0.1, 0.1)
 export const GREY = rgb(0.4, 0.4, 0.4)
 
 // A cursor over the pages: writes downward and starts a new page when the next block will not fit.
@@ -71,7 +71,7 @@ export function space(writer, height) {
 
 export function paragraph(writer, text, { size = 10, bold = false, after = 6, color = INK } = {}) {
   const font = bold ? writer.fonts.bold : writer.fonts.regular
-  const lines = wrap(writer.safe(text), font, size, TEXT_WIDTH)
+  const lines = wrap(writer.safe(text), font, { size, maxWidth: TEXT_WIDTH })
   ensure(writer, lines.length * size * 1.35)
   for (const line of lines) {
     writer.y -= size * 1.35
@@ -92,7 +92,7 @@ export function row(writer, label, value) {
     font: fonts.regular,
     color: GREY,
   })
-  wrap(safe(value), fonts.bold, 10, TEXT_WIDTH - 130).forEach((line, index) => {
+  wrap(safe(value), fonts.bold, { size: 10, maxWidth: TEXT_WIDTH - 130 }).forEach((line, index) => {
     if (index > 0) writer.y -= 13
     page.drawText(line, {
       x: PAGE.margin + 130,
@@ -110,7 +110,7 @@ export const embedPicture = (doc, bytes, key) =>
   key.endsWith('.png') ? doc.embedPng(bytes) : doc.embedJpg(bytes)
 
 /** A picture at the cursor, shrunk to fit the box and never enlarged. */
-export function picture(writer, image, maxWidth, maxHeight) {
+export function picture(writer, image, { maxWidth, maxHeight }) {
   const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1)
   const [width, height] = [image.width * scale, image.height * scale]
   ensure(writer, height + 8)

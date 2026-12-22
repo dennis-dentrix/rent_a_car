@@ -1,7 +1,7 @@
 import { vehicleFilterFields } from '@fika/shared'
 
 /** The cars of one car type. */
-export const carsOfType = (cars, slug) => cars.filter((car) => car.class?.slug === slug)
+const carsOfType = (cars, slug) => cars.filter((car) => car.class?.slug === slug)
 
 /**
  * Car types with a picture: one with no photo of its own borrows the cover of the newest real car of that type, so

@@ -26,11 +26,11 @@ export async function inviteStaff({ db }, { email, full_name, role }) {
     await db.from('profiles').select('id').eq('email', email.toLowerCase()).maybeSingle(),
   )
   const id = existing?.id ?? (await inviteByEmail(email, { full_name }))
-  return updateOne(db, 'profiles', STAFF_COLUMNS, id, { role })
+  return updateOne(db, { table: 'profiles', columns: STAFF_COLUMNS, id, values: { role } })
 }
 
 async function findMember(db, id) {
-  const member = await findOne(db, 'profiles', 'id, email, full_name, role', id)
+  const member = await findOne(db, { table: 'profiles', columns: 'id, email, full_name, role', id })
   if (!['staff', 'admin'].includes(member.role)) throw new AppError('NOT_FOUND')
   return member
 }
@@ -52,5 +52,5 @@ export async function updateStaff({ db, user }, id, { role, active }) {
     ...(role && { role }),
     ...(active !== undefined && { deleted_at: active ? null : new Date().toISOString() }),
   }
-  return updateOne(db, 'profiles', STAFF_COLUMNS, id, changes)
+  return updateOne(db, { table: 'profiles', columns: STAFF_COLUMNS, id, values: changes })
 }

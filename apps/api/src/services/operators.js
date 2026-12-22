@@ -16,7 +16,7 @@ export async function registerOperator(db, { business_name: name, phone }) {
   )
 }
 
-export const getOperator = (db, id) => findOne(db, 'operators', DETAIL_COLUMNS, id)
+const getOperator = (db, id) => findOne(db, { table: 'operators', columns: DETAIL_COLUMNS, id })
 
 // A company's agreements are headed with its legal details, so it is not approved without them.
 async function assertDetailsGiven(db, id) {

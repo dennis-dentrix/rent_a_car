@@ -44,7 +44,7 @@ export default async function AgreementPage({ params }) {
         <AgreementSignForm
           action={signAgreementAction.bind(null, id)}
           extra={{ terms_sha256: data.terms_sha256 }}
-          labels={text}
+          labels={text.form}
           name={profile.full_name}
         />
       )}

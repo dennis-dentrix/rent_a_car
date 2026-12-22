@@ -10,7 +10,7 @@ const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60
 export const defaultCurrencyForCountry = (country) =>
   !country || country.toUpperCase() === 'KE' ? 'KES' : 'USD'
 
-export const isDisplayCurrency = (value) => DISPLAY_CURRENCIES.includes(value)
+const isDisplayCurrency = (value) => DISPLAY_CURRENCIES.includes(value)
 
 /** The saved currency from a cookie string, or undefined. */
 export function readCurrencyCookie(cookieText = '') {

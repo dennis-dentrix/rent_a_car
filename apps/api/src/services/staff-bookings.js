@@ -48,7 +48,7 @@ const deliveryDriver = (db, bookingId) =>
 export async function readBooking({ db }, id) {
   const [booking, people, events, delivery] = await Promise.all([
     getBooking({ db }, id),
-    findOne(db, 'bookings', WITH_ID_DETAILS, id),
+    findOne(db, { table: 'bookings', columns: WITH_ID_DETAILS, id }),
     db
       .from('booking_status_events')
       .select('from_status, to_status, note, created_at, actor:profiles(full_name)')

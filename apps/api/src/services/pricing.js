@@ -73,7 +73,7 @@ export function securityDepositKes(totalKes, { cls, settings }) {
  * @param {{ days: number, vehicleChargeKes: number }} context
  * @returns {{ id: string, label: string, amountKes: number } | null}
  */
-export function bestDiscount(discounts, { days, vehicleChargeKes }) {
+function bestDiscount(discounts, { days, vehicleChargeKes }) {
   const saving = (discount) =>
     discount.kind === 'percent'
       ? Math.floor((vehicleChargeKes * discount.value) / 100)

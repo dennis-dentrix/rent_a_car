@@ -19,6 +19,13 @@ export function readClaims(token) {
 export const isExpiring = (claims, now = Date.now(), marginSeconds = 60) =>
   !claims || claims.exp * 1000 - now <= marginSeconds * 1000
 
+/**
+ * True when only the access token has ended. The proxy renews it before every page, so finding one means the sign-in
+ * service could not be reached: the person may well still be signed in.
+ */
+export const isRenewable = ({ claims, refreshToken }, now = Date.now()) =>
+  Boolean(refreshToken) && isExpiring(claims, now, 0)
+
 // How Supabase records a session that began from a link or code in an email.
 const EMAIL_METHODS = ['otp', 'recovery']
 const RESET_WINDOW_MS = 15 * 60 * 1000

@@ -3,7 +3,7 @@ import AuthShell from '@/components/AuthShell'
 import { copy } from '@/copy/en'
 
 export const metadata = {
-  title: { default: `${copy.auth.meta.title} | ${brand.name}`, template: `%s | ${brand.name}` },
+  title: { default: copy.auth.meta.title, template: `%s | ${brand.name}` },
   robots: { index: false, follow: false },
 }
 

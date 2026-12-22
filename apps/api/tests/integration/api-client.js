@@ -35,12 +35,12 @@ export const deliveryHandover = {
 }
 
 // Local seed accounts (supabase/seed.sql). Fake credentials for the local stack only.
-export const TEST_PASSWORD = 'Passw0rd!local'
+const TEST_PASSWORD = 'Passw0rd!local'
 
 let app
 
 /** Load the test environment (.env.test, local stack only, never .env.local) and create the app once. Call from `beforeAll`. */
-export function loadApp() {
+function loadApp() {
   process.loadEnvFile('.env.test')
   assertSafeTarget(process.env.SUPABASE_URL)
   app = createApp()
@@ -84,7 +84,7 @@ export const officeQuote = (overrides = {}) => ({
 // Access tokens for the seeded accounts, filled by loadAccounts().
 export const accounts = {}
 
-export async function loadAccounts() {
+async function loadAccounts() {
   accounts.customer = await signIn('customer@example.test')
   accounts.other = await signIn('customer2@example.test')
   accounts.staff = await signIn('staff@example.test')
@@ -181,7 +181,7 @@ function base32Decode(input) {
 }
 
 /** The 6-digit code an authenticator app would show now (RFC 6238, 30-second steps). */
-export function totpCode(secret, now = Date.now()) {
+function totpCode(secret, now = Date.now()) {
   const counter = Buffer.alloc(8)
   counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000)))
   const hmac = createHmac('sha1', base32Decode(secret)).update(counter).digest()
@@ -312,8 +312,11 @@ export async function uploadInspectionFiles(bookingId, specs) {
 }
 
 /** Call the API as a customer (the first test customer unless another token is given). */
-export const asCustomer = (method, path, body, token = accounts.customer) =>
-  call(method, path, { body, token })
+export const withToken =
+  (token = accounts.customer) =>
+  (method, path, body) =>
+    call(method, path, { body, token })
+export const asCustomer = (method, path, body) => withToken()(method, path, body)
 
 /** Call a route that answers with a file (a PDF). Returns the status, content type, and the bytes. */
 export async function getBinary(path, token) {
@@ -341,7 +344,7 @@ export const start = (token, name = 'API Fleet One') =>
 
 // Only an approved company may write, so the console is tried with one the admin has passed.
 // What a company must say about itself before it can be approved.
-export const LEGAL_DETAILS = {
+const LEGAL_DETAILS = {
   registration_number: 'PVT-TEST123',
   kra_pin: 'P051234567X',
   address: '1 Test Road, Nairobi',
@@ -360,7 +363,8 @@ export async function newOperator(name) {
   await approveCompany(token, id)
   return token
 }
-export const mine = (token, method, path, body) => call(method, `/operator${path}`, { body, token })
+export const mine = (token) => (method, path, body) =>
+  call(method, `/operator${path}`, { body, token })
 export const vehicle = (suffix) => ({
   registration: `API-${suffix}`,
   chassis_number: `API-CHASSIS-${suffix}`,

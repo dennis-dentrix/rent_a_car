@@ -79,13 +79,16 @@ export const trip = {
   agreement: {
     title: 'Rental agreement',
     back: 'Back to your booking',
-    name: 'Your full name',
-    accept: 'I have read this agreement and I accept it.',
-    submit: 'Sign agreement',
-    signing: 'Signing',
     signed: (name) => `Signed by ${name}.`,
     companySigned: (name, when) => `Signed for the company by ${name} on ${when}.`,
-    needTick: 'Tick the box to accept the agreement.',
-    failed: 'The agreement could not be signed. Read it again and retry.',
+    // Handed whole to the form in the browser, so it holds plain text only: a function here breaks the page.
+    form: {
+      name: 'Your full name',
+      accept: 'I have read this agreement and I accept it.',
+      submit: 'Sign agreement',
+      signing: 'Signing',
+      needTick: 'Tick the box to accept the agreement.',
+      failed: 'The agreement could not be signed. Read it again and retry.',
+    },
   },
 }

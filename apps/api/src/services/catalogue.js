@@ -7,7 +7,7 @@ import { convertFromKes, nairobiDate } from '@fika/shared'
  * The daily rates in force on a date, as a Map of class id to rate. One query for any number of classes;
  * the database allows only one rate per class and day, so each class has at most one row.
  */
-export async function ratesOn(db, classIds, date) {
+async function ratesOn(db, classIds, date) {
   const day = nairobiDate(date)
   const rows = unwrap(
     await db
@@ -53,7 +53,7 @@ export async function listDisplayRates(db) {
   )
 }
 
-export async function availableCount(db, classId, startAt, endAt) {
+export async function availableCount(db, { classId, startAt, endAt }) {
   return unwrap(
     await db.rpc('available_vehicle_count', {
       p_class_id: classId,
@@ -115,7 +115,7 @@ export async function listClasses(db, { from, to, currency, service }) {
 
 /** A public vehicle class by id, or a NOT_FOUND error. */
 export async function findPublicClass(db, id) {
-  const cls = await findOne(db, 'vehicle_classes', '*', id)
+  const cls = await findOne(db, { table: 'vehicle_classes', columns: '*', id })
   if (!cls.is_public) throw new AppError('NOT_FOUND')
   return cls
 }

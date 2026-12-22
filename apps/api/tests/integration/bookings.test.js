@@ -112,6 +112,13 @@ describe('POST /bookings validation', () => {
     expect(status).toBe(400)
   })
 
+  it('leaves the profile as it was when the booking is refused', async () => {
+    const customer = { ...CUSTOMER, full_name: 'Someone Else' }
+    expect((await createBooking({ quote_id: IDS.UNKNOWN, customer })).status).toBe(404)
+    const { body } = await get('/me', { token: accounts.customer })
+    expect(body.data.full_name).not.toBe('Someone Else')
+  })
+
   it('refuses billing to a company the customer does not belong to', async () => {
     const customer = { ...CUSTOMER, company_id: IDS.UNKNOWN }
     const { status } = await bookNewQuote(customer)

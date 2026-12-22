@@ -20,12 +20,17 @@ import { findOne } from './records.js'
 const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 // The caller may see this report: Row Level Security shows a company its own, a renter their own, staff any.
-const assertVisible = (db, recordId) => findOne(db, 'handover_records', 'id', recordId)
+const assertVisible = (db, recordId) =>
+  findOne(db, { table: 'handover_records', columns: 'id', id: recordId })
 
 // The company side belongs to the company that runs the booking. Seeing a report is not enough: someone who runs one
 // company also sees the reports on cars they rented from another.
 export async function assertRunBy({ db, operatorId }, recordId) {
-  const report = await findOne(db, 'handover_records', 'booking:bookings(operator_id)', recordId)
+  const report = await findOne(db, {
+    table: 'handover_records',
+    columns: 'booking:bookings(operator_id)',
+    id: recordId,
+  })
   if (report.booking?.operator_id !== operatorId) throw new AppError('NOT_FOUND')
 }
 
@@ -73,13 +78,12 @@ export async function getReport({ db }, recordId) {
 
 /** A ten-minute link to the sealed PDF. */
 export async function getSealedPdfUrl({ db }, recordId) {
-  const sealed = await findOne(
-    db,
-    'inspection_reports',
-    'storage_path',
-    recordId,
-    'handover_record_id',
-  )
+  const sealed = await findOne(db, {
+    table: 'inspection_reports',
+    columns: 'storage_path',
+    id: recordId,
+    idColumn: 'handover_record_id',
+  })
   return createDownloadUrl(sealed.storage_path, 'application/pdf')
 }
 
@@ -135,7 +139,7 @@ const save = async (auth, signing) => {
 }
 
 /** The rental company signs. The router has already checked the caller is its person. */
-export async function signAsCompany(auth, recordId, input, evidence) {
+export async function signAsCompany(auth, recordId, { input, evidence }) {
   await assertRunBy(auth, recordId)
   const signing = { recordId, party: 'operator', signerId: auth.user.id, method: 'on_device' }
   return save(auth, { ...signing, input, evidence })
@@ -148,7 +152,7 @@ async function renterOf(admin, recordId) {
 }
 
 /** The renter signs from their own account. Only the person who booked can. */
-export async function signAsRenter(auth, recordId, input, evidence) {
+export async function signAsRenter(auth, recordId, { input, evidence }) {
   await assertVisible(auth.db, recordId)
   const renter = await withServiceRole('sign_inspection', (admin) => renterOf(admin, recordId))
   if (renter.id !== auth.user.id) throw new AppError('NOT_FOUND')
@@ -248,7 +252,7 @@ const spendCode = (recordId) =>
   withServiceRole('sign_inspection', (admin) => dropCode(admin, recordId))
 
 /** The renter signs on the company's screen, proving who they are with the emailed code. */
-export async function signWithCode(auth, recordId, { code, ...input }, evidence) {
+export async function signWithCode(auth, recordId, { input: { code, ...input }, evidence }) {
   await assertRunBy(auth, recordId)
   const renter = await withServiceRole('sign_inspection', async (admin) => {
     await useCode(admin, recordId, code)

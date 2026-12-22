@@ -11,7 +11,10 @@ import { useWho } from '@/lib/use-who'
 export default function SiteRail() {
   const { who } = useWho()
   return (
-    <aside className="fixed inset-y-0 left-0 z-header hidden w-rail flex-col items-center gap-4 overflow-y-auto border-r border-separator bg-surface py-4 lg:flex">
+    <aside
+      aria-label={copy.nav.main}
+      className="fixed inset-y-0 left-0 z-header hidden w-rail flex-col items-center gap-4 overflow-y-auto border-r border-separator bg-surface py-4 lg:flex"
+    >
       <Link href="/" aria-label={copy.nav.home} className="inline-flex min-h-touch items-center">
         <Logo variant="mark" size={36} />
       </Link>

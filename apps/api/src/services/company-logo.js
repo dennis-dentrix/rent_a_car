@@ -20,9 +20,18 @@ export async function createLogoUpload(
 
 // Saves the new path (or none), then deletes the file it replaced, so a failed save never loses the working logo.
 async function replaceLogo(db, operatorId, nextPath) {
-  const { logo_path: oldPath } = await findOne(db, 'operators', 'id, logo_path', operatorId)
-  const company = await updateOne(db, 'operators', COMPANY_COLUMNS, operatorId, {
-    logo_path: nextPath,
+  const { logo_path: oldPath } = await findOne(db, {
+    table: 'operators',
+    columns: 'id, logo_path',
+    id: operatorId,
+  })
+  const company = await updateOne(db, {
+    table: 'operators',
+    columns: COMPANY_COLUMNS,
+    id: operatorId,
+    values: {
+      logo_path: nextPath,
+    },
   })
   if (oldPath) await removeStoredFiles([oldPath])
   return company

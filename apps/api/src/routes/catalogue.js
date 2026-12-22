@@ -144,7 +144,11 @@ catalogueRouter.get(
   '/availability',
   handle(async (req) => {
     const { class_id, start_at, end_at } = availabilityQuerySchema.parse(req.query)
-    const count = await availableCount(createAnonClient(), class_id, start_at, end_at)
+    const count = await availableCount(createAnonClient(), {
+      classId: class_id,
+      startAt: start_at,
+      endAt: end_at,
+    })
     return { data: { available: count > 0, available_count: count } }
   }),
 )

@@ -64,7 +64,7 @@ async function loadInputs(db, input) {
 /** The exchange rate fixed on the quote. KES quotes use a rate of 1 and no rate date. */
 const fixedRate = (fx) => ({ rateToKes: fx?.rateToKes ?? 1, rateDate: fx?.rateDate ?? null })
 
-function toQuoteRow(input, data, quote, expiresAt) {
+function toQuoteRow({ input, data, quote }, expiresAt) {
   const { rateToKes, rateDate } = fixedRate(data.fx)
   return {
     class_id: data.cls.id,
@@ -92,7 +92,7 @@ function toQuoteRow(input, data, quote, expiresAt) {
   }
 }
 
-function toQuoteResponse(row, input, data, quote) {
+function toQuoteResponse(row, { input, data, quote }) {
   const { rateToKes, rateDate } = fixedRate(data.fx)
   return {
     id: row.id,
@@ -116,16 +116,16 @@ function toQuoteResponse(row, input, data, quote) {
   }
 }
 
-async function storeQuote(db, input, data, quote, now) {
-  const expiresAt = new Date(now.getTime() + data.settings.quote_expiry_minutes * 60_000)
+async function storeQuote(db, parts, now) {
+  const expiresAt = new Date(now.getTime() + parts.data.settings.quote_expiry_minutes * 60_000)
   const row = unwrap(
     await db
       .from('quotes')
-      .insert(toQuoteRow(input, data, quote, expiresAt))
+      .insert(toQuoteRow(parts, expiresAt))
       .select('id, expires_at, display_total')
       .single(),
   )
-  return toQuoteResponse(row, input, data, quote)
+  return toQuoteResponse(row, parts)
 }
 
 /** Create and store a quote. Price, deposit, and expiry are all calculated on the server. */
@@ -147,6 +147,6 @@ export async function createQuote(input, now = new Date()) {
       vatPercent: data.settings.vat_percent,
       securityRule: { cls: data.cls, settings: data.settings },
     })
-    return storeQuote(db, input, data, quote, now)
+    return storeQuote(db, { input, data, quote }, now)
   })
 }

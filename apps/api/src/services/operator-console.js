@@ -11,11 +11,11 @@ export const COMPANY_COLUMNS =
 
 /** The company's own record, for its Company page. */
 export const getCompany = ({ db }, operatorId) =>
-  findOne(db, 'operators', COMPANY_COLUMNS, operatorId)
+  findOne(db, { table: 'operators', columns: COMPANY_COLUMNS, id: operatorId })
 
 /** The company changes its contact and registration details; status and plan are not columns it may write. */
 export const updateCompany = ({ db }, operatorId, input) =>
-  updateOne(db, 'operators', COMPANY_COLUMNS, operatorId, input)
+  updateOne(db, { table: 'operators', columns: COMPANY_COLUMNS, id: operatorId, values: input })
 
 // Active cars with no daily price: renters cannot book them.
 const vehiclesWithoutRate = (db, operatorId) =>
@@ -52,12 +52,11 @@ const toCompany = ({
 export async function getOperatorOverview({ db }, operatorId, now = new Date()) {
   const today = nairobiDate(now)
   const [company, vehicles, onHire, day, unpriced, setup] = await Promise.all([
-    findOne(
-      db,
-      'operators',
-      'business_name, status, status_reason, registration_number, kra_pin, address, phone',
-      operatorId,
-    ),
+    findOne(db, {
+      table: 'operators',
+      columns: 'business_name, status, status_reason, registration_number, kra_pin, address, phone',
+      id: operatorId,
+    }),
     countRows(db, 'vehicles', (q) => q.eq('operator_id', operatorId).eq('status', 'active')),
     countRows(db, 'bookings', (q) => q.eq('operator_id', operatorId).eq('status', 'active')),
     getToday({ db }, operatorId, today),
@@ -95,7 +94,7 @@ export async function listAirports({ db }, operatorId) {
 }
 
 /** Serve or stop serving one of the platform's airports or airstrips. Only those can be switched. */
-export async function setAirportServed({ db }, operatorId, locationId, isServed) {
+export async function setAirportServed({ db }, { operatorId, locationId, isServed }) {
   const place = unwrap(
     await db
       .from('locations')

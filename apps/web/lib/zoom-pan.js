@@ -1,4 +1,4 @@
-export const MIN_SCALE = 1
+const MIN_SCALE = 1
 export const MAX_SCALE = 5
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value))

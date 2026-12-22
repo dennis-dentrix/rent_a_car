@@ -28,7 +28,12 @@ export async function getMe({ db, user }) {
 /** Change your own name, phone number, or marketing choice. Role and company cannot be changed here. */
 export async function updateMe({ db, user }, input) {
   try {
-    return await updateOne(db, 'profiles', PROFILE_COLUMNS, user.id, input)
+    return await updateOne(db, {
+      table: 'profiles',
+      columns: PROFILE_COLUMNS,
+      id: user.id,
+      values: input,
+    })
   } catch (error) {
     if (error.code === 'CONFLICT') throw fieldError('phone', 'This phone number is already in use.')
     throw error
@@ -44,6 +49,19 @@ export async function createAvatarUpload(
   return { storage_path: key, ...(await createUploadUrl({ key, contentType, sizeBytes })) }
 }
 
+// Saves the new path first, then deletes the file it replaced, so a failed save never loses the old picture.
+async function replaceAvatar({ db, user }, avatarPath) {
+  const before = await findProfile(db, user.id, 'avatar_path')
+  const profile = await updateOne(db, {
+    table: 'profiles',
+    columns: PROFILE_COLUMNS,
+    id: user.id,
+    values: { avatar_path: avatarPath },
+  })
+  if (before?.avatar_path) await removeStoredFiles([before.avatar_path])
+  return profile
+}
+
 /** Makes an uploaded file the person's picture, after checking it is what it claims. The old file is deleted. */
 export async function setAvatar({ db, user }, input) {
   if (!input.storage_path.startsWith(`avatars/${user.id}/`)) {
@@ -54,20 +72,12 @@ export async function setAvatar({ db, user }, input) {
     contentType: input.content_type,
     purpose: 'avatar',
   })
-  const before = await findProfile(db, user.id, 'avatar_path')
-  const profile = await updateOne(db, 'profiles', PROFILE_COLUMNS, user.id, {
-    avatar_path: path,
-  })
-  if (before?.avatar_path) await removeStoredFiles([before.avatar_path])
-  return profile
+  return replaceAvatar({ db, user }, path)
 }
 
 /** Takes the picture away, and deletes its file. */
 export async function removeAvatar({ db, user }) {
-  const before = await findProfile(db, user.id, 'avatar_path')
-  const profile = await updateOne(db, 'profiles', PROFILE_COLUMNS, user.id, { avatar_path: null })
-  if (before?.avatar_path) await removeStoredFiles([before.avatar_path])
-  return profile
+  return replaceAvatar({ db, user }, null)
 }
 
 /** How many chats hold something unseen and, for a rental company, how many requests wait for an answer. */

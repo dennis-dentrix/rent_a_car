@@ -77,7 +77,10 @@ export function mountCompanyInspections(router) {
   router.post(
     '/inspections/:id/sign',
     data((req) =>
-      signAsCompany(req.auth, req.params.id, signInspectionSchema.parse(req.body), evidence(req)),
+      signAsCompany(req.auth, req.params.id, {
+        input: signInspectionSchema.parse(req.body),
+        evidence: evidence(req),
+      }),
     ),
   )
   router.post(
@@ -87,7 +90,10 @@ export function mountCompanyInspections(router) {
   router.post(
     '/inspections/:id/renter-sign',
     data((req) =>
-      signWithCode(req.auth, req.params.id, signWithCodeSchema.parse(req.body), evidence(req)),
+      signWithCode(req.auth, req.params.id, {
+        input: signWithCodeSchema.parse(req.body),
+        evidence: evidence(req),
+      }),
     ),
   )
 }
@@ -104,6 +110,9 @@ mountReading(myInspectionsRouter)
 myInspectionsRouter.post(
   '/inspections/:id/sign',
   data((req) =>
-    signAsRenter(req.auth, req.params.id, signInspectionSchema.parse(req.body), evidence(req)),
+    signAsRenter(req.auth, req.params.id, {
+      input: signInspectionSchema.parse(req.body),
+      evidence: evidence(req),
+    }),
   ),
 )

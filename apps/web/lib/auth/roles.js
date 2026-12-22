@@ -1,6 +1,4 @@
-import { STAFF_ROLES, isSecondFactorPaused } from '@fika/shared'
-
-export const isStaffRole = (role) => STAFF_ROLES.includes(role)
+import { isSecondFactorPaused } from '@fika/shared'
 
 /**
  * Whether this person must enter an authenticator code after their password: only someone who has turned it on in

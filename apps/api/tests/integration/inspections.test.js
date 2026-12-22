@@ -16,6 +16,7 @@ import {
 import {
   asCompany,
   asRenter,
+  asRenterAs,
   companyHandover,
   companyPhotos,
   newBookingId,
@@ -180,14 +181,14 @@ describe('a company handover is signed and sealed', () => {
   it('needs at least four photos', async () => {
     const setup = await companyHandover('API Inspect Photos')
     const body = report(setup.bookingId, await companyPhotos(setup, 3))
-    expect(errorOf(await asCompany(setup.operator, 'POST', '/inspections', body))[0]).toBe(400)
+    expect(errorOf(await asCompany(setup.operator)('POST', '/inspections', body))[0]).toBe(400)
   }, 30_000)
 
   it('is sealed once both have signed, and the renter can fetch and check the copy', async () => {
     const { operator, id, sha } = await recorded('API Inspect Sealed')
-    const first = await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    const first = await asCompany(operator)('POST', `/inspections/${id}/sign`, signature(sha))
     expect(first.body.data.sealed).toBeNull()
-    const again = await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    const again = await asCompany(operator)('POST', `/inspections/${id}/sign`, signature(sha))
     expect(errorOf(again)).toEqual([409, 'CONFLICT'])
     const both = await asRenter('POST', `/inspections/${id}/sign`, signature(sha, 'Test Renter'))
     expect(both.body.data.signatures.map((entry) => entry.party)).toEqual(['operator', 'renter'])
@@ -229,7 +230,7 @@ describe('the code emailed to a renter', () => {
         ? Promise.resolve(new Response('{}', { status: 401 }))
         : realFetch(url, options),
     )
-    const send = () => asCompany(operator, 'POST', `/inspections/${id}/renter-code`)
+    const send = () => asCompany(operator)('POST', `/inspections/${id}/renter-code`)
     expect(errorOf(await send())).toEqual([502, 'EMAIL_NOT_SENT'])
     expect(errorOf(await send())).toEqual([502, 'EMAIL_NOT_SENT'])
     vi.restoreAllMocks()
@@ -238,7 +239,7 @@ describe('the code emailed to a renter', () => {
 })
 
 const readReport = async (operator, id) =>
-  (await asCompany(operator, 'GET', `/inspections/${id}`)).body.data
+  (await asCompany(operator)('GET', `/inspections/${id}`)).body.data
 
 // The report again, with a new fuel reading, keeping the photos named.
 const correction = (kept, files = []) => ({
@@ -252,11 +253,11 @@ const correction = (kept, files = []) => ({
 describe('correcting a handover report', () => {
   it('replaces a photo and asks for the signature already given again', async () => {
     const { operator, bookingId, id, sha } = await recorded('API Inspect Correct')
-    await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    await asCompany(operator)('POST', `/inspections/${id}/sign`, signature(sha))
     const [dropped, ...kept] = (await readReport(operator, id)).files
     const [added] = await companyPhotos({ operator, bookingId }, 1)
     const path = `/inspections/${id}`
-    const done = await asCompany(operator, 'PATCH', path, correction(kept, [added]))
+    const done = await asCompany(operator)('PATCH', path, correction(kept, [added]))
     expect(done.status).toBe(200)
     const after = await readReport(operator, id)
     expect(after).toMatchObject({ fuel_level: 'half', signatures: [] })
@@ -269,7 +270,7 @@ describe('correcting a handover report', () => {
     const { operator, id, sha } = await recorded('API Inspect Locked')
     const { files } = await readReport(operator, id)
     const change = (kept, token = operator) =>
-      asCompany(token, 'PATCH', `/inspections/${id}`, correction(kept))
+      asCompany(token)('PATCH', `/inspections/${id}`, correction(kept))
     expect(errorOf(await change(files.slice(1)))).toEqual([400, 'VALIDATION_FAILED'])
     const rival = await signUpCustomer('API Company Other')
     await call('POST', '/me/operator', {
@@ -277,7 +278,7 @@ describe('correcting a handover report', () => {
       token: rival.token,
     })
     expect((await change(files, rival.token)).status).toBe(404)
-    await asCompany(operator, 'POST', `/inspections/${id}/sign`, signature(sha))
+    await asCompany(operator)('POST', `/inspections/${id}/sign`, signature(sha))
     await asRenter('POST', `/inspections/${id}/sign`, signature(sha, 'Test Renter'))
     expect(errorOf(await change(files))).toEqual([409, 'INSPECTION_SIGNED'])
   }, 40_000)
@@ -287,7 +288,7 @@ describe('a handover signature is refused', () => {
   it('refuses a signature on a report that is not the one that was read', async () => {
     const { operator, id } = await recorded('API Inspect Changed')
     const stale = signature('0'.repeat(64))
-    const refused = await asCompany(operator, 'POST', `/inspections/${id}/sign`, stale)
+    const refused = await asCompany(operator)('POST', `/inspections/${id}/sign`, stale)
     expect(errorOf(refused)).toEqual([400, 'VALIDATION_FAILED'])
   }, 30_000)
 
@@ -302,21 +303,23 @@ describe('a handover signature is refused', () => {
       'update bookings set customer_id = (select id from profiles where email = $2) where id = $1',
       [bookingId, rival.email],
     )
-    const forged = await asCompany(rival.token, 'POST', `/inspections/${id}/sign`, signature(sha))
+    const forged = await asCompany(rival.token)('POST', `/inspections/${id}/sign`, signature(sha))
     expect(forged.status).toBe(404)
   }, 30_000)
 
   it('keeps other people out, and sends no code while email is not set up', async () => {
     const { operator, id, sha } = await recorded('API Inspect Private')
-    expect((await asRenter('GET', `/inspections/${id}`, undefined, accounts.other)).status).toBe(
-      404,
+    expect((await asRenterAs(accounts.other)('GET', `/inspections/${id}`)).status).toBe(404)
+    const other = await asRenterAs(accounts.other)(
+      'POST',
+      `/inspections/${id}/sign`,
+      signature(sha),
     )
-    const other = await asRenter('POST', `/inspections/${id}/sign`, signature(sha), accounts.other)
     expect(other.status).toBe(404)
-    const code = await asCompany(operator, 'POST', `/inspections/${id}/renter-code`)
+    const code = await asCompany(operator)('POST', `/inspections/${id}/renter-code`)
     expect(errorOf(code)).toEqual([409, 'CONFLICT'])
     const typed = { ...signature(sha), code: '123456' }
-    const guess = await asCompany(operator, 'POST', `/inspections/${id}/renter-sign`, typed)
+    const guess = await asCompany(operator)('POST', `/inspections/${id}/renter-sign`, typed)
     expect(errorOf(guess)).toEqual([400, 'VALIDATION_FAILED'])
   }, 30_000)
 })

@@ -119,7 +119,7 @@ describe("the platform and a rental company's car", () => {
       await rename(opIds.vehA),
       await attempt(client, 'update vehicles set operator_id = null where id = $1', [opIds.vehA]),
       await attempt(client, 'delete from vehicles where id = $1', [opIds.vehA]),
-      await insertTracker(client, opIds.vehA, 'PLATFORM-1'),
+      await insertTracker(client, { vehicleId: opIds.vehA, deviceId: 'PLATFORM-1' }),
       await block(opIds.vehA),
       await readMileage(opIds.vehA),
     ]

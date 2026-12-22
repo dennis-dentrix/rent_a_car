@@ -25,4 +25,9 @@ export const listCarReviews = (db, vehicleId, { limit, cursor }) =>
   )
 
 export const moderateReview = (db, id, input) =>
-  updateOne(db, 'car_reviews', 'id, rating, comment, is_hidden', id, input)
+  updateOne(db, {
+    table: 'car_reviews',
+    columns: 'id, rating, comment, is_hidden',
+    id,
+    values: input,
+  })

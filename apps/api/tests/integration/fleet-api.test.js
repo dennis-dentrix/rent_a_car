@@ -5,7 +5,10 @@ let counter = 0
 const db = withApi()
 
 /** Call a route as one of the seeded accounts (admin, staff, customer). */
-const as = (who, method, path, { body } = {}) => call(method, path, { body, token: accounts[who] })
+const as =
+  (who) =>
+  (method, path, { body } = {}) =>
+    call(method, path, { body, token: accounts[who] })
 
 const vehicleBody = (overrides = {}) => {
   counter += 1
@@ -21,22 +24,22 @@ const vehicleBody = (overrides = {}) => {
 }
 
 const addVehicle = async (overrides) =>
-  (await as('admin', 'POST', '/admin/vehicles', { body: vehicleBody(overrides) })).body.data
+  (await as('admin')('POST', '/admin/vehicles', { body: vehicleBody(overrides) })).body.data
 
 const addOwner = async (overrides = {}) =>
   (
-    await as('admin', 'POST', '/admin/vehicle-owners', {
+    await as('admin')('POST', '/admin/vehicle-owners', {
       body: { full_name: 'API Owner', phone: '+254711000020', ...overrides },
     })
   ).body.data
 
 const addAgreement = (ownerId, vehicleId, overrides = {}) =>
-  as('admin', 'POST', `/admin/vehicle-owners/${ownerId}/agreements`, {
+  as('admin')('POST', `/admin/vehicle-owners/${ownerId}/agreements`, {
     body: { vehicle_id: vehicleId, commission_percent: 20, starts_on: '2026-01-01', ...overrides },
   })
 
 const staffView = async (vehicleId) =>
-  (await as('staff', 'GET', `/staff/vehicles/${vehicleId}`)).body.data
+  (await as('staff')('GET', `/staff/vehicles/${vehicleId}`)).body.data
 
 describe('access control', () => {
   it('requires a signed-in user', async () => {
@@ -46,13 +49,13 @@ describe('access control', () => {
 
   it('keeps admin routes away from staff and customers', async () => {
     for (const who of ['staff', 'customer']) {
-      const { status } = await as(who, 'GET', '/admin/vehicle-owners')
+      const { status } = await as(who)('GET', '/admin/vehicle-owners')
       expect(status).toBe(403)
     }
   })
 
   it('keeps staff routes away from customers', async () => {
-    const { status } = await as('customer', 'GET', '/staff/vehicles')
+    const { status } = await as('customer')('GET', '/staff/vehicles')
     expect(status).toBe(403)
   })
 })
@@ -66,14 +69,14 @@ describe('vehicles and chassis numbers', () => {
 
   it('rejects a vehicle without a chassis number', async () => {
     const { chassis_number: _omit, ...body } = vehicleBody()
-    const { status } = await as('admin', 'POST', '/admin/vehicles', { body })
+    const { status } = await as('admin')('POST', '/admin/vehicles', { body })
     expect(status).toBe(400)
   })
 
   it('rejects a duplicate chassis number with a conflict', async () => {
     const first = await addVehicle()
     const again = vehicleBody({ chassis_number: first.chassis_number.toLowerCase() })
-    const { status } = await as('admin', 'POST', '/admin/vehicles', {
+    const { status } = await as('admin')('POST', '/admin/vehicles', {
       body: again,
     })
     expect(status).toBe(409)
@@ -82,8 +85,8 @@ describe('vehicles and chassis numbers', () => {
 
 describe('vehicle management', () => {
   it('lets staff list vehicles but not add them', async () => {
-    const list = await as('staff', 'GET', '/staff/vehicles?limit=2')
-    const add = await as('staff', 'POST', '/admin/vehicles', {
+    const list = await as('staff')('GET', '/staff/vehicles?limit=2')
+    const add = await as('staff')('POST', '/admin/vehicles', {
       body: vehicleBody(),
     })
     expect([list.status, list.body.data.length, add.status]).toEqual([200, 2, 403])
@@ -92,17 +95,17 @@ describe('vehicle management', () => {
   it('updates a vehicle and rejects an empty update', async () => {
     const { id } = await addVehicle()
     const path = `/admin/vehicles/${id}`
-    const ok = await as('admin', 'PATCH', path, {
+    const ok = await as('admin')('PATCH', path, {
       id,
       body: { status: 'maintenance' },
     })
-    const empty = await as('admin', 'PATCH', path, { body: {} })
+    const empty = await as('admin')('PATCH', path, { body: {} })
     expect([ok.body.data.status, empty.status]).toEqual(['maintenance', 400])
   })
 
   it('returns not found for an unknown or malformed vehicle id', async () => {
-    const unknown = await as('staff', 'GET', `/staff/vehicles/${IDS.UNKNOWN}`)
-    const malformed = await as('staff', 'GET', '/staff/vehicles/abc')
+    const unknown = await as('staff')('GET', `/staff/vehicles/${IDS.UNKNOWN}`)
+    const malformed = await as('staff')('GET', '/staff/vehicles/abc')
     expect([unknown.status, malformed.status]).toEqual([404, 404])
   })
 })
@@ -111,7 +114,7 @@ describe("a rental company's car", () => {
   it('is named to staff and takes no change from an admin, not even an upload link', async () => {
     const id = await insertPricedCar(db)
     const body = { content_type: 'image/jpeg', size_bytes: 1000 }
-    const link = await as('admin', 'POST', `/admin/vehicles/${id}/photo-uploads`, { body })
+    const link = await as('admin')('POST', `/admin/vehicles/${id}/photo-uploads`, { body })
     expect([(await staffView(id)).company, link.status]).toEqual([expect.any(String), 403])
   })
 })
@@ -121,7 +124,7 @@ describe('private owners and agreements', () => {
     const owner = await addOwner({
       private: { national_id_number: '12345678', payout_method: 'mpesa' },
     })
-    const read = await as('admin', 'GET', `/admin/vehicle-owners/${owner.id}`)
+    const read = await as('admin')('GET', `/admin/vehicle-owners/${owner.id}`)
     expect(read.body.data.private.national_id_number).toBe('12345678')
   })
 
@@ -149,7 +152,7 @@ describe('owner read model', () => {
     const vehicle = await addVehicle()
     const owner = await addOwner()
     await addAgreement(owner.id, vehicle.id)
-    const read = await as('admin', 'GET', `/admin/vehicle-owners/${owner.id}`)
+    const read = await as('admin')('GET', `/admin/vehicle-owners/${owner.id}`)
     expect([read.body.data.vehicles.length, read.body.data.agreements.length]).toEqual([1, 1])
   })
 })
@@ -160,7 +163,7 @@ describe('trackers', () => {
     device_id: device,
   })
   const addTracker = (vehicleId, body = trackerBody()) =>
-    as('admin', 'POST', `/admin/vehicles/${vehicleId}/trackers`, { body })
+    as('admin')('POST', `/admin/vehicles/${vehicleId}/trackers`, { body })
 
   it('records a tracker that staff can see on the vehicle', async () => {
     const { id } = await addVehicle()

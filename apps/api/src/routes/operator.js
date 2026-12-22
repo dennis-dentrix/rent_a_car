@@ -124,12 +124,11 @@ operatorRouter.get(
 operatorRouter.put(
   '/airports/:id',
   data((req) =>
-    setAirportServed(
-      req.auth,
-      req.auth.operatorId,
-      req.params.id,
-      setPlaceServedSchema.parse(req.body).is_served,
-    ),
+    setAirportServed(req.auth, {
+      operatorId: req.auth.operatorId,
+      locationId: req.params.id,
+      isServed: setPlaceServedSchema.parse(req.body).is_served,
+    }),
   ),
 )
 

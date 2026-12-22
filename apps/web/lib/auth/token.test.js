@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isExpiring, isFromRecentEmailLink, readClaims, safeNext } from './token.js'
+import { isExpiring, isFromRecentEmailLink, isRenewable, readClaims, safeNext } from './token.js'
 
 const tokenWith = (claims) =>
   `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`
@@ -28,6 +28,20 @@ describe('isExpiring', () => {
 
   it('is false while the token has time left', () => {
     expect(isExpiring({ exp: now / 1000 + 600 }, now)).toBe(false)
+  })
+})
+
+describe('isRenewable', () => {
+  const now = 1_000_000
+  const ended = { exp: now / 1000 - 5 }
+
+  it('is true for an ended session that still holds its refresh token', () => {
+    expect(isRenewable({ claims: ended, refreshToken: 'r' }, now)).toBe(true)
+  })
+
+  it('is false without a refresh token, and while the access token is in date', () => {
+    expect(isRenewable({ claims: ended }, now)).toBe(false)
+    expect(isRenewable({ claims: { exp: now / 1000 + 600 }, refreshToken: 'r' }, now)).toBe(false)
   })
 })
 

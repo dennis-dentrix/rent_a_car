@@ -18,7 +18,7 @@ const EVIDENCE_COLUMNS = `${SIGNATURE_COLUMNS}, terms_version, terms_sha256, ip_
  * booking is not enough. Throws NOT_FOUND otherwise.
  */
 async function termsFor({ db, user, role }, bookingId) {
-  const booking = await findOne(db, 'bookings', 'customer_id', bookingId)
+  const booking = await findOne(db, { table: 'bookings', columns: 'customer_id', id: bookingId })
   if (!STAFF_ROLES.includes(role) && booking.customer_id !== user.id) {
     throw new AppError('NOT_FOUND')
   }
@@ -116,7 +116,7 @@ function assertSignable(terms, input) {
   }
 }
 
-const recordSignature = (customerId, bookingId, documentId, key, bytes, input, evidence) =>
+const recordSignature = ({ customerId, bookingId, documentId, key, bytes, input, evidence }) =>
   withServiceRole('sign_agreement', async (admin) =>
     unwrap(
       await admin.rpc('sign_agreement', {
@@ -144,7 +144,7 @@ const recordSignature = (customerId, bookingId, documentId, key, bytes, input, e
  * The customer signs. The agreement they were shown must still be the current one (the fingerprint matches), the
  * signed PDF is stored privately, and the signature and its document are saved together as a verified agreement.
  */
-export async function signAgreement(auth, bookingId, input, { ip, userAgent, now = new Date() }) {
+export async function signAgreement(auth, bookingId, { input, ip, userAgent, now = new Date() }) {
   const { user } = auth
   // Only the customer signs: the role is left out, so staff are held to their own bookings too.
   const terms = await termsFor({ db: auth.db, user }, bookingId)
@@ -160,11 +160,14 @@ export async function signAgreement(auth, bookingId, input, { ip, userAgent, now
   const documentId = randomUUID()
   const key = documentKey(user.id, documentId, 'application/pdf')
   const etag = await putObject(key, bytes, 'application/pdf')
-  const signature = await recordSignature(user.id, bookingId, documentId, key, bytes, input, {
-    terms,
-    signedAt: now,
-    ip,
-    userAgent,
+  const signature = await recordSignature({
+    customerId: user.id,
+    bookingId,
+    documentId,
+    key,
+    bytes,
+    input,
+    evidence: { terms, signedAt: now, ip, userAgent },
   })
   await pinDocumentFile(documentId, etag)
   return { signature_id: signature.id, document_id: documentId, signed_at: signature.signed_at }

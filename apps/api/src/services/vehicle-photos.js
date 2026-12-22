@@ -12,7 +12,7 @@ import { findOne } from './records.js'
 
 // A car the caller may change, with its photos. Row Level Security hides anyone else's, which reads as not found.
 async function carWithRoom(db, vehicleId) {
-  const car = await findOne(db, 'vehicles', 'id, photo_paths', vehicleId)
+  const car = await findOne(db, { table: 'vehicles', columns: 'id, photo_paths', id: vehicleId })
   if (car.photo_paths.length >= MAX_VEHICLE_PHOTOS) {
     throw fieldError('photo', `A car can have ${MAX_VEHICLE_PHOTOS} photos. Remove one first.`)
   }

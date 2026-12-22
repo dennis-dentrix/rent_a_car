@@ -3,7 +3,7 @@ import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
 // The code a renter reads from their email to sign on the company's screen: six digits, good for ten minutes and five
 // tries. Only a hash tied to the one report is kept.
 export const CODE_MINUTES = 10
-export const MAX_TRIES = 5
+const MAX_TRIES = 5
 // A new code brings new tries, so one cannot be asked for straight after another.
 const RESEND_SECONDS = 60
 

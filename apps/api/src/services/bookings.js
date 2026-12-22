@@ -60,24 +60,25 @@ const CAR_DETAILS = {
   emergency_phone: 'Enter their phone number.',
 }
 
-// A particular car is confirmed at once or requested from its company; the database applies the age rule and saves
-// the trip details.
-function bookCar(db, userId, input) {
-  const { quote_id: quoteId, customer, destination, pickup_place: pickup } = input
+function assertCarDetails({ customer, destination, pickup_place: pickup }) {
   const missing = Object.keys(CAR_DETAILS).find((name) => !customer[name])
   if (missing) throw fieldError(`customer.${missing}`, CAR_DETAILS[missing])
   if (!destination) throw fieldError('destination', 'Say where you are going.')
   if (!pickup) throw fieldError('pickup_place', 'Say where you are renting from.')
-  return db.rpc('book_car', {
-    p_quote_id: quoteId,
+}
+
+// A particular car is confirmed at once or requested from its company; the database applies the age rule and saves
+// the trip details.
+const bookCar = (db, userId, input) =>
+  db.rpc('book_car', {
+    p_quote_id: input.quote_id,
     p_customer_id: userId,
-    p_date_of_birth: customer.date_of_birth,
-    p_destination: destination,
-    p_pickup_place: pickup,
+    p_date_of_birth: input.customer.date_of_birth,
+    p_destination: input.destination,
+    p_pickup_place: input.pickup_place,
     p_wants_dropoff: input.wants_dropoff ?? false,
     p_wants_pickup: input.wants_pickup ?? false,
   })
-}
 
 // Any car of a class waits for payment or staff, and is held meanwhile.
 const holdForClass = (db, userId, { quote_id: quoteId, customer }) =>
@@ -105,7 +106,6 @@ async function findSentBooking(db, userId, { vehicle_id: vehicleId, start_at: fr
  */
 export async function createBooking({ user }, input) {
   return withServiceRole('create_booking', async (db) => {
-    await prepareCustomer(db, user.id, input.customer)
     const quote = unwrap(
       await db
         .from('quotes')
@@ -113,9 +113,13 @@ export async function createBooking({ user }, input) {
         .eq('id', input.quote_id)
         .maybeSingle(),
     )
-    const book = quote?.vehicle_id ? bookCar : holdForClass
+    if (!quote) throw new AppError('NOT_FOUND')
+    // Checked before anything is saved: a request that cannot become a booking leaves the profile as it was.
+    if (quote.vehicle_id) assertCarDetails(input)
+    await prepareCustomer(db, user.id, input.customer)
+    const book = quote.vehicle_id ? bookCar : holdForClass
     const result = await book(db, user.id, input)
-    const sent = result.error && quote?.vehicle_id && (await findSentBooking(db, user.id, quote))
+    const sent = result.error && quote.vehicle_id && (await findSentBooking(db, user.id, quote))
     return toSummary(sent || unwrap(result))
   })
 }
@@ -167,19 +171,31 @@ export async function markBookingSeen({ db }, id) {
   return { id }
 }
 
-const related = (db, table, columns, bookingId) =>
+const related = (db, { table, columns, bookingId }) =>
   db.from(table).select(columns).eq('booking_id', bookingId).order('created_at')
 
 /** One booking with its timeline, documents (type and status only), delivery, and payments. */
 export async function getBooking({ db }, id) {
   if (!z.uuid().safeParse(id).success) throw new AppError('NOT_FOUND')
-  const booking = await findOne(db, 'bookings', DETAIL_COLUMNS, id)
+  const booking = await findOne(db, { table: 'bookings', columns: DETAIL_COLUMNS, id })
   const [journey, documents, payments, deliveries, reviews] = await Promise.all([
     getJourney({ db }, id),
-    related(db, 'documents', 'id, type, status, rejection_reason, file_confirmed_at', id),
-    related(db, 'payments', 'kind, method, amount_kes, status, paid_at', id),
-    related(db, 'deliveries', 'address, window_start, window_end, status', id),
-    related(db, 'car_reviews', 'rating, comment, created_at', id),
+    related(db, {
+      table: 'documents',
+      columns: 'id, type, status, rejection_reason, file_confirmed_at',
+      bookingId: id,
+    }),
+    related(db, {
+      table: 'payments',
+      columns: 'kind, method, amount_kes, status, paid_at',
+      bookingId: id,
+    }),
+    related(db, {
+      table: 'deliveries',
+      columns: 'address, window_start, window_end, status',
+      bookingId: id,
+    }),
+    related(db, { table: 'car_reviews', columns: 'rating, comment, created_at', bookingId: id }),
   ])
   return {
     ...toSummary(booking),
@@ -217,7 +233,7 @@ const TRIP_PARTIES =
 export async function getTrip(auth, id) {
   const booking = await getBooking(auth, id)
   const { vehicle, operator } = await withServiceRole('read_trip_parties', (admin) =>
-    findOne(admin, 'bookings', TRIP_PARTIES, id),
+    findOne(admin, { table: 'bookings', columns: TRIP_PARTIES, id }),
   )
   const isAgreed = AGREED.includes(booking.status)
   return {

@@ -51,7 +51,7 @@ async function carOffer(db, { vehicle_id, with_chauffeur, start_at, end_at }) {
   const car = await findListedCar(db, vehicle_id)
   const included = chauffeurExtras(car, with_chauffeur)
   const [cls, discounts, isBooked] = await Promise.all([
-    findOne(db, 'vehicle_classes', '*', car.class_id),
+    findOne(db, { table: 'vehicle_classes', columns: '*', id: car.class_id }),
     loadDiscounts(db, car.class_id, nairobiDate(start_at)),
     db
       .rpc('vehicle_is_booked', { p_vehicle_id: car.id, p_start: start_at, p_end: end_at })
@@ -72,7 +72,7 @@ async function classOffer(db, { class_id, start_at, end_at }) {
   if (!rate) throw new AppError('NOT_FOUND', { message: 'No rate is set for those dates.' })
   const [discounts, count] = await Promise.all([
     loadDiscounts(db, cls.id, nairobiDate(start_at)),
-    availableCount(db, cls.id, start_at, end_at),
+    availableCount(db, { classId: cls.id, startAt: start_at, endAt: end_at }),
   ])
   return { cls, dailyRateKes: rate.price_kes, included: [], discounts, isAvailable: count > 0 }
 }

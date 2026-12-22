@@ -14,6 +14,7 @@
     "dev:api": "npm run dev -w @fika/api",
     "dev:api:local": "npm run dev:local -w @fika/api",
     "dev:web": "npm run dev -w @fika/web",
+    "clean": "rm -rf apps/web/.next apps/web/.open-next apps/web/.wrangler apps/api/.wrangler test-results",
     "lint": "eslint .",
     "format": "prettier --check .",
     "dup": "jscpd",

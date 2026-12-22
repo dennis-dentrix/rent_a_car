@@ -35,7 +35,7 @@ export function assertSafeTarget(url) {
   )
 }
 
-export async function connect() {
+async function connect() {
   assertSafeTarget(connectionString)
   const client = new pg.Client({ connectionString })
   await client.connect()
@@ -78,7 +78,7 @@ const users = [
 ]
 
 /** Seed the baseline rows every test starts from: people, fleet, two bookings, a payment and a document. */
-export async function seed(client) {
+async function seed(client) {
   await seedPeople(client)
   await seedFleet(client)
   await seedBookingsAndRecords(client)
@@ -159,7 +159,7 @@ export function bookingInsert({
 export const insertBooking = (client, booking) => client.query(...bookingInsert(booking))
 
 /** Move a booking through the `transition_booking` function. */
-export const transition = (client, bookingId, toStatus, actor, note = null) =>
+export const transition = (client, { bookingId, toStatus, actor, note = null }) =>
   client.query('select transition_booking($1, $2, $3, $4)', [bookingId, toStatus, actor, note])
 
 /** Request a refund of `ids.paymentA` as `requestedBy`; returns the `attempt` result with the new id. */
@@ -186,7 +186,7 @@ export const insertOwner = async (client, name = 'Owner One', phone = '+25471100
   ).rows[0].id
 
 /** An agreement between an owner and a vehicle; returns the `attempt` result. */
-export const insertAgreement = (client, ownerId, vehicleId, start = '2026-01-01', end = null) =>
+export const insertAgreement = (client, { ownerId, vehicleId, start = '2026-01-01', end = null }) =>
   attempt(
     client,
     'insert into ownership_agreements (owner_id, vehicle_id, commission_percent, starts_on, ends_on) values ($1, $2, 20, $3, $4)',
@@ -194,7 +194,7 @@ export const insertAgreement = (client, ownerId, vehicleId, start = '2026-01-01'
   )
 
 /** A tracker on a vehicle; returns the `attempt` result. */
-export const insertTracker = (client, vehicleId, deviceId, status = 'active') =>
+export const insertTracker = (client, { vehicleId, deviceId, status = 'active' }) =>
   attempt(
     client,
     "insert into vehicle_trackers (vehicle_id, provider, device_id, status) values ($1, 'Test Telematics', $2, $3)",
@@ -247,7 +247,7 @@ export async function insertOwnerWithPrivateDetails(client) {
  * Clear what API tests leave behind. They run through the API on separate connections, so their
  * rows cannot be rolled back. Seed data is untouched; test-made fleet rows are recognised by prefix.
  */
-export async function resetTestData(client) {
+async function resetTestData(client) {
   await client.query(
     'truncate bookings, booking_status_events, quotes, notifications, enquiries cascade',
   )

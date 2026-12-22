@@ -11,10 +11,10 @@ const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|\+00:00)$/
 /** The order of every list, unless one says otherwise: newest first. `value` checks what a cursor carries. */
 export const NEWEST = { column: 'created_at', ascending: false, value: z.string().regex(TIMESTAMP) }
 
-export const encodeCursor = (row, { column } = NEWEST) =>
+const encodeCursor = (row, { column } = NEWEST) =>
   Buffer.from(JSON.stringify({ t: row[column], id: row.id })).toString('base64url')
 
-export function decodeCursor(cursor, { value } = NEWEST) {
+function decodeCursor(cursor, { value } = NEWEST) {
   try {
     const { t, id } = JSON.parse(Buffer.from(cursor, 'base64url').toString())
     return { value: value.parse(t), id: z.uuid().parse(id) }
@@ -27,7 +27,7 @@ export function decodeCursor(cursor, { value } = NEWEST) {
  * Turn `limit + 1` fetched rows (in order) into a page and the cursor for the next one.
  * Fetching one extra row is how we know whether a next page exists.
  */
-export function toPage(rows, limit, order = NEWEST) {
+function toPage(rows, limit, order = NEWEST) {
   const page = rows.slice(0, limit)
   const next = rows.length > limit ? encodeCursor(page[page.length - 1], order) : null
   return { data: page, meta: { next_cursor: next } }

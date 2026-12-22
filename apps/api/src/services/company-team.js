@@ -18,7 +18,7 @@ const asService = (work) =>
   withServiceRole('company_team', async (admin) => unwrap(await work(admin)))
 
 const companyOf = ({ db, operatorId }) =>
-  findOne(db, 'operators', 'business_name, status', operatorId)
+  findOne(db, { table: 'operators', columns: 'business_name, status', id: operatorId })
 
 async function linkMember(ownerId, userId) {
   try {

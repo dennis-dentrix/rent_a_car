@@ -37,9 +37,11 @@ function Deposit({ kes }) {
   if (!kes) return null
   return (
     <div className="rounded-card bg-bg-grouped px-3 py-2">
-      <Line label={text.securityDeposit}>
-        <Price kes={kes} className="align-baseline" />
-      </Line>
+      <dl>
+        <Line label={text.securityDeposit}>
+          <Price kes={kes} className="align-baseline" />
+        </Line>
+      </dl>
       <p className="text-footnote text-label-2">{text.securityDepositNote}</p>
     </div>
   )
@@ -50,19 +52,21 @@ export default function PriceLines({ car, hasChauffeur }) {
   // The website and the API are deployed separately: a price the API does not send yet is left out.
   if (!car.daily_rate_kes) return null
   return (
-    <dl className="flex flex-col gap-3">
-      <Parts car={car} hasChauffeur={hasChauffeur} />
-      <div className="flex items-baseline justify-between gap-3 border-t border-separator pt-3">
-        <dt className="text-headline">{text.totalPrice}</dt>
-        <dd className="text-right">
-          {car.total_kes === undefined ? (
-            <span className="text-callout text-label-3">{text.totalLater}</span>
-          ) : (
-            <Price kes={car.total_kes} className="text-title-2" />
-          )}
-        </dd>
-      </div>
+    <div className="flex flex-col gap-3">
+      <dl className="flex flex-col gap-3">
+        <Parts car={car} hasChauffeur={hasChauffeur} />
+        <div className="flex items-baseline justify-between gap-3 border-t border-separator pt-3">
+          <dt className="text-headline">{text.totalPrice}</dt>
+          <dd className="text-right">
+            {car.total_kes === undefined ? (
+              <span className="text-callout text-label-3">{text.totalLater}</span>
+            ) : (
+              <Price kes={car.total_kes} className="text-title-2" />
+            )}
+          </dd>
+        </div>
+      </dl>
       <Deposit kes={car.security_deposit_kes} />
-    </dl>
+    </div>
   )
 }

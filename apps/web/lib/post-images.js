@@ -16,7 +16,7 @@ async function pixelSize(file) {
   return size
 }
 
-export const checkPostPicture = (file) => checkPicture(file, MAX_BLOG_IMAGE_BYTES)
+const checkPostPicture = (file) => checkPicture(file, MAX_BLOG_IMAGE_BYTES)
 
 /** Resolves to { image } when the picture is saved, or { error: 'type' | 'size' | 'upload' | 'save' }. */
 export async function uploadPostImage({ postId, file, altText, caption }) {

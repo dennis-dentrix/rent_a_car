@@ -17,7 +17,10 @@ async function addPictureFile({ doc, fonts }, file) {
   const image = await embedPicture(doc, file.bytes, file.storage_path)
   const writer = createWriter(doc, fonts)
   paragraph(writer, TITLES[file.type], { size: 14, bold: true, after: 10 })
-  picture(writer, image, PAGE.width - PAGE.margin * 2, PAGE.height - PAGE.margin * 4)
+  picture(writer, image, {
+    maxWidth: PAGE.width - PAGE.margin * 2,
+    maxHeight: PAGE.height - PAGE.margin * 4,
+  })
 }
 
 async function addPdfFile({ doc }, file) {

@@ -17,7 +17,7 @@ import { isScreeningOn, screenPicture } from './screening.js'
 // The private bucket for identity documents and inspection files (Cloudflare R2, which speaks the S3
 // protocol). Files go straight from the browser to the bucket on short-lived signed links; the API never
 // handles the file itself. In local development the same code talks to Supabase Storage.
-export const LINK_SECONDS = 600
+const LINK_SECONDS = 600
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -43,6 +43,9 @@ function s3() {
   })
   return client
 }
+
+const TIMEOUT_MS = 20_000
+const send = (command) => s3().send(command, { abortSignal: AbortSignal.timeout(TIMEOUT_MS) })
 
 // Blog images, profile pictures, and car photos are public (search engines, share previews, and every page that shows a face must
 // fetch them), so everything under these folders lives in the public bucket. Every other file is private. The key
@@ -116,7 +119,7 @@ export async function createDownloadUrl(key, contentType) {
 /** The stored file's size, type, and version tag, or null when nothing has been uploaded under that key. */
 async function describeObject(key) {
   try {
-    const head = await s3().send(new HeadObjectCommand({ Bucket: bucket(key), Key: key }))
+    const head = await send(new HeadObjectCommand({ Bucket: bucket(key), Key: key }))
     return { size: head.ContentLength, contentType: head.ContentType, etag: head.ETag }
   } catch (error) {
     if (error.$metadata?.httpStatusCode === 404) return null
@@ -125,14 +128,14 @@ async function describeObject(key) {
 }
 
 async function readStart(key) {
-  const response = await s3().send(
+  const response = await send(
     new GetObjectCommand({ Bucket: bucket(key), Key: key, Range: `bytes=0-${SNIFF_BYTES - 1}` }),
   )
   return Buffer.from(await response.Body.transformToByteArray())
 }
 
 /** A file that failed a check is removed, so it can never be served. */
-const discard = (key) => s3().send(new DeleteObjectCommand({ Bucket: bucket(key), Key: key }))
+const discard = (key) => send(new DeleteObjectCommand({ Bucket: bucket(key), Key: key }))
 
 const refuse = (message) => new AppError('VALIDATION_FAILED', { message })
 
@@ -197,13 +200,13 @@ export async function describeFile(key) {
 
 /** The whole of a stored file, for putting a picture into a report or attaching one to an email. */
 export async function readFile(key) {
-  const response = await s3().send(new GetObjectCommand({ Bucket: bucket(key), Key: key }))
+  const response = await send(new GetObjectCommand({ Bucket: bucket(key), Key: key }))
   return Buffer.from(await response.Body.transformToByteArray())
 }
 
 /** Store a file the API made itself (the signed agreement), under a key it chose. Returns its version tag. */
 export async function putObject(key, bytes, contentType) {
-  const stored = await s3().send(
+  const stored = await send(
     new PutObjectCommand({
       Bucket: bucket(key),
       Key: key,
@@ -216,12 +219,12 @@ export async function putObject(key, bytes, contentType) {
 }
 
 /** Remove files from the public bucket in one request. A key that is not there is not an error. */
-export async function deletePublicObjects(keys) {
+async function deletePublicObjects(keys) {
   if (keys.length === 0) return
   if (!keys.every(isPublicKey)) {
     throw new Error('deletePublicObjects was given a key outside the public folder.')
   }
-  await s3().send(
+  await send(
     new DeleteObjectsCommand({
       Bucket: bucket(keys[0]),
       Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },

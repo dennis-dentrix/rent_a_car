@@ -33,7 +33,8 @@ export const agreementSignRouter = Router({ mergeParams: true })
 agreementSignRouter.post(
   '/agreement/sign',
   handle(async (req) => ({
-    data: await signAgreement(req.auth, req.params.id, signAgreementSchema.parse(req.body), {
+    data: await signAgreement(req.auth, req.params.id, {
+      input: signAgreementSchema.parse(req.body),
       ip: req.ip,
       userAgent: req.get('user-agent'),
     }),

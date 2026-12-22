@@ -9,6 +9,7 @@ export default function NoSavedCars() {
   return (
     <EmptyState
       icon={Heart}
+      titleAs="h1"
       title={text.savedEmpty}
       message={text.savedEmptyText}
       action={<Button href="/cars">{text.allCars}</Button>}

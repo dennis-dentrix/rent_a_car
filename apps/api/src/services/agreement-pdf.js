@@ -30,7 +30,7 @@ function signatureLine(writer, width) {
 
 // The company's own heading: logo, name, and the details that identify it. A platform car carries the brand.
 function writeLetterhead(writer, { lessor, company }, logo) {
-  if (logo) picture(writer, logo, 160, 56)
+  if (logo) picture(writer, logo, { maxWidth: 160, maxHeight: 56 })
   const color = hexToRgb(brand.accent)
   paragraph(writer, company ? lessor : brand.name, { size: 14, bold: true, after: 2, color })
   const lines = company && [
@@ -81,7 +81,7 @@ function writeClauses(writer, { clauses }) {
 function writeSigned(writer, { name, signedAt, image }) {
   paragraph(writer, `Signed electronically by ${name}`, { bold: true, after: 2 })
   paragraph(writer, `On ${when(signedAt)} (Nairobi time)`, { after: 6 })
-  if (image) picture(writer, image, 180, 60)
+  if (image) picture(writer, image, { maxWidth: 180, maxHeight: 60 })
 }
 
 function writeRenterBlock(writer, signature) {

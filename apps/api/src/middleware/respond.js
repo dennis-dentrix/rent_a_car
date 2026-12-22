@@ -32,6 +32,7 @@ function toAppError(error, context) {
 }
 
 // Express recognises an error handler by its four parameters.
+// eslint-disable-next-line max-params -- Express fixes this signature.
 export const errorHandler = (error, req, res, _next) => {
   // Cloudflare's own id for the request where there is one, so its logs and ours agree.
   const requestId = req.headers['cf-ray'] ?? randomUUID()

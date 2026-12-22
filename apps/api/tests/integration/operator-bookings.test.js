@@ -188,6 +188,14 @@ describe('asking to book a car', () => {
     expect((await answerAs(second, true)).error?.message).toBe('BOOKING_OVERLAP')
   })
 
+  it('takes no payment before the company accepts', async () => {
+    const { rows } = await request()
+    const paid = await as(opIds.userB, "select record_handover_payment($1, 'cash', 1000, null)", [
+      rows[0].id,
+    ])
+    expect(paid.error?.message).toBe('VALIDATION_FAILED')
+  })
+
   it('is declined only with a reason', async () => {
     const id = (await request()).rows[0].id
     expect((await answerAs(id, false)).error?.message).toBe('VALIDATION_FAILED')

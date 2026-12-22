@@ -18,7 +18,7 @@ const OPERATORS = [
   [opIds.opB, 'Operator B', 'operator-b', opIds.userB, opIds.vehB, 'OPB 001B'],
 ]
 
-async function insertOperatorUser(client, userId, name, operatorId) {
+async function insertOperatorUser(client, { userId, name, operatorId }) {
   await client.query('insert into auth.users (id, email) values ($1, $2)', [
     userId,
     `${userId}@example.invalid`,
@@ -41,17 +41,23 @@ export async function seedOperators(client) {
       "insert into operators (id, business_name, slug, status, phone) values ($1, $2, $3, 'approved', '+254700000001')",
       [operatorId, name, slug],
     )
-    await insertOperatorUser(client, userId, name, operatorId)
+    await insertOperatorUser(client, { userId, name, operatorId })
     await client.query(
       'insert into vehicles (id, registration, chassis_number, class_id, operator_id) values ($1, $2, $3, $4, $5)',
       [vehicleId, registration, `CHASSIS-${registration}`, ids.cls, operatorId],
     )
   }
-  await insertBooking(client, booking(opIds.bookingA, 'OA1', ids.custA, opIds.vehA))
-  await insertBooking(client, booking(opIds.bookingB, 'OB1', ids.custB, opIds.vehB))
+  await insertBooking(
+    client,
+    booking(opIds.bookingA, 'OA1', { customer: ids.custA, vehicle: opIds.vehA }),
+  )
+  await insertBooking(
+    client,
+    booking(opIds.bookingB, 'OB1', { customer: ids.custB, vehicle: opIds.vehB }),
+  )
 }
 
-const booking = (id, reference, customer, vehicle) => ({
+const booking = (id, reference, { customer, vehicle }) => ({
   id,
   reference,
   customer,

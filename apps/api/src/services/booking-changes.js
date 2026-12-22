@@ -73,9 +73,13 @@ function quoteInputFor(booking, quote, { start_at, end_at }) {
 
 // A new quote for the booking at the new dates, priced from the rate table as it stands now.
 async function quoteNewDates(db, id, dates) {
-  const booking = await findOne(db, 'bookings', 'id, class_id, start_at, quote_id', id)
+  const booking = await findOne(db, {
+    table: 'bookings',
+    columns: 'id, class_id, start_at, quote_id',
+    id,
+  })
   const original = await withServiceRole('read_booking_quote', (admin) =>
-    findOne(admin, 'quotes', '*', booking.quote_id),
+    findOne(admin, { table: 'quotes', columns: '*', id: booking.quote_id }),
   )
   return createQuote(quoteInputFor(booking, original, dates))
 }

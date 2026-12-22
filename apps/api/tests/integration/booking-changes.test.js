@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   IDS,
   asCustomer,
+  withToken,
   accounts,
   bookNewQuote,
   createCarBooking,
@@ -130,9 +131,9 @@ describe('the reason for cancelling', () => {
 describe('who can cancel', () => {
   it("hides another customer's booking and refuses a second cancellation", async () => {
     const { id } = await bookingOf()
-    expect(
-      (await asCustomer('POST', `/bookings/${id}/cancel`, REASON, accounts.other)).status,
-    ).toBe(404)
+    expect((await withToken(accounts.other)('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(
+      404,
+    )
     await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
     expect((await asCustomer('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(422)
   })
@@ -147,7 +148,7 @@ describe('who can cancel', () => {
 
 describe('changing dates', () => {
   const newDates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-05T08:00:00+03:00' }
-  const change = (id, body = newDates, token) => asCustomer('PATCH', `/bookings/${id}`, body, token)
+  const change = (id, body = newDates, token) => withToken(token)('PATCH', `/bookings/${id}`, body)
 
   it('prices the new dates again from the rate table', async () => {
     const { id } = await bookingOf()
@@ -246,7 +247,7 @@ describe('changing dates: invalid requests', () => {
   it("hides another customer's booking and unknown ids", async () => {
     const { id } = await bookingOf()
     const dates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-04T08:00:00+03:00' }
-    expect((await asCustomer('PATCH', `/bookings/${id}`, dates, accounts.other)).status).toBe(404)
+    expect((await withToken(accounts.other)('PATCH', `/bookings/${id}`, dates)).status).toBe(404)
     expect((await asCustomer('PATCH', `/bookings/${IDS.UNKNOWN}`, dates)).status).toBe(404)
   })
 })

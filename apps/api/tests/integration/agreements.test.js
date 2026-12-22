@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   accounts,
   asCustomer,
+  withToken,
   bookNewQuote,
   changeStatus,
   errorOf,
@@ -25,17 +26,17 @@ const confirmedBooking = async () => {
   return id
 }
 const read = async (id, token = accounts.customer) =>
-  (await asCustomer('GET', `/bookings/${id}/agreement`, undefined, token)).body.data
+  (await withToken(token)('GET', `/bookings/${id}/agreement`)).body.data
 const sign = async (id, overrides = {}, token = accounts.customer) => {
   const { terms_sha256 } = await read(id, token)
   const body = { signed_name: 'Test Customer', accept_terms: true, terms_sha256, ...overrides }
-  return asCustomer('POST', `/bookings/${id}/agreement/sign`, body, token)
+  return withToken(token)('POST', `/bookings/${id}/agreement/sign`, body)
 }
 const staffReview = (id) => staff('PATCH', `/staff/documents/${id}`, { status: 'verified' })
 const companyReview = (operator, bookingId) => (id) =>
-  asCompany(operator, 'PATCH', `/bookings/${bookingId}/documents/${id}`, { status: 'verified' })
+  asCompany(operator)('PATCH', `/bookings/${bookingId}/documents/${id}`, { status: 'verified' })
 const confirmAsCompany = (operator, bookingId) =>
-  asCompany(operator, 'PATCH', `/bookings/${bookingId}/status`, {
+  asCompany(operator)('PATCH', `/bookings/${bookingId}/status`, {
     to_status: 'confirmed',
     note: 'M-PESA ABC123',
   })
@@ -91,7 +92,7 @@ describe('reading the agreement', () => {
 
   it('is not shown to someone who can see the booking but does not own it', async () => {
     const id = (await bookNewQuote()).body.data.id
-    const seen = await asCustomer('GET', `/bookings/${id}/agreement`, undefined, accounts.staff)
+    const seen = await withToken(accounts.staff)('GET', `/bookings/${id}/agreement`)
     expect(seen.status).toBe(404)
   })
 })
@@ -169,7 +170,7 @@ describe('signatures that are refused', () => {
     const again = await sign(id)
     expect([again.status, again.body.error.code]).toEqual([409, 'CONFLICT'])
     const body = { signed_name: 'Other Customer', accept_terms: true, terms_sha256: 'a'.repeat(64) }
-    const other = await asCustomer('POST', `/bookings/${id}/agreement/sign`, body, accounts.other)
+    const other = await withToken(accounts.other)('POST', `/bookings/${id}/agreement/sign`, body)
     expect(other.status).toBe(404)
   })
 
@@ -189,7 +190,7 @@ describe('signatures that are refused', () => {
     const id = await confirmedBooking()
     const { terms_sha256 } = await read(id)
     const body = { signed_name: 'Staff Member', accept_terms: true, terms_sha256 }
-    const attempt = await asCustomer('POST', `/bookings/${id}/agreement/sign`, body, accounts.staff)
+    const attempt = await withToken(accounts.staff)('POST', `/bookings/${id}/agreement/sign`, body)
     expect(attempt.status).toBe(404)
     const direct = await db.query('select has_function_privilege($1, $2, $3) as allowed', [
       'authenticated',
@@ -274,7 +275,7 @@ describe('keeping a signed agreement', () => {
       [bookingId],
     )
     expect(kept.bytes.length).toBe(rows[0].size_bytes)
-    const state = await asCompany(operator, 'GET', `/bookings/${bookingId}/agreement`)
+    const state = await asCompany(operator)('GET', `/bookings/${bookingId}/agreement`)
     expect(state.body.data).toMatchObject({ signed_name: 'Test Customer', has_identity: true })
     const pack = await getBinary(`/operator/bookings/${bookingId}/agreement/pdf`, operator)
     expect(pack.status).toBe(200)
@@ -285,8 +286,8 @@ describe('keeping a signed agreement', () => {
 describe('the company’s signature', () => {
   const OWN = '/company/signature'
   const give = async (operator, overrides = {}) => {
-    const { version } = (await asCompany(operator, 'GET', OWN)).body.data
-    return asCompany(operator, 'POST', OWN, {
+    const { version } = (await asCompany(operator)('GET', OWN)).body.data
+    return asCompany(operator)('POST', OWN, {
       signed_name: 'Company Signer',
       accept_terms: true,
       terms_version: version,
@@ -304,7 +305,7 @@ describe('the company’s signature', () => {
     await verifyIdentity(companyReview(operator, bookingId))
     await sign(bookingId)
     expect((await read(bookingId)).company_signature.signed_name).toBe('Company Signer')
-    const state = await asCompany(operator, 'GET', `/bookings/${bookingId}/agreement`)
+    const state = await asCompany(operator)('GET', `/bookings/${bookingId}/agreement`)
     expect(state.body.data.company_signed_by).toBe('Company Signer')
   }, 40_000)
 })

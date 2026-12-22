@@ -11,25 +11,25 @@ const AREAS = {
   console: { api: '/operator', pages: '/console/fleet' },
 }
 
-const send = (method, { scope, vehicleId }, path, body) =>
+const send = (method, { scope, vehicleId }, { path, body }) =>
   adminSend(method, `${AREAS[scope].api}/vehicles/${encodeURIComponent(vehicleId)}/${path}`, body)
 
-async function change(method, car, path, body) {
-  const result = await send(method, car, path, body)
+async function change(method, car, request) {
+  const result = await send(method, car, request)
   if (!result.error) revalidatePath(`${AREAS[car.scope].pages}/${car.vehicleId}`)
   return result
 }
 
 export async function requestPhotoUploadAction(car, declaration) {
-  return send('POST', car, 'photo-uploads', declaration)
+  return send('POST', car, { path: 'photo-uploads', body: declaration })
 }
 
 export async function addPhotoAction(car, photo) {
-  return change('POST', car, 'photos', photo)
+  return change('POST', car, { path: 'photos', body: photo })
 }
 
 export async function removePhotoAction(car, storagePath) {
-  return change('DELETE', car, 'photos', { storage_path: storagePath })
+  return change('DELETE', car, { path: 'photos', body: { storage_path: storagePath } })
 }
 
 const carUrl = ({ scope, vehicleId }) =>
@@ -69,6 +69,6 @@ export async function addReadingAction(_state, formData) {
   if (!AREAS[car.scope]) return { error: copy.errors.offline, values }
   const note = String(values.note ?? '').trim()
   const body = { km: Number(values.km), ...(note ? { note } : {}) }
-  const result = await change('POST', car, 'odometer', body)
+  const result = await change('POST', car, { path: 'odometer', body })
   return result.error ? { error: result.error, values } : { status: 'saved', at: Date.now() }
 }

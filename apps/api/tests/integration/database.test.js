@@ -58,7 +58,12 @@ describe('booking status', () => {
 
   it('moves status through transition_booking and writes the event', async () => {
     await insertVerifiedDocuments(client)
-    await transition(client, ids.bookingA, 'ready', ids.staff, 'docs ok')
+    await transition(client, {
+      bookingId: ids.bookingA,
+      toStatus: 'ready',
+      actor: ids.staff,
+      note: 'docs ok',
+    })
     const events = await client.query(
       'select from_status, to_status from booking_status_events where booking_id = $1',
       [ids.bookingA],
@@ -78,7 +83,7 @@ describe('booking status', () => {
 
   it('keeps status events append-only', async () => {
     await insertVerifiedDocuments(client)
-    await transition(client, ids.bookingA, 'ready', ids.staff)
+    await transition(client, { bookingId: ids.bookingA, toStatus: 'ready', actor: ids.staff })
     const result = await attempt(client, "update booking_status_events set note = 'x'")
     expect(result.error?.message).toContain('append-only')
   })

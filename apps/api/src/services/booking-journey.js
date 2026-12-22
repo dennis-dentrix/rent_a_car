@@ -3,15 +3,25 @@ import { outcomeFigures } from '../domain/cancellation.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
 
-const forBooking = (db, table, columns, id) => db.from(table).select(columns).eq('booking_id', id)
+const forBooking = (db, { table, columns, id }) =>
+  db.from(table).select(columns).eq('booking_id', id)
 
 /** The journey of a booking the caller may see (Row Level Security decides). A fixed number of queries. */
 export async function getJourney({ db }, id) {
-  const booking = await findOne(db, 'bookings', 'status, handover_type, created_at, no_show_at', id)
+  const booking = await findOne(db, {
+    table: 'bookings',
+    columns: 'status, handover_type, created_at, no_show_at',
+    id,
+  })
   const [events, milestones, signatures] = await Promise.all([
-    forBooking(db, 'booking_status_events', 'to_status, created_at', id).order('created_at'),
-    forBooking(db, 'booking_milestones', 'step, created_at', id),
-    forBooking(db, 'agreement_signatures', 'signed_at', id).is('voided_at', null),
+    forBooking(db, { table: 'booking_status_events', columns: 'to_status, created_at', id }).order(
+      'created_at',
+    ),
+    forBooking(db, { table: 'booking_milestones', columns: 'step, created_at', id }),
+    forBooking(db, { table: 'agreement_signatures', columns: 'signed_at', id }).is(
+      'voided_at',
+      null,
+    ),
   ]).then((results) => results.map(unwrap))
   return {
     ...buildTimeline({ booking, events, milestones, signedAt: signatures[0]?.signed_at }),

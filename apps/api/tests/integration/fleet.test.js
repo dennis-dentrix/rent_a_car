@@ -49,24 +49,27 @@ describe('chassis numbers', () => {
 })
 
 describe('vehicle owners and agreements', () => {
+  const agree = (ownerId, dates) =>
+    insertAgreement(client, { ownerId, vehicleId: ids.veh1, ...dates })
+
   it('sets the vehicle owner when the first agreement is made', async () => {
     const owner = await insertOwner(client)
-    await insertAgreement(client, owner, ids.veh1)
+    await agree(owner)
     const { rows } = await client.query('select owner_id from vehicles where id = $1', [ids.veh1])
     expect(rows[0].owner_id).toBe(owner)
   })
 
   it('rejects an agreement for a vehicle that belongs to another owner', async () => {
-    await insertAgreement(client, await insertOwner(client), ids.veh1)
+    await agree(await insertOwner(client))
     const second = await insertOwner(client, 'Owner Two', '+254711000012')
-    const result = await insertAgreement(client, second, ids.veh1, '2027-06-01')
+    const result = await agree(second, { start: '2027-06-01' })
     expect(result.error?.message).toContain('CONFLICT')
   })
 
   it('rejects overlapping agreements on one vehicle', async () => {
     const owner = await insertOwner(client)
-    await insertAgreement(client, owner, ids.veh1, '2026-01-01', '2026-12-31')
-    const result = await insertAgreement(client, owner, ids.veh1, '2026-06-01')
+    await agree(owner, { start: '2026-01-01', end: '2026-12-31' })
+    const result = await agree(owner, { start: '2026-06-01' })
     expect(result.error?.code).toBe(EXCLUSION_VIOLATION)
   })
 
@@ -132,22 +135,28 @@ describe('owner records write access', () => {
 
 describe('trackers', () => {
   it('allows only one active tracker per vehicle', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
-    expect((await insertTracker(client, ids.veh1, 'IMEI-2')).error?.code).toBe(UNIQUE_VIOLATION)
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-2' })).error?.code,
+    ).toBe(UNIQUE_VIOLATION)
   })
 
   it('allows a new tracker once the old one is removed', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1', 'removed')
-    expect((await insertTracker(client, ids.veh1, 'IMEI-2')).error).toBeNull()
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1', status: 'removed' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-2' })).error,
+    ).toBeNull()
   })
 
   it('rejects the same device on two vehicles', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
-    expect((await insertTracker(client, ids.veh2, 'IMEI-1')).error?.code).toBe(UNIQUE_VIOLATION)
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh2, deviceId: 'IMEI-1' })).error?.code,
+    ).toBe(UNIQUE_VIOLATION)
   })
 
   it('lets staff read trackers but not change them', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
     await actAs(client, ids.staff)
     const read = await attempt(client, "select id from vehicle_trackers where device_id = 'IMEI-1'")
     const write = await attempt(
@@ -242,8 +251,8 @@ describe('deleting a vehicle', () => {
 
   it('erases a car after the retention period, with its trackers, but keeps one with history', async () => {
     const plain = await addCar()
-    await insertTracker(client, plain, 'DELETE-TRACKER')
-    await transition(client, ids.bookingA, 'cancelled', ids.staff)
+    await insertTracker(client, { vehicleId: plain, deviceId: 'DELETE-TRACKER' })
+    await transition(client, { bookingId: ids.bookingA, toStatus: 'cancelled', actor: ids.staff })
     await deleteCar(plain)
     await deleteCar(ids.veh1)
     await Promise.all([plain, ids.veh1].map(expireTrash))

@@ -100,7 +100,7 @@ const isFree = async (db, id, { from, to }) =>
 /** One car renters may see, with its stay when dates are given. A car that is not listed is not found. */
 export async function getPublicVehicle(db, id, stay) {
   if (stay.from) assertStartNotInPast('from', stay.from)
-  const row = await findOne(db, 'public_vehicles', COLUMNS, id)
+  const row = await findOne(db, { table: 'public_vehicles', columns: COLUMNS, id })
   const [car] = await shownCars(db, [row])
   const rules = unwrap(await db.rpc('car_rules', { p_vehicle_id: id }))
   if (!stay.from) return { ...car, rules }

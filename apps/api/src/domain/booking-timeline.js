@@ -16,7 +16,7 @@ const ACTORS = {
 const ENDED = ['cancelled', 'expired', 'declined']
 const handoverStep = (handoverType) => (handoverType === 'delivery' ? 'on_the_way' : 'ready')
 
-export const timelineSteps = (handoverType) => [
+const timelineSteps = (handoverType) => [
   'received',
   'confirmed',
   'agreement_signed',

@@ -6,7 +6,6 @@ import {
   classResponseSchema,
   isAirportType,
   locationListResponseSchema,
-  ratesResponseSchema,
   reviewListResponseSchema,
 } from '@fika/shared'
 import { allPages } from '@/lib/all-pages'
@@ -60,10 +59,6 @@ export const getVehicle = (id, stay = {}) =>
 
 export const getLocations = () =>
   apiGet('/locations', { revalidate: 3600, schema: locationListResponseSchema })
-
-// Display rates for the currency switch. If this fails, only KES is offered.
-export const getRates = () =>
-  apiGet('/exchange-rates', { revalidate: 3600, schema: ratesResponseSchema })
 
 const toOption = (value, label) => ({ value, label })
 

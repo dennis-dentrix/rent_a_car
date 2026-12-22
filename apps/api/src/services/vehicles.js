@@ -20,10 +20,11 @@ export const TRACKER_COLUMNS =
   'id, vehicle_id, provider, model, device_id, sim_number, installed_on, removed_on, status, ' +
   'subscription_expires_on, notes'
 
-export const createVehicle = (db, input) => insertOne(db, 'vehicles', VEHICLE_COLUMNS, input)
+export const createVehicle = (db, input) =>
+  insertOne(db, { table: 'vehicles', columns: VEHICLE_COLUMNS, values: input })
 
 export const updateVehicle = (db, id, input) =>
-  updateOne(db, 'vehicles', VEHICLE_COLUMNS, id, input)
+  updateOne(db, { table: 'vehicles', columns: VEHICLE_COLUMNS, id, values: input })
 
 /** Cars that are not deleted. */
 export const liveVehicles = (query) => query.is('deleted_at', null)
@@ -36,7 +37,9 @@ export async function listVehicles(db, { limit, cursor }) {
 
 /** Refuses the platform a change to a rental company's car. The database refuses it too; this says why. */
 export async function assertPlatformCar(db, id) {
-  const { company } = toCar(await findOne(db, 'vehicles', 'operator:operators(business_name)', id))
+  const { company } = toCar(
+    await findOne(db, { table: 'vehicles', columns: 'operator:operators(business_name)', id }),
+  )
   if (company) {
     throw new AppError('FORBIDDEN', { message: `Only ${company} can change this car.` })
   }
@@ -62,7 +65,7 @@ export const deleteVehicle = async (db, id) => {
 
 export const restoreVehicle = async (db, id) => {
   unwrap(await db.rpc('restore_vehicle', { p_vehicle_id: id }))
-  return findOne(db, 'vehicles', VEHICLE_COLUMNS, id)
+  return findOne(db, { table: 'vehicles', columns: VEHICLE_COLUMNS, id })
 }
 
 /** Erases cars deleted past the retention period, then removes their photos. Returns how many files went. */
@@ -76,9 +79,11 @@ export async function purgeDeletedVehicles() {
 
 /** A vehicle with its owner (when it is a partner vehicle), agreement, and trackers. */
 export async function getVehicle(db, id) {
-  const vehicle = toCar(await findOne(db, 'vehicles', WITH_COMPANY, id))
+  const vehicle = toCar(await findOne(db, { table: 'vehicles', columns: WITH_COMPANY, id }))
   const [owner, agreements, trackers] = await Promise.all([
-    vehicle.owner_id ? findOne(db, 'vehicle_owners', OWNER_SUMMARY, vehicle.owner_id) : null,
+    vehicle.owner_id
+      ? findOne(db, { table: 'vehicle_owners', columns: OWNER_SUMMARY, id: vehicle.owner_id })
+      : null,
     db
       .from('ownership_agreements')
       .select(AGREEMENT_COLUMNS)

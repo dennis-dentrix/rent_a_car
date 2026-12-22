@@ -23,12 +23,12 @@ export const listResource = (auth, { table, columns, scope }, { limit, cursor })
 }
 
 export const getResource = (auth, { table, columns, read }, id) =>
-  read ? read(auth, id) : findOne(auth.db, table, columns, id)
+  read ? read(auth, id) : findOne(auth.db, { table, columns, id })
 
 export async function createResource(auth, { table, columns, prepare }, input) {
   const values = prepare ? await prepare(input, auth) : input
-  return insertOne(auth.db, table, columns, values)
+  return insertOne(auth.db, { table, columns, values })
 }
 
-export const updateResource = (auth, { table, columns }, id, input) =>
-  updateOne(auth.db, table, columns, id, input)
+export const updateResource = (auth, { table, columns }, { id, input }) =>
+  updateOne(auth.db, { table, columns, id, values: input })

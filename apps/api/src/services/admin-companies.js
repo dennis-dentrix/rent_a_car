@@ -56,7 +56,7 @@ function companyParts(db, id) {
 
 /** One company with its figures, team, services, newest cars and bookings, and how its standing changed. */
 export async function getCompanyRecord(db, id) {
-  const company = await findOne(db, 'admin_companies', '*', id)
+  const company = await findOne(db, { table: 'admin_companies', columns: '*', id })
   const parts = companyParts(db, id)
   const values = await Promise.all(Object.values(parts))
   const named = Object.keys(parts).map((key, index) => [key, values[index]])

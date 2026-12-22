@@ -1,12 +1,14 @@
 import { createClient } from '@supabase/supabase-js'
-import { ERROR_CODES } from '@fika/shared'
+import { ERROR_CODES, fetchWithin } from '@fika/shared'
 import { AppError } from './errors.js'
 import { logger } from './logger.js'
 
-const clientWith = (key, extra = {}) =>
+const TIMEOUT_MS = 10_000
+
+const clientWith = (key, headers = {}) =>
   createClient(process.env.SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
-    ...extra,
+    global: { headers, fetch: fetchWithin(TIMEOUT_MS) },
   })
 
 /** Client for public reads. Subject to Row Level Security as a guest. */
@@ -14,9 +16,7 @@ export const createAnonClient = () => clientWith(process.env.SUPABASE_PUBLISHABL
 
 /** Client that acts as the signed-in user. Row Level Security applies to every query. */
 export const createUserClient = (accessToken) =>
-  clientWith(process.env.SUPABASE_PUBLISHABLE_KEY, {
-    global: { headers: { Authorization: `Bearer ${accessToken}` } },
-  })
+  clientWith(process.env.SUPABASE_PUBLISHABLE_KEY, { Authorization: `Bearer ${accessToken}` })
 
 /**
  * Run work with the secret key (the Postgres service_role), which bypasses RLS. Server code only.

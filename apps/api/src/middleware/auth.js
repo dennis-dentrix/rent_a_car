@@ -89,6 +89,7 @@ export const requireRoles = (...roles) => [
 ]
 
 /** `router.param('id', idParam)`: a path id that is not a uuid is a NOT_FOUND. */
+// eslint-disable-next-line max-params -- Express fixes this signature for `router.param`.
 export const idParam = (_req, _res, next, id) => {
   if (!z.uuid().safeParse(id).success) throw new AppError('NOT_FOUND')
   next()

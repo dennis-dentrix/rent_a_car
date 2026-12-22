@@ -103,8 +103,7 @@ adminPostsRouter.patch(
   handle(async (req) => ({
     data: await updateImage(
       req.auth.db,
-      req.params.id,
-      req.params.imageId,
+      { postId: req.params.id, imageId: req.params.imageId },
       updateImageSchema.parse(req.body),
     ),
   })),

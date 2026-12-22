@@ -1,8 +1,8 @@
 // The session lives in two cookies the browser's scripts cannot read. The access token is what the API checks;
 // the refresh token asks Supabase for a new one. `store` is anything with `get`, `set`, and `delete`: the cookies
 // of a server action, or of a request and response in the proxy.
-export const ACCESS_COOKIE = 'rc_access'
-export const REFRESH_COOKIE = 'rc_refresh'
+const ACCESS_COOKIE = 'rc_access'
+const REFRESH_COOKIE = 'rc_refresh'
 // A plain flag the page's scripts may read, only so the header can say "Account" instead of "Sign in" without making
 // every public page depend on who is looking. It holds no token and grants nothing.
 export const SIGNED_IN_HINT = 'rc_in'

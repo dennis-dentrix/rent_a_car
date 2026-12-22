@@ -17,12 +17,10 @@ function mountUpdate(router, route, definition) {
   router.patch(
     `${route}/:id`,
     handle(async (req) => ({
-      data: await updateResource(
-        req.auth,
-        definition,
-        req.params.id,
-        definition.update.parse(req.body),
-      ),
+      data: await updateResource(req.auth, definition, {
+        id: req.params.id,
+        input: definition.update.parse(req.body),
+      }),
     })),
   )
 }

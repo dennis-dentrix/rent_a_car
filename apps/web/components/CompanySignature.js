@@ -30,7 +30,7 @@ export default async function CompanySignature({ token, canSign }) {
           <AgreementSignForm
             action={signCompanyAgreementAction}
             extra={{ terms_version: version }}
-            labels={text}
+            labels={text.form}
           />
         )}
       </div>

@@ -7,7 +7,7 @@ const text = copy.errors.notFound
 
 export default function NotFoundScreen() {
   return (
-    <main className="flex min-h-[50dvh] flex-col items-center justify-center">
+    <div className="flex min-h-[50dvh] flex-col items-center justify-center">
       <EmptyState
         icon={SearchX}
         titleAs="h1"
@@ -15,6 +15,6 @@ export default function NotFoundScreen() {
         message={text.text}
         action={<Button href="/cars">{text.cars}</Button>}
       />
-    </main>
+    </div>
   )
 }

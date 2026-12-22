@@ -38,6 +38,7 @@ export const adminSetup = {
   addedCar: 'Car added. Open it to add photos.',
   more: 'Older entries',
   empty: 'Nothing here yet. Add the first one above.',
+  emptyReadOnly: 'Nothing here yet.',
   switchedOff: 'Switched off',
   hidden: 'Hidden',
   platformClass: `${brand.name} class`,
