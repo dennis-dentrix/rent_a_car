@@ -2,6 +2,7 @@
 export const errors = {
   offline: 'That did not go through. Check your connection and try again.',
   unreachable: 'We could not reach the server. Try again in a moment.',
+  ourFault: 'Something broke on our side, so this was not done. Try again in a minute.',
   banner: 'You are offline. Changes will not save until the connection is back.',
   saving: 'Saving…',
   saved: 'Saved',

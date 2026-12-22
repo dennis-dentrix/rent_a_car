@@ -9,6 +9,8 @@ import { copy } from '@/copy/en'
 import { requireRole } from '@/lib/auth/session'
 import { loadMyBookings } from '@/lib/my-bookings'
 import { withParams } from '@/lib/query'
+import { CalendarCheck, CalendarDays } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.journey.renter
 
@@ -21,7 +23,7 @@ const VIEWS = [
 const base = '/account/bookings'
 
 function Upcoming({ next, upcoming, left, names }) {
-  if (!next) return <p className="text-body text-label-2">{copy.trip.noUpcoming}</p>
+  if (!next) return <EmptyState variant="card" icon={CalendarDays} title={copy.trip.noUpcoming} />
   return (
     <>
       <NextBooking booking={next} typeName={names.get(next.class_id)} left={left} />
@@ -31,7 +33,8 @@ function Upcoming({ next, upcoming, left, names }) {
 }
 
 function Past({ past, names, againPaths, olderCursor }) {
-  if (!past.length) return <p className="text-body text-label-2">{copy.trip.noPast}</p>
+  if (!past.length)
+    return <EmptyState variant="card" icon={CalendarCheck} title={copy.trip.noPast} />
   return (
     <>
       <BookingList title={copy.trip.past} bookings={past} names={names} againPaths={againPaths} />

@@ -16,7 +16,7 @@ export const TRANSITIONS = {
   declined: [],
 }
 
-export const BOOKING_STATUSES = Object.keys(TRANSITIONS)
+const BOOKING_STATUSES = Object.keys(TRANSITIONS)
 
 export const canTransition = (from, to) => TRANSITIONS[from]?.includes(to) ?? false
 

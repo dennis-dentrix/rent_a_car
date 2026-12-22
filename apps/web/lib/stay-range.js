@@ -1,4 +1,4 @@
-import { formatShortDate, formatTime, nairobiDate } from '@carvo/shared'
+import { formatShortDate, formatTime, nairobiDate } from '@fika/shared'
 import { addDays, countDays } from '@/lib/calendar'
 import { DEFAULT_PICKUP_TIME, TIME_VALUES } from '@/lib/stay-times'
 

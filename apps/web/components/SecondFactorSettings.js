@@ -28,9 +28,9 @@ function TurnOff({ onDone }) {
 
 /**
  * Whether signing in asks for a code from an authenticator app. Turning it on shows the picture to scan and asks for the
- * first code; turning it off asks for a code too. For staff and admin it is on, and stays on.
+ * first code; turning it off asks for a code too. It is each person's own choice.
  */
-export default function SecondFactorSettings({ isEnabled, isRequired }) {
+export default function SecondFactorSettings({ isEnabled }) {
   const router = useRouter()
   const [step, setStep] = useState(null)
   const close = () => setStep(null)
@@ -44,7 +44,7 @@ export default function SecondFactorSettings({ isEnabled, isRequired }) {
         <p className="text-headline">{text.title}</p>
         <Badge tone={isEnabled ? 'success' : 'neutral'}>{isEnabled ? text.on : text.off}</Badge>
       </div>
-      <p className="text-callout text-label-2">{isRequired ? text.required : text.hint}</p>
+      <p className="text-callout text-label-2">{text.hint}</p>
       {step === 'on' && <EnrolPanel next="/settings" />}
       {step === 'off' && <TurnOff onDone={finish} />}
       {step ? (
@@ -52,17 +52,15 @@ export default function SecondFactorSettings({ isEnabled, isRequired }) {
           {text.cancel}
         </Button>
       ) : (
-        !isRequired && (
-          <Button
-            type="button"
-            variant="tonal"
-            size="compact"
-            className="self-start"
-            onClick={() => setStep(isEnabled ? 'off' : 'on')}
-          >
-            {isEnabled ? text.turnOff : text.turnOn}
-          </Button>
-        )
+        <Button
+          type="button"
+          variant="tonal"
+          size="compact"
+          className="self-start"
+          onClick={() => setStep(isEnabled ? 'off' : 'on')}
+        >
+          {isEnabled ? text.turnOff : text.turnOn}
+        </Button>
       )}
     </div>
   )

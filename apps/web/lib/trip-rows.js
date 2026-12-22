@@ -1,4 +1,4 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
 import { tripFacts } from '@/lib/trip-facts'
@@ -9,6 +9,12 @@ const DAY_MS = 86_400_000
 
 const length = ({ start_at: from, end_at: to }) =>
   text.length(Math.max(1, Math.ceil((new Date(to) - new Date(from)) / DAY_MS)))
+
+/** The refundable security deposit as a list row, when the booking holds one. For every side. */
+export const depositRows = ({ security_deposit_kes: kes }) =>
+  kes > 0
+    ? [{ id: 'deposit', title: copy.booking.stay.securityDeposit, detail: formatMoney(kes) }]
+    : []
 
 // Money already handed over, as the company recorded it.
 const paidRows = (payments = []) =>
@@ -29,5 +35,6 @@ export const tripRows = (booking) => [
   },
   ...tripFacts(booking),
   { id: 'total', title: labels.total, detail: formatMoney(booking.total_kes) },
+  ...depositRows(booking),
   ...paidRows(booking.payments),
 ]

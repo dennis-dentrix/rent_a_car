@@ -1,15 +1,10 @@
-import { INSPECTION_CHECK_LABELS } from '@carvo/shared'
+import { INSPECTION_CHECK_LABELS } from '@fika/shared'
 
 // Handover inspections: recording one, reading the report, and signing it.
 export const inspections = {
   title: 'Inspections',
-  subtitle: 'The car’s condition at pickup and return, signed by both sides.',
-  empty: 'No inspections yet. Record one from a booking before the car leaves.',
-  back: 'All inspections',
   backAccount: 'Your account',
-  types: { pickup: 'Pickup', return: 'Return' },
   reportTitle: { pickup: 'Pickup inspection', return: 'Return inspection' },
-  columns: { booking: 'Booking', car: 'Car', type: 'Type', recorded: 'Recorded', status: 'Status' },
   status: {
     sealed: 'Signed by both',
     company: 'Needs the company’s signature',
@@ -20,10 +15,15 @@ export const inspections = {
     hint: 'Inspect the car with the renter before it leaves, and again when it returns.',
     none: 'Nothing recorded yet.',
     record: { pickup: 'Record pickup inspection', return: 'Record return inspection' },
+    recorded: { pickup: 'Pickup recorded', return: 'Return recorded' },
     open: 'Open report',
   },
   form: {
-    subtitle: 'Walk round the car with the renter. A saved report cannot be edited.',
+    subtitle:
+      'Walk round the car with the renter. You can edit the report until you have both signed it.',
+    editSubtitle: 'Once you have both signed the report, it cannot be changed.',
+    signAgain: 'Saving removes the signature already given. It has to be given again.',
+    saveChanges: 'Save changes',
     readings: 'Readings',
     mileage: 'Mileage (km)',
     fuel: 'Fuel level',
@@ -47,9 +47,14 @@ export const inspections = {
     },
     problems: {
       photos: (min) => `Add at least ${min} photos.`,
-      unreadable: 'One of those files is not a picture that can be read.',
-      upload: 'A photo did not upload. Check the connection and save again.',
+      broken: (n) =>
+        `${n === 1 ? '1 photo is' : `${n} photos are`} marked in red. Try again or remove, then save.`,
+      save: 'The report did not save. Check the connection and try again.',
     },
+    photoStates: { uploading: 'Uploading', sent: 'Uploaded' },
+    photoProblems: { failed: 'Did not upload', unreadable: 'Not a readable picture' },
+    retryPhoto: 'Try again',
+    retryNamed: (n) => `Upload photo ${n} again`,
   },
   fuel: {
     empty: 'Empty',
@@ -60,6 +65,8 @@ export const inspections = {
   },
   checks: INSPECTION_CHECK_LABELS,
   report: {
+    edit: 'Edit report',
+    editTitle: { pickup: 'Edit pickup report', return: 'Edit return report' },
     readings: 'Readings',
     condition: 'Condition',
     damaged: 'Damage was noted',

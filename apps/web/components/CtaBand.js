@@ -1,4 +1,4 @@
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import ArcBackdrop from '@/components/ArcBackdrop'
 import AskButton from '@/components/AskButton'
 import Button from '@/components/Button'

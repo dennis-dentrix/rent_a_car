@@ -1,4 +1,4 @@
-import { MAX_FILE_BYTES } from '@carvo/shared'
+import { MAX_FILE_BYTES } from '@fika/shared'
 import TellAndRules from '@/components/TellAndRules'
 import { copy } from '@/copy/en'
 

@@ -35,12 +35,12 @@ export const deliveryHandover = {
 }
 
 // Local seed accounts (supabase/seed.sql). Fake credentials for the local stack only.
-export const TEST_PASSWORD = 'Passw0rd!local'
+const TEST_PASSWORD = 'Passw0rd!local'
 
 let app
 
 /** Load the test environment (.env.test, local stack only, never .env.local) and create the app once. Call from `beforeAll`. */
-export function loadApp() {
+function loadApp() {
   process.loadEnvFile('.env.test')
   assertSafeTarget(process.env.SUPABASE_URL)
   app = createApp()
@@ -84,7 +84,7 @@ export const officeQuote = (overrides = {}) => ({
 // Access tokens for the seeded accounts, filled by loadAccounts().
 export const accounts = {}
 
-export async function loadAccounts() {
+async function loadAccounts() {
   accounts.customer = await signIn('customer@example.test')
   accounts.other = await signIn('customer2@example.test')
   accounts.staff = await signIn('staff@example.test')
@@ -109,7 +109,14 @@ export const createBooking = (body, token = accounts.customer) =>
 export const createCarBooking = (quoteId, customer = {}) =>
   createBooking({
     quote_id: quoteId,
-    customer: { ...CUSTOMER, date_of_birth: '1990-05-01', ...customer },
+    customer: {
+      ...CUSTOMER,
+      date_of_birth: '1990-05-01',
+      home_address: 'Kileleshwa, Nairobi',
+      emergency_name: 'Test Relative',
+      emergency_phone: '+254700000009',
+      ...customer,
+    },
     destination: 'Naivasha',
     pickup_place: 'Nairobi',
   })
@@ -174,7 +181,7 @@ function base32Decode(input) {
 }
 
 /** The 6-digit code an authenticator app would show now (RFC 6238, 30-second steps). */
-export function totpCode(secret, now = Date.now()) {
+function totpCode(secret, now = Date.now()) {
   const counter = Buffer.alloc(8)
   counter.writeBigUInt64BE(BigInt(Math.floor(now / 30000)))
   const hmac = createHmac('sha1', base32Decode(secret)).update(counter).digest()
@@ -305,8 +312,11 @@ export async function uploadInspectionFiles(bookingId, specs) {
 }
 
 /** Call the API as a customer (the first test customer unless another token is given). */
-export const asCustomer = (method, path, body, token = accounts.customer) =>
-  call(method, path, { body, token })
+export const withToken =
+  (token = accounts.customer) =>
+  (method, path, body) =>
+    call(method, path, { body, token })
+export const asCustomer = (method, path, body) => withToken()(method, path, body)
 
 /** Call a route that answers with a file (a PDF). Returns the status, content type, and the bytes. */
 export async function getBinary(path, token) {
@@ -327,3 +337,48 @@ export const reviewDocument = (id, review) => staff('PATCH', `/staff/documents/$
 
 /** The status and error code of a response, for asserting a refused request in one line. */
 export const errorOf = ({ status, body }) => [status, body.error?.code]
+
+export const admin = (method, path, body) => call(method, path, { body, token: accounts.admin })
+export const start = (token, name = 'API Fleet One') =>
+  call('POST', '/me/operator', { body: { business_name: name, phone: '+254700000321' }, token })
+
+// Only an approved company may write, so the console is tried with one the admin has passed.
+// What a company must say about itself before it can be approved.
+const LEGAL_DETAILS = {
+  registration_number: 'PVT-TEST123',
+  kra_pin: 'P051234567X',
+  address: '1 Test Road, Nairobi',
+  phone: '+254700000000',
+  email: 'office@example.test',
+}
+
+export async function approveCompany(token, id) {
+  await call('PATCH', '/operator/company', { body: LEGAL_DETAILS, token })
+  return admin('POST', `/admin/operators/${id}/review`, { to: 'approved' })
+}
+
+export async function newOperator(name) {
+  const { token } = await signUpCustomer()
+  const { id } = (await start(token, name)).body.data
+  await approveCompany(token, id)
+  return token
+}
+export const mine = (token) => (method, path, body) =>
+  call(method, `/operator${path}`, { body, token })
+export const vehicle = (suffix) => ({
+  registration: `API-${suffix}`,
+  chassis_number: `API-CHASSIS-${suffix}`,
+  class_id: IDS.SEDAN,
+})
+
+// A car of the seeded rental company, with its own daily price. Test cleanup removes `API-` cars.
+export const SEED_FLEET = 'bbbbbbbb-bbbb-4bbb-8bbb-000000000001'
+export async function insertPricedCar(db, dailyKes = 4000, plate = 'API-CAR1') {
+  const { rows } = await db.query(
+    `insert into vehicles (registration, chassis_number, class_id, operator_id, daily_rate_kes)
+     values ($4, $5, $1, $2, $3) returning id`,
+    [IDS.SEDAN, SEED_FLEET, dailyKes, plate, `API-CHASSIS-${plate}`],
+  )
+  return rows[0].id
+}
+export const quoteCar = (vehicle_id) => postQuote(officeQuote({ class_id: undefined, vehicle_id }))

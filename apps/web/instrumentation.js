@@ -1,4 +1,4 @@
-import { logger } from '@carvo/shared/logger'
+import { logger } from '@fika/shared/logger'
 
 /**
  * Every page or action that fails on the server is written to the logs. `digest` is the reference the error screen

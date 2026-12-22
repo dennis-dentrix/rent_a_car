@@ -6,6 +6,8 @@ import StatusPill from '@/components/StatusPill'
 import PanelList from '@/components/PanelList'
 import { copy } from '@/copy/en'
 import { consoleGet } from '@/lib/console'
+import { areDocumentsAccepted } from '@/lib/hire'
+import { FileText } from '@/components/icons'
 
 const text = copy.hire.documents
 const TONES = { uploaded: 'warning', verified: 'success', rejected: 'error' }
@@ -44,8 +46,13 @@ export default async function RenterDocuments({ bookingId, token }) {
   const { data, error } = await consoleGet(`/operator/bookings/${bookingId}/documents`, token)
   const documents = data ?? []
   return (
-    <Panel title={text.title} hint={text.hint}>
-      <PanelList error={error} isEmpty={documents.length === 0} empty={text.none}>
+    <Panel
+      isCollapsible
+      isDone={areDocumentsAccepted(documents)}
+      title={text.title}
+      hint={text.hint}
+    >
+      <PanelList error={error} isEmpty={documents.length === 0} empty={text.none} icon={FileText}>
         {documents.map((document) => (
           <Document key={document.id} document={document} bookingId={bookingId} />
         ))}

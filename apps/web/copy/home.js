@@ -1,5 +1,7 @@
 // Home page text. Every statement here follows a ruling in docs/CLAUDE.md or the product pack; nothing
 // claims reviews, ratings, or features that are not built.
+import { brand } from '@fika/shared/brand'
+
 export const home = {
   meta: {
     title: 'Car hire in Kenya: car rental by the day, week or month',
@@ -9,7 +11,7 @@ export const home = {
   seoIntro: {
     title: 'Car rental in Kenya from approved companies',
     paragraphs: [
-      'Carvo lists cars from rental companies we have approved. Pick your dates, choose to drive yourself or take a driver, and see the total before you book. No deposit is taken.',
+      `${brand.name} lists cars from rental companies we have approved. Pick your dates, choose to drive yourself or take a driver, and see the total and the refundable security deposit before you book.`,
       'You will find small cars for town, SUVs for rough roads, vans for groups and cars for weddings. Our [car hire guides](/blog) help you choose between them.',
     ],
   },
@@ -44,8 +46,8 @@ export const home = {
         text: 'Some companies offer a driver at a daily price. It is added to your total.',
       },
       {
-        title: 'No deposit',
-        text: 'You pay nothing to book, and nothing is held against the car.',
+        title: 'Refundable security deposit',
+        text: 'You pay nothing to book. At pickup the company also holds a deposit, shown with your price, and returns it after the car is checked.',
       },
     ],
   },
@@ -65,7 +67,7 @@ export const home = {
     rules: {
       title: 'Changes and cancellation',
       items: [
-        'No deposit is taken when you book.',
+        'You pay nothing to book. A refundable security deposit is paid at pickup.',
         'You can cancel from your booking any time before pickup. For new dates, message the company.',
       ],
     },

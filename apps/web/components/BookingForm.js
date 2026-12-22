@@ -17,6 +17,9 @@ const FIELDS = [
   field('full_name', { autoComplete: 'name' }),
   field('phone', { type: 'tel', autoComplete: 'tel' }),
   field('date_of_birth', { type: 'date', autoComplete: 'bday', helper: text.ageHelper }),
+  field('home_address', { autoComplete: 'street-address' }),
+  field('emergency_name', { helper: text.contactHelper }),
+  field('emergency_phone', { type: 'tel' }),
   field('pickup_place'),
   field('destination'),
 ]

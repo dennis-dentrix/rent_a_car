@@ -1,4 +1,4 @@
-import { Loader } from 'lucide-react'
+import { Loader } from '@/components/icons'
 import { cx } from '@/lib/cx'
 
 /** The one sign that something is on its way. */

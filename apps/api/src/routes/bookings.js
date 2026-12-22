@@ -5,7 +5,7 @@ import {
   createBookingSchema,
   createReviewSchema,
   listBookingsQuerySchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { authenticate, idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import {

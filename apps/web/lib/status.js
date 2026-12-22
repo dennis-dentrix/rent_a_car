@@ -8,10 +8,10 @@ import {
   PackageCheck,
   Undo2,
   Ban,
-} from 'lucide-react'
+} from '@/components/icons'
 
 // Each booking status gets a tone and an icon, so it never relies on colour alone. The words come
-// from copy.status. Keys follow BOOKING_STATUSES in @carvo/shared.
+// from copy.status. Keys follow BOOKING_STATUSES in @fika/shared.
 export const STATUS_BADGES = {
   quoted: { tone: 'neutral', icon: FileText },
   pending_payment: { tone: 'warning', icon: Hourglass },

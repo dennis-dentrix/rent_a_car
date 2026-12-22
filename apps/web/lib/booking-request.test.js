@@ -13,6 +13,9 @@ const typed = {
   full_name: 'Test Renter',
   phone: '+254700000001',
   date_of_birth: '1990-05-01',
+  home_address: 'Kileleshwa, Nairobi',
+  emergency_name: 'Test Relative',
+  emergency_phone: '+254700000009',
   destination: 'Naivasha',
   pickup_place: 'Nairobi',
 }

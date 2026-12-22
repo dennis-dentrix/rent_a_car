@@ -17,6 +17,8 @@ const PLACEMENTS = {
   ),
   // The phone's navigation: the full height, from the right.
   menu: 'fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-[min(88vw,22rem)] max-w-none rounded-l-sheet animate-drawer-in',
+  // The whole screen, black, for looking at a picture. The dialog must not scroll: a picture is moved by hand.
+  full: 'fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none rounded-none !overflow-hidden !bg-viewer !text-on-viewer animate-pop-in',
   center: 'm-auto w-[calc(100%-2rem)] max-w-sm rounded-panel animate-pop-in',
 }
 
@@ -41,7 +43,7 @@ export default function Overlay({ isOpen, onClose, label, placement = 'sheet', c
       onClose={onClose}
       onClick={(event) => event.target === ref.current && onClose()}
       className={cx(
-        'bg-surface p-0 text-label shadow-2 backdrop:bg-scrim overflow-y-auto',
+        'bg-surface-raised p-0 text-label shadow-2 backdrop:bg-scrim overflow-y-auto',
         PLACEMENTS[placement],
       )}
     >

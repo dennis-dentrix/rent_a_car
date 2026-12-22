@@ -1,13 +1,13 @@
 import { ImageResponse } from 'next/og'
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import { copy } from '@/copy/en'
-import { ARC_PATH, DOT, GRID } from '@/lib/logo-geometry'
+import { DOT, GRID, MARK_PATH } from '@/lib/logo-geometry'
 
 export const alt = `${brand.name}: ${copy.footer.descriptor}`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-// The picture shown when a link to the site is shared: the brand arc and dot on the navy gradient.
+// The picture shown when a link to the site is shared: the brand mark on the navy gradient.
 export default function OpenGraphImage() {
   return new ImageResponse(
     <div
@@ -30,7 +30,7 @@ export default function OpenGraphImage() {
         style={{ position: 'absolute', right: 40, top: 100 }}
       >
         <path
-          d={ARC_PATH}
+          d={MARK_PATH}
           stroke="#FFFFFF"
           strokeOpacity="0.18"
           strokeWidth="6"

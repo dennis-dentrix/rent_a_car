@@ -1,12 +1,13 @@
-// One drawing for the mark, used by the Logo component and by the generated favicon and app icon.
-// A 48 x 48 grid: a "C" transit arc, open to the right, with an arrival dot in the opening.
+// One drawing for the mark, used by the Logo component and by the generated favicon, social image and hero backdrop.
+// A 48 x 48 grid: an "F" drawn as one transit stroke, with the arrival dot as its middle bar. The dot is kept apart
+// from the stroke so it can move on its own: rolling in like a wheel and stopping here, beside the curve.
 export const GRID = 48
 
-// Arc of radius 16 around the centre, from 45 degrees above the right edge round to 45 degrees below.
-export const ARC_PATH = 'M35.3 12.7A16 16 0 1 0 35.3 35.3'
+// The stem, up into a quarter turn of radius 14, out along the top bar.
+export const MARK_PATH = 'M15 39V23A14 14 0 0 1 29 9H34'
 
-export const ARC_WIDTH = 6
-// The favicon drops the dot and thickens the stroke so the mark holds at 16 px.
-export const FAVICON_ARC_WIDTH = 8
+export const MARK_WIDTH = 6
+// At tab size the stroke is thickened so the mark holds at 16 px.
+export const SMALL_MARK_WIDTH = 8
 
-export const DOT = { cx: 38, cy: 24, r: 3.5 }
+export const DOT = { cx: 28, cy: 25, r: 5 }

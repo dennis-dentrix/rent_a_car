@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { WifiOff } from 'lucide-react'
+import { WifiOff } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const subscribe = (notify) => {
@@ -25,7 +25,7 @@ export default function OfflineNotice() {
   return (
     <div className="pt-safe pointer-events-none fixed inset-x-0 top-2 z-toast flex justify-center px-3">
       {/* A solid layer under the tint, so the page's own words do not show through. */}
-      <div role="status" className="overflow-hidden rounded-panel bg-surface shadow-2">
+      <div role="status" className="overflow-hidden rounded-panel bg-surface-raised shadow-2">
         <p className="flex items-center gap-2 bg-warning-bg px-4 py-2 text-footnote font-semibold text-warning">
           <WifiOff size={16} className="shrink-0" aria-hidden="true" />
           {copy.errors.banner}

@@ -3,6 +3,8 @@ import StatusPill from '@/components/StatusPill'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
 import { reportStatus } from '@/lib/inspections'
+import { ClipboardCheck } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.inspections
 
@@ -27,7 +29,7 @@ export default function MyInspections({ reports }) {
       {reports.length ? (
         <InsetList items={reports.map(toItem)} />
       ) : (
-        <p className="text-label-2">{text.account.none}</p>
+        <EmptyState variant="card" icon={ClipboardCheck} title={text.account.none} />
       )}
     </section>
   )

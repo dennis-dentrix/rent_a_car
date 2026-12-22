@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { publishProblems, readingMinutes } from '@carvo/shared'
+import { publishProblems, readingMinutes } from '@fika/shared'
 import { AppError, fieldError } from '../lib/errors.js'
 import { listPage } from '../lib/pagination.js'
-import { assertUploaded, blogImageKey, createUploadUrl, removeStoredFiles } from '../lib/storage.js'
+import { blogImageKey, createUploadUrl, publishPicture, removeStoredFiles } from '../lib/storage.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne, insertOne, updateOne } from './records.js'
 
@@ -75,7 +75,12 @@ export async function listPublicPosts(db) {
 
 /** One published post with its images. A draft is invisible here: Row Level Security hides it from the public. */
 export async function getPublicPost(db, slug) {
-  const post = await findOne(db, 'posts', ARTICLE_COLUMNS, slug, 'slug')
+  const post = await findOne(db, {
+    table: 'posts',
+    columns: ARTICLE_COLUMNS,
+    id: slug,
+    idColumn: 'slug',
+  })
   return withImages(post, await postImages(db, post.id))
 }
 
@@ -83,7 +88,7 @@ export const listPosts = (db, query) => listPage(db.from('posts').select(LIST_CO
 
 /** A post with every image uploaded for it, for the editor. */
 export async function getPost(db, id) {
-  const post = await findOne(db, 'posts', ARTICLE_COLUMNS, id)
+  const post = await findOne(db, { table: 'posts', columns: ARTICLE_COLUMNS, id })
   return { ...post, images: await postImages(db, id) }
 }
 
@@ -127,24 +132,28 @@ export async function createPost(db, userId, input) {
   if (imageIdsIn(input.sections).length > 0) {
     throw fieldError('sections', 'Upload an image before a section can use it.')
   }
-  const post = await insertOne(db, 'posts', ARTICLE_COLUMNS, { ...input, created_by: userId })
+  const post = await insertOne(db, {
+    table: 'posts',
+    columns: ARTICLE_COLUMNS,
+    values: { ...input, created_by: userId },
+  })
   return { ...post, images: [] }
 }
 
 /** Change a post. Whatever it ends up as, a published post must still pass the publishing rules. */
 export async function updatePost(db, id, input) {
-  const current = await findOne(db, 'posts', ARTICLE_COLUMNS, id)
+  const current = await findOne(db, { table: 'posts', columns: ARTICLE_COLUMNS, id })
   const next = { ...current, ...input }
   if (input.sections) await assertImagesBelong(db, id, input.sections)
   if (next.status === 'published') assertPublishable(next)
-  await updateOne(db, 'posts', 'id', id, input)
+  await updateOne(db, { table: 'posts', columns: 'id', id, values: input })
   return getPost(db, id)
 }
 
 /** Delete a post and its images' files together. */
 export async function deletePost(db, id) {
   const images = unwrap(await db.from('post_images').select('storage_path').eq('post_id', id))
-  await findOne(db, 'posts', 'id', id)
+  await findOne(db, { table: 'posts', columns: 'id', id })
   unwrap(await db.from('posts').delete().eq('id', id))
   await removeStoredFiles(images.map((image) => image.storage_path))
 }
@@ -155,35 +164,41 @@ export async function createImageUpload(
   postId,
   { content_type: contentType, size_bytes: sizeBytes },
 ) {
-  await findOne(db, 'posts', 'id', postId)
+  await findOne(db, { table: 'posts', columns: 'id', id: postId })
   const key = blogImageKey(postId, randomUUID(), contentType)
   return { storage_path: key, ...(await createUploadUrl({ key, contentType, sizeBytes })) }
 }
 
 /** Save an image once its file is in storage and has been checked. Alt text is required. */
 export async function addImage(db, postId, input) {
-  await findOne(db, 'posts', 'id', postId)
+  await findOne(db, { table: 'posts', columns: 'id', id: postId })
   if (!input.storage_path.startsWith(`blog/${postId}/`)) {
     throw fieldError(
       'storage_path',
       'That file does not belong to this post. Request an upload link first.',
     )
   }
-  await assertUploaded(input.storage_path, {
+  const path = await publishPicture(input.storage_path, {
     sizeBytes: input.size_bytes,
     contentType: input.content_type,
     purpose: 'blog_image',
   })
-  return insertOne(db, 'post_images', IMAGE_COLUMNS, { post_id: postId, ...input })
+  const image = { post_id: postId, ...input, storage_path: path }
+  return insertOne(db, { table: 'post_images', columns: IMAGE_COLUMNS, values: image })
 }
 
 /** Change a picture's description or caption. It must be one of this post's own pictures. */
-export async function updateImage(db, postId, imageId, changes) {
+export async function updateImage(db, { postId, imageId }, changes) {
   const image = unwrap(
     await db.from('post_images').select('id').eq('id', imageId).eq('post_id', postId).maybeSingle(),
   )
   if (!image) throw new AppError('NOT_FOUND')
-  return updateOne(db, 'post_images', IMAGE_COLUMNS, imageId, changes)
+  return updateOne(db, {
+    table: 'post_images',
+    columns: IMAGE_COLUMNS,
+    id: imageId,
+    values: changes,
+  })
 }
 
 const withoutImage = (sections, imageId) =>
@@ -202,9 +217,14 @@ export async function removeImage(db, postId, imageId) {
       .maybeSingle(),
   )
   if (!image) throw new AppError('NOT_FOUND')
-  const post = await findOne(db, 'posts', 'sections', postId)
+  const post = await findOne(db, { table: 'posts', columns: 'sections', id: postId })
   if (imageIdsIn(post.sections).includes(imageId)) {
-    await updateOne(db, 'posts', 'id', postId, { sections: withoutImage(post.sections, imageId) })
+    await updateOne(db, {
+      table: 'posts',
+      columns: 'id',
+      id: postId,
+      values: { sections: withoutImage(post.sections, imageId) },
+    })
   }
   unwrap(await db.from('post_images').delete().eq('id', imageId))
   await removeStoredFiles([image.storage_path])

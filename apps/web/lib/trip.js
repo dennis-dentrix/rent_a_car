@@ -1,4 +1,4 @@
-import { CUSTOMER_DOCUMENT_TYPES, OVER_STATUSES, nairobiDate } from '@carvo/shared'
+import { CUSTOMER_DOCUMENT_TYPES, OVER_STATUSES, nairobiDate } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { countDays } from '@/lib/calendar'
 
@@ -46,28 +46,6 @@ export function countdown(booking, now) {
   const day = nairobiDate(booking[column])
   if (day < today) return null
   return copy.trip.countdown[what](countDays(today, day) - 1)
-}
-
-const stamp = (at) => new Date(at).toISOString().replace(/[-:]|\.\d{3}/g, '')
-const escaped = (text) => String(text).replace(/[\\;,]/g, '\\$&')
-
-/** A calendar file for the hire, as a link the device opens in its own calendar. */
-export function calendarLink(booking, car) {
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Booking//EN',
-    'BEGIN:VEVENT',
-    `UID:${booking.reference}`,
-    `DTSTAMP:${stamp(booking.start_at)}`,
-    `DTSTART:${stamp(booking.start_at)}`,
-    `DTEND:${stamp(booking.end_at)}`,
-    `SUMMARY:${escaped(copy.trip.event(car, booking.reference))}`,
-    ...(booking.pickup_place ? [`LOCATION:${escaped(booking.pickup_place)}`] : []),
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ]
-  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
 }
 
 const startsAt = (booking) => new Date(booking.start_at).getTime()

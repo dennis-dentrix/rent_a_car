@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import { TrackEvent } from '@/components/AnalyticsProvider'
 import Breadcrumbs from '@/components/Breadcrumbs'
 import Button from '@/components/Button'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPin } from '@/components/icons'
 import Dropdown from '@/components/Dropdown'
 import SearchCell, { BARE } from '@/components/SearchCell'
 import { copy } from '@/copy/en'

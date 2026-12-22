@@ -1,24 +1,25 @@
 import { assertStartNotInPast } from '../domain/stay-start.js'
 import { AppError, fieldError } from '../lib/errors.js'
 import { withServiceRole, unwrap } from '../lib/supabase.js'
-import { convertFromKes, nairobiDate } from '@carvo/shared'
+import { convertFromKes, nairobiDate } from '@fika/shared'
 
 import { exchangeRate } from './catalogue.js'
-import { calculateQuote, minimumHireDays, rentalDays } from './pricing.js'
+import {
+  SECURITY_DEPOSIT_SETTINGS,
+  calculateQuote,
+  minimumHireDays,
+  rentalDays,
+} from './pricing.js'
 import { findOffer } from './quote-offers.js'
+import { loadSettings } from './records.js'
 
 const SETTING_KEYS = [
   'deposit_percent',
   'vat_percent',
   'quote_expiry_minutes',
-  'security_deposit_enabled',
   'minimum_hire_days',
+  ...SECURITY_DEPOSIT_SETTINGS,
 ]
-
-async function loadSettings(db) {
-  const rows = unwrap(await db.from('settings').select('key, value').in('key', SETTING_KEYS))
-  return Object.fromEntries(rows.map((row) => [row.key, row.value]))
-}
 
 async function loadExtras(db, extraIds) {
   if (extraIds.length === 0) return []
@@ -43,12 +44,6 @@ async function loadDeliveryFee(db, handover) {
   return zone.fee_kes
 }
 
-// Class-level security deposit overrides the system setting (section 24.4).
-const securityDepositKes = (cls, settings) => {
-  const enabled = cls.security_deposit_enabled ?? settings.security_deposit_enabled === true
-  return enabled ? (cls.security_deposit_kes ?? 0) : 0
-}
-
 const toExtraInput = (extra) => ({
   name: extra.name,
   priceKes: extra.price_kes,
@@ -58,7 +53,7 @@ const toExtraInput = (extra) => ({
 async function loadInputs(db, input) {
   const offer = await findOffer(db, input)
   const [settings, extras, deliveryFeeKes, fx] = await Promise.all([
-    loadSettings(db),
+    loadSettings(db, SETTING_KEYS),
     loadExtras(db, input.extras),
     loadDeliveryFee(db, input.handover),
     exchangeRate(db, input.currency),
@@ -69,7 +64,7 @@ async function loadInputs(db, input) {
 /** The exchange rate fixed on the quote. KES quotes use a rate of 1 and no rate date. */
 const fixedRate = (fx) => ({ rateToKes: fx?.rateToKes ?? 1, rateDate: fx?.rateDate ?? null })
 
-function toQuoteRow(input, data, quote, expiresAt) {
+function toQuoteRow({ input, data, quote }, expiresAt) {
   const { rateToKes, rateDate } = fixedRate(data.fx)
   return {
     class_id: data.cls.id,
@@ -97,7 +92,7 @@ function toQuoteRow(input, data, quote, expiresAt) {
   }
 }
 
-function toQuoteResponse(row, input, data, quote) {
+function toQuoteResponse(row, { input, data, quote }) {
   const { rateToKes, rateDate } = fixedRate(data.fx)
   return {
     id: row.id,
@@ -121,16 +116,16 @@ function toQuoteResponse(row, input, data, quote) {
   }
 }
 
-async function storeQuote(db, input, data, quote, now) {
-  const expiresAt = new Date(now.getTime() + data.settings.quote_expiry_minutes * 60_000)
+async function storeQuote(db, parts, now) {
+  const expiresAt = new Date(now.getTime() + parts.data.settings.quote_expiry_minutes * 60_000)
   const row = unwrap(
     await db
       .from('quotes')
-      .insert(toQuoteRow(input, data, quote, expiresAt))
+      .insert(toQuoteRow(parts, expiresAt))
       .select('id, expires_at, display_total')
       .single(),
   )
-  return toQuoteResponse(row, input, data, quote)
+  return toQuoteResponse(row, parts)
 }
 
 /** Create and store a quote. Price, deposit, and expiry are all calculated on the server. */
@@ -150,8 +145,8 @@ export async function createQuote(input, now = new Date()) {
       discounts: data.discounts,
       depositPercent: data.settings.deposit_percent,
       vatPercent: data.settings.vat_percent,
-      securityDepositKes: securityDepositKes(data.cls, data.settings),
+      securityRule: { cls: data.cls, settings: data.settings },
     })
-    return storeQuote(db, input, data, quote, now)
+    return storeQuote(db, { input, data, quote }, now)
   })
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { CarFront, Flag, MapPin, Plane, Users } from 'lucide-react'
+import { CarFront, Flag, MapPin, Plane, Users } from '@/components/icons'
 import DatesField from '@/components/DatesField'
 import DayField from '@/components/DayField'
 import Options from '@/components/Options'

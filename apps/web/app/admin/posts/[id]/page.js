@@ -14,5 +14,10 @@ export default async function EditPostPage({ params }) {
   const { data, error } = await apiGet(`/admin/posts/${id}`, { token })
   if (error === 'NOT_FOUND') notFound()
   if (error) return <Alert tone="error" title={copy.classPage.errorTitle} />
-  return <PostEditor initial={data} />
+  return (
+    <>
+      <h1 className="sr-only">{metadata.title}</h1>
+      <PostEditor initial={data} />
+    </>
+  )
 }

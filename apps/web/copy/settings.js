@@ -41,8 +41,6 @@ export const settings = {
       hint: 'After your password, enter a code from an authenticator app. A stolen password then is not enough to get in.',
       on: 'On',
       off: 'Off',
-      required:
-        'Required for your role. Staff and admin accounts always use the authenticator app.',
       turnOn: 'Turn on two-step sign-in',
       turnOff: 'Turn off two-step sign-in',
       cancel: 'Close without changing',

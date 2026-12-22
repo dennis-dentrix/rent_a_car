@@ -1,4 +1,4 @@
-import { Phone } from 'lucide-react'
+import { Phone } from '@/components/icons'
 import Button from '@/components/Button'
 import CarPhoto from '@/components/CarPhoto'
 import { copy } from '@/copy/en'

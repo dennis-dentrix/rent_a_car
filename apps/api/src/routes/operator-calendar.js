@@ -1,4 +1,4 @@
-import { blockDatesSchema, calendarQuerySchema } from '@carvo/shared'
+import { blockDatesSchema, calendarQuerySchema } from '@fika/shared'
 import { handle } from '../middleware/respond.js'
 import { blockDates, getCalendar, removeBlock } from '../services/operator-calendar.js'
 

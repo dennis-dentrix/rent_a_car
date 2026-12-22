@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import Sheet from '@/components/Sheet'
 import SuggestBox from '@/components/SuggestBox'

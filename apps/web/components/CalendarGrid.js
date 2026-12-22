@@ -40,7 +40,13 @@ function Row({ row }) {
 /** Cars down the side, days across. It scrolls sideways on a phone with the car's name kept in view. */
 export default function CalendarGrid({ days, rows }) {
   return (
-    <div className="relative overflow-x-auto rounded-panel border border-separator bg-surface p-4">
+    <div
+      role="region"
+      aria-label={text.title}
+      // Lets a keyboard scroll it: there is nothing inside to move the focus to.
+      tabIndex={0}
+      className="relative overflow-x-auto rounded-panel border border-separator bg-surface p-4"
+    >
       <table className="border-collapse">
         <thead>
           <tr>

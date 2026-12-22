@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import {
   IDS,
   asCustomer,
+  withToken,
   accounts,
   bookNewQuote,
   call,
@@ -77,7 +78,7 @@ describe('what a customer may upload', () => {
   ])('refuses a booking attached by %s', async (_name, token) => {
     const { id } = (await bookNewQuote()).body.data
     const body = declare({ booking_id: id })
-    expect((await asCustomer('POST', '/documents', body, token())).status).toBe(404)
+    expect((await withToken(token())('POST', '/documents', body)).status).toBe(404)
   })
 })
 
@@ -119,9 +120,7 @@ describe('a customer opens their documents', () => {
   it('lists only their own', async () => {
     await uploadDocument(accounts.customer)
     expect((await asCustomer('GET', '/documents')).body.data).toHaveLength(1)
-    expect(
-      (await asCustomer('GET', '/documents', undefined, accounts.other)).body.data,
-    ).toHaveLength(0)
+    expect((await withToken(accounts.other)('GET', '/documents')).body.data).toHaveLength(0)
   })
 
   it('opens their own file with a link that expires, and no one else can', async () => {
@@ -129,9 +128,7 @@ describe('a customer opens their documents', () => {
     const { status, body } = await asCustomer('GET', `/documents/${id}/url`)
     const shown = await fetch(body.data.url)
     expect([status, (await shown.arrayBuffer()).byteLength]).toEqual([200, 2048])
-    expect(
-      (await asCustomer('GET', `/documents/${id}/url`, undefined, accounts.other)).status,
-    ).toBe(404)
+    expect((await withToken(accounts.other)('GET', `/documents/${id}/url`)).status).toBe(404)
   })
 
   it('has no link for a document whose file has not arrived', async () => {
@@ -141,6 +138,9 @@ describe('a customer opens their documents', () => {
 })
 
 describe('staff review documents', () => {
+  // The platform checks documents only for a booking no company runs.
+  beforeEach(() => bookNewQuote())
+
   it('shows the queue with only documents whose file arrived, and who owns them', async () => {
     await asCustomer('POST', '/documents', declare())
     const { id } = await uploadDocument(accounts.customer, { type: 'driving_licence' })
@@ -165,6 +165,8 @@ describe('staff review documents', () => {
 })
 
 describe('staff accept or reject documents', () => {
+  beforeEach(() => bookNewQuote())
+
   it('needs a reason to reject, and the customer then sees it', async () => {
     const { id } = await uploadDocument(accounts.customer)
     expect((await reviewDocument(id, { status: 'rejected' })).status).toBe(400)
@@ -195,6 +197,8 @@ describe('staff accept or reject documents', () => {
 })
 
 describe('staff open an identity document', () => {
+  beforeEach(() => bookNewQuote())
+
   it('must give a reason, and the reading is logged with it', async () => {
     const { id } = await uploadDocument(accounts.customer)
     expect((await staff('GET', `/staff/documents/${id}/url`)).status).toBe(400)

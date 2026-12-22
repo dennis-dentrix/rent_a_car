@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from '@/components/icons'
 import { isBlocked, monthGrid, pickDay, pickSingleDay } from '@/lib/calendar'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

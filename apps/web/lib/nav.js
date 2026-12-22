@@ -1,5 +1,8 @@
+import { formatMoney } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { bookingsEntry } from '@/lib/bookings-entry'
+import { companyPath } from '@/lib/companies'
+import { listedTypes } from '@/lib/live-cars'
 
 const BOOKINGS_TAB = {
   href: '/account/bookings',
@@ -63,3 +66,37 @@ export const consoleTabs = [
   { href: '/console/fleet', label: copy.console.fleet, icon: 'fleet' },
   { href: '/console/help', label: copy.nav.help, icon: 'help' },
 ]
+
+const BUDGETS_KES = [3000, 5000, 8000, 15000]
+const COMPANIES_SHOWN = 6
+
+/**
+ * The columns of the header's car menu. Only what has cars behind it is offered: types with a car listed, budgets
+ * the cheapest car fits, and companies the API lists. An empty column is left out.
+ */
+export function carMenuColumns({ classes = [], companies = [] }) {
+  const text = copy.liveCars.menu
+  const types = listedTypes(classes)
+  const cheapest = Math.min(...types.map((type) => type.price_per_day_kes))
+  const columns = [
+    {
+      title: text.types,
+      links: types.map((type) => ({ href: `/cars?types=${type.slug}`, label: type.name })),
+    },
+    {
+      title: text.budgets,
+      links: BUDGETS_KES.filter((budget) => budget >= cheapest).map((budget) => ({
+        href: `/cars?max=${budget}`,
+        label: text.under(formatMoney(budget)),
+      })),
+    },
+    {
+      title: text.companies,
+      links: companies.slice(0, COMPANIES_SHOWN).map((company) => ({
+        href: companyPath(company.slug),
+        label: company.business_name,
+      })),
+    },
+  ]
+  return columns.filter((column) => column.links.length > 0)
+}

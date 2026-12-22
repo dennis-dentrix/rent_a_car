@@ -73,19 +73,19 @@ City and destination names listed by the owner (for example Westlands, Karen, Ki
 
 One page owns each main term, and other pages support it with a link and a natural mention. No search-volume figures are held yet: confirm each term in Search Console and a keyword tool before writing more (section 5 rule), and re-rank this table by what the data says.
 
-| Term | Owning page | Supported by | Status |
-| --- | --- | --- | --- |
-| car hire in Kenya, car hire Kenya | `/car-hire` and the home page | `/blog/car-hire-in-kenya-guide`, service pages | Built |
-| car rental in Kenya, car rental Kenya | Home page (title and intro) | `/blog/how-much-does-car-rental-cost-in-kenya` | Built |
-| self-drive car hire Kenya | `/car-hire` | `/blog/self-drive-or-chauffeur-driven-car-hire-kenya` | Built |
-| chauffeur-driven car hire, car hire with driver Kenya | `/car-hire` | The same guide | Built |
-| documents needed to rent a car in Kenya | `/blog/documents-needed-to-rent-a-car-in-kenya` | Guide to car hire | Built |
-| car rental prices Kenya, cost of car hire Kenya | `/blog/how-much-does-car-rental-cost-in-kenya` | `/cars` | Built |
-| SUV hire, van hire, tour van and safari vehicle hire Kenya | `/cars/[slug]` for each car type | `/car-hire` | Built for car types that exist; add the Tour van type |
-| airport transfer Nairobi, airport pickup | `/transfers` | Guide to come | Page built, guide planned |
-| wedding car hire Kenya, car hire for video shoots | `/events` | Guide to come | Page built, guide planned |
-| monthly car hire Kenya, long-term car rental | `/car-hire` (length section) | Guide to come | Planned |
-| car hire Nairobi, Mombasa, Kisumu and other cities | City pages, only where we serve | | Waiting on the list of cities served |
+| Term                                                       | Owning page                                     | Supported by                                          | Status                                                |
+| ---------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| car hire in Kenya, car hire Kenya                          | `/car-hire` and the home page                   | `/blog/car-hire-in-kenya-guide`, service pages        | Built                                                 |
+| car rental in Kenya, car rental Kenya                      | Home page (title and intro)                     | `/blog/how-much-does-car-rental-cost-in-kenya`        | Built                                                 |
+| self-drive car hire Kenya                                  | `/car-hire`                                     | `/blog/self-drive-or-chauffeur-driven-car-hire-kenya` | Built                                                 |
+| chauffeur-driven car hire, car hire with driver Kenya      | `/car-hire`                                     | The same guide                                        | Built                                                 |
+| documents needed to rent a car in Kenya                    | `/blog/documents-needed-to-rent-a-car-in-kenya` | Guide to car hire                                     | Built                                                 |
+| car rental prices Kenya, cost of car hire Kenya            | `/blog/how-much-does-car-rental-cost-in-kenya`  | `/cars`                                               | Built                                                 |
+| SUV hire, van hire, tour van and safari vehicle hire Kenya | `/cars/[slug]` for each car type                | `/car-hire`                                           | Built for car types that exist; add the Tour van type |
+| airport transfer Nairobi, airport pickup                   | `/transfers`                                    | Guide to come                                         | Page built, guide planned                             |
+| wedding car hire Kenya, car hire for video shoots          | `/events`                                       | Guide to come                                         | Page built, guide planned                             |
+| monthly car hire Kenya, long-term car rental               | `/car-hire` (length section)                    | Guide to come                                         | Planned                                               |
+| car hire Nairobi, Mombasa, Kisumu and other cities         | City pages, only where we serve                 |                                                       | Waiting on the list of cities served                  |
 
 How the terms are used: the main term appears once in the title and once in the first paragraph, and naturally in the page text; it is never repeated to fill space (section 10). The publishing rules in `packages/shared/src/posts.js` refuse to publish a guide that does not name its main term in the title and the opening paragraph. Guides are written in the admin (`content-management.md`).
 

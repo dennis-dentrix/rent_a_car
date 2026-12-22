@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Menu as MenuIcon } from 'lucide-react'
+import { Menu as MenuIcon } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import MenuHeader from '@/components/MenuHeader'
 import Overlay from '@/components/Overlay'

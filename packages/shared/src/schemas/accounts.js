@@ -16,12 +16,16 @@ export const updateProfileSchema = z
   })
   .refine(...hasAtLeastOneField)
 
-/** An admin invites a team member by email, or gives an existing account a staff role. */
-export const inviteStaffSchema = z.strictObject({
+/** A rental company's owner invites a team member by email. */
+export const inviteMemberSchema = z.strictObject({
   email: z.email(),
   full_name: z.string().trim().min(2).max(120),
-  role: z.enum(STAFF_ROLES),
 })
+
+/** An admin invites a team member by email, or gives an existing account a staff role. */
+export const inviteStaffSchema = inviteMemberSchema.extend({ role: z.enum(STAFF_ROLES) })
+
+export const updateMemberSchema = z.strictObject({ active: z.boolean() })
 
 export const updateStaffSchema = z
   .strictObject({ role: z.enum(STAFF_ROLES).optional(), active: z.boolean().optional() })
@@ -56,6 +60,8 @@ export const passwordSchema = z
 
 const emailField = z.email('Enter a valid email address.')
 
+const acceptTerms = z.literal(true, { error: 'Tick the box to accept the terms.' })
+
 const passwordsMatch = [
   (value) => value.password === value.confirm_password,
   { path: ['confirm_password'], message: 'The two passwords do not match.' },
@@ -72,14 +78,17 @@ export const signUpSchema = z
     email: emailField,
     password: passwordSchema,
     confirm_password: z.string(),
+    accept_terms: acceptTerms,
   })
   .refine(...passwordsMatch)
 
 /** Asking for a reset link needs only the email. */
 export const forgotPasswordSchema = z.strictObject({ email: emailField })
 
-/** Choosing a new password after following the reset link. */
-export const resetPasswordSchema = z.strictObject({ password: passwordSchema })
+/** Choosing a new password after following the reset link, typed twice so a slip does not lock them out. */
+export const resetPasswordSchema = z
+  .strictObject({ password: passwordSchema, confirm_password: z.string() })
+  .refine(...passwordsMatch)
 
 const businessName = z
   .string()
@@ -106,6 +115,7 @@ export const operatorSignUpSchema = z
     email: emailField,
     password: passwordSchema,
     confirm_password: z.string(),
+    accept_terms: acceptTerms,
   })
   .refine(...passwordsMatch)
 
@@ -123,6 +133,8 @@ export const reviewOperatorSchema = z
 export const operatorsQuerySchema = z.strictObject({
   ...pageFields,
   status: z.enum(['pending', 'approved', 'rejected', 'suspended']).optional(),
+  // Part of a company's name.
+  q: z.string().trim().max(80).optional(),
 })
 
 const avatarFile = {

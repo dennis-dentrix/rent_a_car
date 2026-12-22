@@ -38,7 +38,7 @@ const latestMessages = async (db, id) =>
 
 /** One conversation: its latest messages, oldest first, the car it is about, and the renter's booking of it. */
 export async function getConversation({ db, user }, id) {
-  const conversation = await findOne(db, 'conversations', COLUMNS, id)
+  const conversation = await findOne(db, { table: 'conversations', columns: COLUMNS, id })
   const [messages, context] = await Promise.all([
     latestMessages(db, id),
     chatContext(db, conversation),

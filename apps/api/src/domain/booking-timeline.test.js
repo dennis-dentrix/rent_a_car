@@ -18,10 +18,11 @@ describe('the journey of a booking', () => {
     expect(timeline.next).toEqual({ key: 'confirmed', actor: 'company' })
   })
 
-  it('asks the renter to sign once confirmed, and lets the company prepare the car', () => {
+  // Marking the car ready is a change of status, so there is no second "prepared" tap beside it.
+  it('asks the renter to sign once confirmed, with nothing for the company to tap', () => {
     const timeline = journey({ status: 'confirmed', events: [['confirmed', 2]] })
     expect(timeline.next).toEqual({ key: 'agreement_signed', actor: 'renter' })
-    expect(timeline.company_action).toBe('car_prepared')
+    expect(timeline.company_action).toBeNull()
   })
 
   it('passes a step that a later one has overtaken, and dates the last change', () => {
@@ -55,7 +56,7 @@ describe('a delivery', () => {
     expect([current(moving), moving.delivery, moving.company_action]).toEqual([
       'on_the_way',
       'en_route',
-      'car_prepared',
+      'arrived',
     ])
     const there = journey({
       status: 'ready',

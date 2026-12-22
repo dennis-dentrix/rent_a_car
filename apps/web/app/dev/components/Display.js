@@ -1,4 +1,4 @@
-import { CarFront, Inbox, ShieldCheck } from 'lucide-react'
+import { CarFront, Inbox, ShieldCheck } from '@/components/icons'
 import Alert from '@/components/Alert'
 import Badge from '@/components/Badge'
 import Button from '@/components/Button'
@@ -11,7 +11,7 @@ import ProgressSteps from '@/components/ProgressSteps'
 import QuoteBreakdown from '@/components/QuoteBreakdown'
 import Skeleton from '@/components/Skeleton'
 import StatusBadge from '@/components/StatusBadge'
-import { BOOKING_STATUSES } from '@carvo/shared'
+import { BOOKING_STATUSES } from '@fika/shared'
 
 const QUOTE_LINES = [
   { kind: 'charge', label: 'Car hire', detail: '3 days × KES 4,500', kes: 13500 },

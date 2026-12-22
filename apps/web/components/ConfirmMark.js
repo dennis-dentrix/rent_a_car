@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck } from '@/components/icons'
 import { cx } from '@/lib/cx'
 import { feelSuccess } from '@/lib/feel'
 

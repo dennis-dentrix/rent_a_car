@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { SlidersHorizontal } from '@/components/icons'
 import Button from '@/components/Button'
 import Sheet from '@/components/Sheet'
 import { copy } from '@/copy/en'
@@ -11,8 +11,8 @@ const text = copy.liveCars.filters
 const focusHere = (node) => node?.setAttribute('autofocus', '')
 
 /**
- * On a phone and tablet the filters rise over the results, so the cars stay in view behind. Each choice applies at
- * once; the button at the foot goes back to the cars.
+ * On a phone and tablet the filters rise over the results, so the cars stay in view behind. Applying them
+ * goes back to the cars.
  */
 export default function FilterSheet({ children }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -26,12 +26,7 @@ export default function FilterSheet({ children }) {
       <Sheet isOpen={isOpen} onClose={close} title={text.title}>
         {/* Takes the focus first, so opening the sheet does not raise the phone's keyboard over the filters. */}
         <div ref={focusHere} tabIndex={-1} />
-        {children}
-        <div className="sticky bottom-0 bg-surface py-3">
-          <Button isFullWidth onClick={close}>
-            {text.show}
-          </Button>
-        </div>
+        <div onSubmit={close}>{children}</div>
       </Sheet>
     </div>
   )

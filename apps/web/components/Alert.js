@@ -1,4 +1,4 @@
-import { CircleAlert, Info, TriangleAlert } from 'lucide-react'
+import { CircleAlert, Info, TriangleAlert } from '@/components/icons'
 import ConfirmMark from '@/components/ConfirmMark'
 import { TONES } from '@/lib/tones'
 import { cx } from '@/lib/cx'

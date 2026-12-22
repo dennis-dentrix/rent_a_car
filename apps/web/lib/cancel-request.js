@@ -1,4 +1,4 @@
-import { cancelBookingSchema } from '@carvo/shared'
+import { cancelBookingSchema } from '@fika/shared'
 import { copy } from '@/copy/en'
 
 const text = copy.cancellation

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import DeliveryProgress from '@/components/DeliveryProgress'
 import { copy } from '@/copy/en'
 import { momentText } from '@/lib/admin-format'
@@ -54,7 +54,7 @@ function Step({ step, isLast }) {
 function Next({ next }) {
   return (
     <div className="rounded-card bg-accent-subtle p-4">
-      <p className="text-footnote font-semibold text-primary">
+      <p className="text-footnote font-semibold text-accent">
         {text.next} · {next.actor === 'renter' ? text.yourTurn : text.theirTurn}
       </p>
       <p className="text-body">{text.nextForRenter[next.key]}</p>

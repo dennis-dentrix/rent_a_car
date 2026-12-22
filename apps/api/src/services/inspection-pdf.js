@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib'
-import { INSPECTION_CHECK_LABELS, brand, orderedChecks } from '@carvo/shared'
+import { INSPECTION_CHECK_LABELS, brand, orderedChecks } from '@fika/shared'
 import { readFile } from '../lib/storage.js'
 import { when } from './agreement-terms.js'
 import {
@@ -71,7 +71,10 @@ const embed = (doc, bytes, contentType) =>
 async function placePhoto(writer, file) {
   try {
     const bytes = await readFile(file.storage_path)
-    picture(writer, await embed(writer.doc, bytes, file.content_type), 240, 180)
+    picture(writer, await embed(writer.doc, bytes, file.content_type), {
+      maxWidth: 240,
+      maxHeight: 180,
+    })
     return ''
   } catch {
     return ' (kept on file; it could not be shown here)'
@@ -104,7 +107,10 @@ async function writeSignatures(writer, signatures, sha256) {
     paragraph(writer, `${who}: ${signature.signed_name}`, { bold: true, after: 2 })
     paragraph(writer, `${when(signature.signed_at)} (Nairobi time), ${how}`, { size: 9, after: 2 })
     if (signature.signature_path) {
-      picture(writer, await writer.doc.embedPng(await readFile(signature.signature_path)), 180, 60)
+      picture(writer, await writer.doc.embedPng(await readFile(signature.signature_path)), {
+        maxWidth: 180,
+        maxHeight: 60,
+      })
     }
   }
   paragraph(writer, `Report fingerprint (SHA-256): ${sha256}`, { size: 8, color: GREY })

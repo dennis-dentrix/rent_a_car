@@ -1,4 +1,4 @@
-import { EMAIL_CODE_LENGTH } from '@carvo/shared'
+import { EMAIL_CODE_LENGTH } from '@fika/shared'
 import { copy } from '@/copy/en'
 
 // What each sign-in form asks for. The form component draws any of them; the server action checks the answers.
@@ -32,6 +32,9 @@ const passwordPair = [
   },
 ]
 
+// A box to tick rather than something to type.
+const terms = { name: 'accept_terms', type: 'consent' }
+
 const companyName = {
   name: 'business_name',
   label: text.operatorSignUp.businessName,
@@ -42,6 +45,7 @@ export const signUpFields = [
   { name: 'full_name', label: text.signUp.fullName, autoComplete: 'name' },
   email,
   ...passwordPair,
+  terms,
 ]
 
 export const operatorSignUpFields = [
@@ -50,6 +54,7 @@ export const operatorSignUpFields = [
   { name: 'phone', label: text.operatorSignUp.phone, type: 'tel', autoComplete: 'tel' },
   email,
   ...passwordPair,
+  terms,
 ]
 
 export const companyFields = [
@@ -78,13 +83,8 @@ export const profileFields = [
   },
 ]
 
-export const changePasswordFields = [
-  {
-    name: 'current_password',
-    label: settingsText.security.password.current,
-    type: 'password',
-    autoComplete: 'current-password',
-  },
+// A password that replaces an old one, typed twice. Settings and the reset link ask for the same two.
+const replacementPair = [
   {
     name: 'password',
     label: settingsText.security.password.next,
@@ -100,15 +100,17 @@ export const changePasswordFields = [
   },
 ]
 
-export const resetFields = [
+export const changePasswordFields = [
   {
-    name: 'password',
-    label: text.reset.password,
+    name: 'current_password',
+    label: settingsText.security.password.current,
     type: 'password',
-    autoComplete: 'new-password',
-    helper: text.signUp.passwordHelper,
+    autoComplete: 'current-password',
   },
+  ...replacementPair,
 ]
+
+export const resetFields = replacementPair
 
 // A code is typed once and sent as soon as the last digit is in, so it is drawn large and spaced, and focused on arrival.
 const codeField = (digits, label) => [

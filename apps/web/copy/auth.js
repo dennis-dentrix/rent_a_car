@@ -1,4 +1,6 @@
 // Text for signing in and the second step for staff and admin.
+import { brand } from '@fika/shared/brand'
+
 export const auth = {
   shell: {
     back: 'Back to site',
@@ -53,22 +55,6 @@ export const auth = {
     reason: 'Reason',
     company: 'Company',
   },
-  adminOperators: {
-    meta: { title: 'Rental companies' },
-    title: 'Rental companies',
-    subtitle: 'Companies waiting for review. Approve a company to list it for renters.',
-    empty: 'No companies are waiting for review.',
-    appliedOn: (date) => `Applied ${date}`,
-    approve: 'Approve company',
-    reject: 'Reject company',
-    reasonLabel: 'Reason (needed to reject)',
-    errors: {
-      reason: 'Say why, so the company knows what to fix.',
-      generic: 'That did not save. Try again.',
-    },
-    back: 'Admin home',
-    link: 'Review rental companies',
-  },
   adminPosts: {
     meta: { title: 'Guides' },
     title: 'Guides',
@@ -115,7 +101,7 @@ export const auth = {
   companySignIn: {
     title: 'Company sign in',
     subtitle: 'Manage your cars, requests, and handovers.',
-    new: 'New to Carvo?',
+    new: `New to ${brand.name}?`,
     create: 'List your fleet',
     renter: 'Hiring a car?',
     renterSignIn: 'Renter sign in',
@@ -130,6 +116,13 @@ export const auth = {
     submit: 'Create account',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
+    // The words around the two links beside the tick.
+    accept: {
+      before: 'I accept the',
+      terms: 'terms and conditions',
+      between: 'and have read the',
+      privacy: 'privacy policy',
+    },
   },
   forgot: {
     meta: { title: 'Reset your password' },
@@ -140,12 +133,15 @@ export const auth = {
     sentTitle: 'Check your email',
     sentText:
       'If an account uses that address, a link to reset your password is on its way. It works once and expires after 30 minutes.',
+    resend: 'Send the link again',
+    resendIn: (seconds) => `Send the link again in ${seconds}s`,
+    resent: 'We sent the link again. Check your spam folder too.',
+    tooSoon: 'Please wait a moment before asking for another link.',
   },
   reset: {
     meta: { title: 'Choose a new password' },
     title: 'Choose a new password',
     subtitle: 'Pick a password you do not use anywhere else.',
-    password: 'New password',
     submit: 'Save password',
   },
   confirm: {
@@ -219,10 +215,17 @@ export const auth = {
     tooSoon: 'Please wait a moment before asking for another code.',
     exists: 'An account with this email already exists. Sign in instead, or reset your password.',
     weak: 'That password is too easy to guess. Try a longer one.',
+    tooMany: 'Too many tries in a short time. Wait a few minutes, then try again.',
     generic: 'Something went wrong on our side. Please try again in a moment.',
     account: 'You are signed in, but we could not load your account. Please try again in a moment.',
-    accountDev:
-      'Development: the API did not accept this sign-in. It must run against the same Supabase project as the website (npm run dev:api:local for the local one).',
+    accountDev: (code, reference) =>
+      ({
+        UNREACHABLE:
+          'Development: nothing answered at API_URL. Check it, and that the API is running.',
+        UNAUTHENTICATED:
+          'Development: the API refused this sign-in. It must use the same Supabase project as the website (npm run dev:api:local for the local one).',
+      })[code] ??
+      `Development: the API answered ${code}. Its terminal says why (request ${reference ?? 'unknown'}).`,
     sameAsOld: 'Choose a password you have not used on this account before.',
     linkGone: 'This link has expired or was already used. Ask for a new one.',
   },

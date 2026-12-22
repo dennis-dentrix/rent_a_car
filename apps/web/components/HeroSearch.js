@@ -59,7 +59,7 @@ function SubmitLabel({ group, stay }) {
 // The two choices that narrow a search: which service, and which car types.
 function Narrowing({ form, search }) {
   return (
-    <div className="order-last flex flex-wrap items-center gap-2 border-t border-separator px-gutter py-3 md:order-none md:border-0 md:p-0">
+    <div className="flex flex-wrap items-center gap-2 border-b border-separator px-gutter py-3 md:border-0 md:p-0">
       <ServicePicker
         group={form.group}
         value={form.values.service}
@@ -90,7 +90,7 @@ export default function HeroSearch({
   const error = dateError(form.group, form.hasTriedWithoutDate)
   return (
     <Card hasPadding={false} className="flex flex-col overflow-hidden shadow-2">
-      {/* On a phone the main fields come straight after the tabs, and the two narrowing choices sit under them. */}
+      {/* The narrowing choices come before the fields, so nobody searches without having seen them. */}
       <div className="contents md:flex md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-3 md:border-b md:border-separator md:px-6 md:py-3">
         <div className="border-b border-separator px-2 py-2 md:border-0 md:p-0">
           <SearchTabs value={form.group} onChange={form.chooseGroup} />

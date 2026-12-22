@@ -1,4 +1,4 @@
-import { nairobiDate } from '@carvo/shared'
+import { nairobiDate } from '@fika/shared'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'
 import ConversationScreen from '@/components/ConversationScreen'

@@ -1,3 +1,5 @@
+import { brand } from '@fika/shared/brand'
+
 export const blogCopy = {
   path: '/blog',
   crumb: 'Guides',
@@ -24,5 +26,5 @@ export const blogCopy = {
   ctaAction: 'Find a car',
   homeTitle: 'Before you hire',
   homeAll: 'All guides',
-  by: 'Carvo',
+  by: brand.name,
 }

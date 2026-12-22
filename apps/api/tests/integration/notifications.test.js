@@ -50,12 +50,13 @@ describe('emails are queued when something happens', () => {
   })
 
   it('tells the customer why a document was rejected', async () => {
+    await bookingId()
     const { id } = await uploadDocument(accounts.customer)
     await reviewDocument(id, {
       status: 'rejected',
       rejection_reason: 'The photo is blurred',
     })
-    const [row] = await queued()
+    const row = (await queued()).find((email) => email.kind === 'document_rejected')
     expect(row).toMatchObject({ kind: 'document_rejected', to_email: 'customer@example.test' })
     expect(row.payload.reason).toBe('The photo is blurred')
   })

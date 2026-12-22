@@ -1,4 +1,4 @@
-import { nairobiDayRange } from '@carvo/shared'
+import { nairobiDayRange } from '@fika/shared'
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { HOLDING_STATUSES } from '../domain/booking-status.js'
@@ -41,11 +41,15 @@ export async function getCalendar({ db }, operatorId, from) {
 
 /** Blocks a car from the start of the first day to the end of the last. Refused where it is already booked. */
 export async function blockDates({ db }, { vehicle_id: vehicleId, start_date, end_date, note }) {
-  return insertOne(db, 'vehicle_blocks', BLOCK_COLUMNS, {
-    vehicle_id: vehicleId,
-    start_at: nairobiDayRange(start_date)[0],
-    end_at: nairobiDayRange(end_date)[1],
-    note: note ?? null,
+  return insertOne(db, {
+    table: 'vehicle_blocks',
+    columns: BLOCK_COLUMNS,
+    values: {
+      vehicle_id: vehicleId,
+      start_at: nairobiDayRange(start_date)[0],
+      end_at: nairobiDayRange(end_date)[1],
+      note: note ?? null,
+    },
   })
 }
 

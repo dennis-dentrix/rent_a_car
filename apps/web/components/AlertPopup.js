@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent } from 'react'
 import Link from 'next/link'
-import { BellRing, X } from 'lucide-react'
+import { BellRing, X } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 const text = copy.alerts
@@ -23,7 +23,7 @@ export default function AlertPopup({ news, onClose }) {
   return (
     <div
       role="alert"
-      className="pt-safe animate-rise fixed inset-x-3 top-3 z-toast mx-auto flex max-w-md items-center gap-3 rounded-panel border border-separator bg-surface p-3 shadow-2"
+      className="pt-safe animate-rise fixed inset-x-3 top-3 z-toast mx-auto flex max-w-md items-center gap-3 rounded-panel border border-separator bg-surface-raised p-3 shadow-2"
     >
       <span className="flex size-11 shrink-0 items-center justify-center rounded-pill bg-primary text-on-primary">
         <BellRing size={20} aria-hidden="true" />

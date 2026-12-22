@@ -1,6 +1,7 @@
-import { brand } from '@carvo/shared'
+import { brand } from '@fika/shared'
+import { button, emailPage, escapeHtml, paragraph, smallPrint } from './email-layout.js'
 import { MARKETPLACE_TEMPLATES } from './notification-marketplace.js'
-import { money, stay, when } from './notification-parts.js'
+import { money, securityDeposit, stay, when } from './notification-parts.js'
 
 // The wording of every email. One entry per kind: a subject and the paragraphs of the body. The context holds
 // the notification's saved details and the booking as it is now, so a cancellation shows the refund as recorded.
@@ -43,6 +44,7 @@ export const TEMPLATES = {
     body: (ctx) => [
       'Your booking is confirmed.',
       stay(ctx),
+      ...securityDeposit(ctx),
       'Next, please upload your ID and driving licence, and read and sign your rental agreement in your account. We cannot have your vehicle ready until these are done.',
     ],
   },
@@ -68,6 +70,7 @@ export const TEMPLATES = {
       'The dates of your booking have been changed.',
       stay(ctx),
       `New total: ${money(ctx.booking.total_kes)}.`,
+      ...securityDeposit(ctx),
       'If you had already signed your rental agreement, please sign it again for the new dates.',
     ],
   },
@@ -107,39 +110,65 @@ export const TEMPLATES = {
       'Thank you for your enquiry. Our team will reply shortly with availability and a price.',
     ],
   },
+  enquiry_reply: {
+    subject: () => 'Reply to your enquiry',
+    body: ({ payload }) => [
+      ...String(payload.reply ?? '').split(/\n+/),
+      ...(payload.question ? [`You asked: ${payload.question}`] : []),
+    ],
+  },
+  picture_reported: {
+    subject: () => 'A picture was reported',
+    body: ({ payload }) => [
+      `A visitor reported a picture as ${String(payload.reason).replace('_', ' ')}.`,
+      'Remove it or keep it under Reported pictures in the admin area.',
+    ],
+  },
+  picture_removed: {
+    subject: () => 'We removed one of your pictures',
+    body: ({ payload }) => [
+      `We removed ${payload.what} after it was reported as ${String(payload.reason).replace('_', ' ')}.`,
+      'You can add a different picture.',
+    ],
+  },
   enquiry_alert: {
     subject: () => 'New enquiry from the website',
     body: (ctx) => enquiryDetails(ctx),
   },
 }
 
-const escapeHtml = (text) =>
-  String(text).replace(
-    /[&<>"]/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
-  )
-
-// Where the reader can act: their booking or conversation. Left out when the site's address is not set.
-function pageLink(template, { bookingId, payload }) {
-  const site = process.env.APP_URL
-  const isForCompany = template.isForCompany || payload.to_company
-  const area = isForCompany ? '/console' : '/account'
-  const page = payload.conversation_id
-    ? `/messages/${payload.conversation_id}`
-    : bookingId && `/bookings/${bookingId}`
-  return site && page ? [`Open it: ${site}${area}${page}`] : []
+// The most particular page the notice is about.
+function pageFor({ bookingId, payload }) {
+  if (payload.conversation_id) return `/messages/${payload.conversation_id}`
+  if (payload.inspection_id) return `/inspections/${payload.inspection_id}`
+  return bookingId && `/bookings/${bookingId}`
 }
 
-/** The email for a notification: subject, plain text, and a simple HTML version. Null for an unknown kind. */
+// Where the reader can act: their booking, report, or conversation. Null when the site's address is not set.
+function pageLink(template, context) {
+  const site = process.env.APP_URL
+  const isForCompany = template.isForCompany || context.payload.to_company
+  const area = isForCompany ? '/console' : '/account'
+  const page = pageFor(context)
+  return site && page ? `${site}${area}${page}` : null
+}
+
+function htmlOf({ subject, body, href }) {
+  const blocks = [
+    ...body.map((line) => paragraph(escapeHtml(line))),
+    href ? button(href, 'Open it') : '',
+    smallPrint(escapeHtml(contact)),
+  ]
+  return emailPage({ site: process.env.APP_URL, heading: escapeHtml(subject), blocks })
+}
+
+/** The email for a notification: subject, plain text, and the branded HTML. Null for an unknown kind. */
 export function renderEmail(kind, context) {
   const template = TEMPLATES[kind]
   if (!template) return null
-  const paragraphs = [...template.body(context), ...pageLink(template, context), contact]
-  return {
-    subject: template.subject(context),
-    text: `${paragraphs.join('\n\n')}\n\n${brand.name}`,
-    html:
-      `<div style="font-family:sans-serif;line-height:1.5">` +
-      `${paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}<p>${escapeHtml(brand.name)}</p></div>`,
-  }
+  const subject = template.subject(context)
+  const body = template.body(context)
+  const href = pageLink(template, context)
+  const paragraphs = [...body, ...(href ? [`Open it: ${href}`] : []), contact, brand.name]
+  return { subject, text: paragraphs.join('\n\n'), html: htmlOf({ subject, body, href }) }
 }

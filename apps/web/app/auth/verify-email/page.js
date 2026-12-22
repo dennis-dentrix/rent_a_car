@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { verifyEmailAction } from '@/app/auth/actions'
+import { resendCodeAction, verifyEmailAction } from '@/app/auth/actions'
 import AuthForm from '@/components/AuthForm'
 import AuthLink from '@/components/AuthLink'
 import LargeTitle from '@/components/LargeTitle'
@@ -8,6 +8,7 @@ import ResendCode from '@/components/ResendCode'
 import { copy } from '@/copy/en'
 import { readPendingEmail } from '@/lib/auth/cookies'
 import { emailCodeFields } from '@/lib/auth/fields'
+import { SIGN_UP_RESEND_SECONDS } from '@/lib/auth/resend'
 import { safeNext } from '@/lib/auth/token'
 
 const text = copy.auth.verifyEmail
@@ -29,7 +30,11 @@ export default async function VerifyEmailPage({ searchParams }) {
           hidden={{ next: safeNext(next, '') }}
           submitLabel={text.submit}
         />
-        <ResendCode />
+        <ResendCode
+          action={resendCodeAction}
+          kind="verifyEmail"
+          cooldown={SIGN_UP_RESEND_SECONDS}
+        />
         <p className="text-center text-callout">
           <AuthLink href="/auth/sign-up">{text.wrongEmail}</AuthLink>
         </p>

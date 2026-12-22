@@ -2,8 +2,14 @@ import { describe, expect, it } from 'vitest'
 import {
   IDS,
   asCustomer,
+  withToken,
   accounts,
   bookNewQuote,
+  createCarBooking,
+  errorOf,
+  insertPricedCar,
+  quoteCar,
+  signIn,
   call,
   changeStatus,
   deliveryHandover,
@@ -125,9 +131,9 @@ describe('the reason for cancelling', () => {
 describe('who can cancel', () => {
   it("hides another customer's booking and refuses a second cancellation", async () => {
     const { id } = await bookingOf()
-    expect(
-      (await asCustomer('POST', `/bookings/${id}/cancel`, REASON, accounts.other)).status,
-    ).toBe(404)
+    expect((await withToken(accounts.other)('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(
+      404,
+    )
     await asCustomer('POST', `/bookings/${id}/cancel`, REASON)
     expect((await asCustomer('POST', `/bookings/${id}/cancel`, REASON)).status).toBe(422)
   })
@@ -142,7 +148,7 @@ describe('who can cancel', () => {
 
 describe('changing dates', () => {
   const newDates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-05T08:00:00+03:00' }
-  const change = (id, body = newDates, token) => asCustomer('PATCH', `/bookings/${id}`, body, token)
+  const change = (id, body = newDates, token) => withToken(token)('PATCH', `/bookings/${id}`, body)
 
   it('prices the new dates again from the rate table', async () => {
     const { id } = await bookingOf()
@@ -241,7 +247,42 @@ describe('changing dates: invalid requests', () => {
   it("hides another customer's booking and unknown ids", async () => {
     const { id } = await bookingOf()
     const dates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-04T08:00:00+03:00' }
-    expect((await asCustomer('PATCH', `/bookings/${id}`, dates, accounts.other)).status).toBe(404)
+    expect((await withToken(accounts.other)('PATCH', `/bookings/${id}`, dates)).status).toBe(404)
     expect((await asCustomer('PATCH', `/bookings/${IDS.UNKNOWN}`, dates)).status).toBe(404)
+  })
+})
+
+describe('changing the dates of a booked car', () => {
+  it("prices the new dates from the same car's price today", async () => {
+    const car = await insertPricedCar(db)
+    const quote = await quoteCar(car)
+    const booked = await createCarBooking(quote.body.data.id)
+    await db.query('update vehicles set daily_rate_kes = 5000 where id = $1', [car])
+    const dates = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-04T08:00:00+03:00' }
+    const { body } = await asCustomer('PATCH', `/bookings/${booked.body.data.id}`, dates)
+    expect(body.data.booking.total_kes).toBe(15000)
+  })
+})
+
+describe('a company changing the dates its renter asked for', () => {
+  const later = { start_at: '2027-04-01T08:00:00+03:00', end_at: '2027-04-06T08:00:00+03:00' }
+  const company = async (method, path, body) =>
+    call(method, path, { body, token: await signIn('operator@example.test') })
+
+  it('applies the new price and deposit, and says who moved them', async () => {
+    const quote = await quoteCar(await insertPricedCar(db))
+    const path = `/operator/bookings/${(await createCarBooking(quote.body.data.id)).body.data.id}`
+    const priced = await company('POST', `${path}/date-quote`, later)
+    const { quote_id: quoteId } = priced.body.data
+    const { body } = await company('POST', `${path}/dates`, { quote_id: quoteId })
+    expect(body.data).toMatchObject({
+      total_kes: 20000,
+      security_deposit_kes: 8000,
+      date_changes: 1,
+    })
+    const { events } = (await company('GET', path)).body.data
+    expect(events.at(-1).note).toBe('Dates changed by the company')
+    const again = await company('POST', `${path}/dates`, { quote_id: quoteId })
+    expect(errorOf(again)).toEqual([400, 'VALIDATION_FAILED'])
   })
 })

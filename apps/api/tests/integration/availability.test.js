@@ -124,21 +124,49 @@ describe('cars free for chosen dates', () => {
   })
 })
 
+// A price for one car, or for any car of its class when no car is named.
+const carQuote = async (vehicle) =>
+  (
+    await client.query(
+      `insert into quotes (class_id, vehicle_id, start_at, end_at, handover_type, total_kes,
+         deposit_kes, breakdown, expires_at)
+       values ($1, $2, $3, $4, 'office', 12000, 0, '[]', now() + interval '1 hour') returning id`,
+      [ids.cls, vehicle, ...OPEN],
+    )
+  ).rows[0].id
+const bookQuote = async (quote) =>
+  attempt(client, 'select id, vehicle_id from create_booking_from_quote($1, $2, null)', [
+    quote,
+    ids.custA,
+  ])
+
+describe('a booking priced for a class', () => {
+  const onlyCompaniesHaveCars = () =>
+    client.query("update vehicles set status = 'retired' where operator_id is null")
+  const suspend = (operator) =>
+    client.query("update operators set status = 'suspended' where id = $1", [operator])
+
+  it('never takes the car of a company that is not approved', async () => {
+    await onlyCompaniesHaveCars()
+    await suspend(opIds.opA)
+    expect((await bookQuote(await carQuote(null))).rows[0].vehicle_id).toBe(opIds.vehB)
+    await suspend(opIds.opB)
+    expect((await bookQuote(await carQuote(null))).error?.message).toBe('BOOKING_OVERLAP')
+  })
+
+  it('stays with its company when its dates change', async () => {
+    await onlyCompaniesHaveCars()
+    const { rows } = await bookQuote(await carQuote(null))
+    expect(rows[0].vehicle_id).toBe(opIds.vehA)
+    await client.query("update vehicles set status = 'maintenance' where id = $1", [opIds.vehA])
+    const quote = await carQuote(null)
+    await actAs(client, ids.custA)
+    const moved = await attempt(client, 'select change_booking_dates($1, $2)', [rows[0].id, quote])
+    expect(moved.error?.message).toBe('BOOKING_OVERLAP')
+  })
+})
+
 describe('a booking priced for a car', () => {
-  const carQuote = async (vehicle) =>
-    (
-      await client.query(
-        `insert into quotes (class_id, vehicle_id, start_at, end_at, handover_type, total_kes,
-           deposit_kes, breakdown, expires_at)
-         values ($1, $2, $3, $4, 'office', 12000, 0, '[]', now() + interval '1 hour') returning id`,
-        [ids.cls, vehicle, ...OPEN],
-      )
-    ).rows[0].id
-  const bookQuote = async (quote) =>
-    attempt(client, 'select vehicle_id from create_booking_from_quote($1, $2, null)', [
-      quote,
-      ids.custA,
-    ])
   const change = (quote, column, value) =>
     attempt(client, `update bookings set ${column} = $2 where quote_id = $1`, [quote, value])
 

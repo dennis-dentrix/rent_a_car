@@ -1,8 +1,6 @@
-import { SERVICE_GROUPS } from '@carvo/shared'
+import { SERVICE_GROUPS } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { withParams } from '@/lib/query'
-
-export const SUGGESTION_KINDS = ['service', 'car', 'place']
 
 /**
  * What the header search can offer, as a flat list: each service, each car type, each pick-up place. Every

@@ -3,7 +3,7 @@ import { isPrivatePath } from '@/lib/private-areas'
 // The browser's share of the event dictionary in docs/analytics-events.md: each event, and the only properties it may
 // carry. Events fired from the server (payments, documents) are sent by the API, not listed here. A new event is
 // added to the document first, then here.
-export const BROWSER_EVENTS = {
+const BROWSER_EVENTS = {
   booking_created: ['booking_id', 'class_id', 'total_kes', 'handover_type'],
   booking_details_started: ['vehicle_id', 'class_id'],
   class_viewed: ['class_id', 'price_per_day_kes'],

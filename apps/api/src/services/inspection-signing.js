@@ -9,6 +9,7 @@ import {
 } from '../domain/inspection-code.js'
 import { emailConfigured, sendEmail } from '../lib/email.js'
 import { AppError, fieldError } from '../lib/errors.js'
+import { logger } from '../lib/logger.js'
 import { createDownloadUrl, putObject, signatureKey } from '../lib/storage.js'
 import { unwrap, withServiceRole } from '../lib/supabase.js'
 import { fingerprint, loadReport } from './inspection-facts.js'
@@ -19,12 +20,17 @@ import { findOne } from './records.js'
 const PNG_HEADER = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
 // The caller may see this report: Row Level Security shows a company its own, a renter their own, staff any.
-const assertVisible = (db, recordId) => findOne(db, 'handover_records', 'id', recordId)
+const assertVisible = (db, recordId) =>
+  findOne(db, { table: 'handover_records', columns: 'id', id: recordId })
 
 // The company side belongs to the company that runs the booking. Seeing a report is not enough: someone who runs one
 // company also sees the reports on cars they rented from another.
-async function assertRunBy({ db, operatorId }, recordId) {
-  const report = await findOne(db, 'handover_records', 'booking:bookings(operator_id)', recordId)
+export async function assertRunBy({ db, operatorId }, recordId) {
+  const report = await findOne(db, {
+    table: 'handover_records',
+    columns: 'booking:bookings(operator_id)',
+    id: recordId,
+  })
   if (report.booking?.operator_id !== operatorId) throw new AppError('NOT_FOUND')
 }
 
@@ -47,7 +53,7 @@ export async function getReport({ db }, recordId) {
   await assertVisible(db, recordId)
   return withServiceRole('read_inspection', async (admin) => {
     const report = await loadSealed(admin, recordId)
-    const { booking, ...record } = report.record
+    const { booking, revision: _revision, ...record } = report.record
     return {
       ...record,
       reference: booking.reference,
@@ -72,13 +78,12 @@ export async function getReport({ db }, recordId) {
 
 /** A ten-minute link to the sealed PDF. */
 export async function getSealedPdfUrl({ db }, recordId) {
-  const sealed = await findOne(
-    db,
-    'inspection_reports',
-    'storage_path',
-    recordId,
-    'handover_record_id',
-  )
+  const sealed = await findOne(db, {
+    table: 'inspection_reports',
+    columns: 'storage_path',
+    id: recordId,
+    idColumn: 'handover_record_id',
+  })
   return createDownloadUrl(sealed.storage_path, 'application/pdf')
 }
 
@@ -120,6 +125,7 @@ async function store(admin, signing) {
       method,
       signature_path: path,
       report_sha256: input.report_sha256,
+      report_revision: report.record.revision,
       ip_address: evidence.ip ?? null,
       user_agent: evidence.userAgent?.slice(0, 300) ?? null,
     }),
@@ -133,7 +139,7 @@ const save = async (auth, signing) => {
 }
 
 /** The rental company signs. The router has already checked the caller is its person. */
-export async function signAsCompany(auth, recordId, input, evidence) {
+export async function signAsCompany(auth, recordId, { input, evidence }) {
   await assertRunBy(auth, recordId)
   const signing = { recordId, party: 'operator', signerId: auth.user.id, method: 'on_device' }
   return save(auth, { ...signing, input, evidence })
@@ -146,7 +152,7 @@ async function renterOf(admin, recordId) {
 }
 
 /** The renter signs from their own account. Only the person who booked can. */
-export async function signAsRenter(auth, recordId, input, evidence) {
+export async function signAsRenter(auth, recordId, { input, evidence }) {
   await assertVisible(auth.db, recordId)
   const renter = await withServiceRole('sign_inspection', (admin) => renterOf(admin, recordId))
   if (renter.id !== auth.user.id) throw new AppError('NOT_FOUND')
@@ -180,6 +186,23 @@ async function issueCode(admin, recordId, now) {
   return code
 }
 
+const dropCode = async (admin, recordId) =>
+  unwrap(await admin.from('inspection_codes').delete().eq('handover_record_id', recordId))
+
+// A code that never left is thrown away, so another can be sent at once.
+async function deliverCode({ admin, recordId, send }, message) {
+  try {
+    await send(message)
+  } catch (error) {
+    logger.error('inspection_code_not_sent', { recordId, message: error.message })
+    await dropCode(admin, recordId)
+    throw new AppError('EMAIL_NOT_SENT', {
+      message:
+        'The code was not emailed because our email service did not accept it. The renter can sign from their account instead.',
+    })
+  }
+}
+
 /** Emails the renter a code to sign with on the company's screen. */
 export async function sendRenterCode(auth, recordId, { send = sendEmail, now = new Date() } = {}) {
   await assertRunBy(auth, recordId)
@@ -193,7 +216,7 @@ export async function sendRenterCode(auth, recordId, { send = sendEmail, now = n
     const renter = await renterOf(admin, recordId)
     const code = await issueCode(admin, recordId, now)
     const email = renderEmail('inspection_code', { payload: { code, minutes: CODE_MINUTES } })
-    await send({ to: renter.email, ...email })
+    await deliverCode({ admin, recordId, send }, { to: renter.email, ...email })
     return { sent_to: renter.email, minutes: CODE_MINUTES }
   })
 }
@@ -226,12 +249,10 @@ async function useCode(admin, recordId, code) {
 }
 
 const spendCode = (recordId) =>
-  withServiceRole('sign_inspection', async (admin) =>
-    unwrap(await admin.from('inspection_codes').delete().eq('handover_record_id', recordId)),
-  )
+  withServiceRole('sign_inspection', (admin) => dropCode(admin, recordId))
 
 /** The renter signs on the company's screen, proving who they are with the emailed code. */
-export async function signWithCode(auth, recordId, { code, ...input }, evidence) {
+export async function signWithCode(auth, recordId, { input: { code, ...input }, evidence }) {
   await assertRunBy(auth, recordId)
   const renter = await withServiceRole('sign_inspection', async (admin) => {
     await useCode(admin, recordId, code)

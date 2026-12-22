@@ -130,6 +130,14 @@ describe('contact details before a booking is agreed', () => {
     ])
   })
 
+  it.each(['22.12.2026 - 25.12.2026', '2026-12-22 10:00', '2026-12-22 - 2026-12-25'])(
+    'leaves a stay written as %s',
+    async (stay) => {
+      await start(ids.custB, `${stay}, or 0712.345.678`)
+      expect(await bodies(ids.custB)).toEqual([`${stay}, or [hidden until booked]`])
+    },
+  )
+
   it('are shown once the renter has a confirmed booking with the company', async () => {
     await start(ids.custA, TEXT)
     expect(await bodies(ids.custA)).toEqual([TEXT])

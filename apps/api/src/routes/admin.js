@@ -6,7 +6,8 @@ import {
   listQuerySchema,
   updateStaffSchema,
   updateVehicleSchema,
-} from '@carvo/shared'
+  decidePictureReportSchema,
+} from '@fika/shared'
 import { idParam, requireRoles } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
 import { adminDataRouter } from './admin-data.js'
@@ -16,8 +17,9 @@ import { adminOperatorsRouter } from './admin-operators.js'
 import { adminPostsRouter } from './posts.js'
 import { adminServicesRouter } from './admin-services.js'
 import { createOwner, getOwner, listOwners } from '../services/owners.js'
-import { inviteStaff, listStaff, updateStaff } from '../services/staff-accounts.js'
-import { createVehicle, updateVehicle } from '../services/vehicles.js'
+import { decidePictureReport, listPictureReports } from '../services/picture-reports.js'
+import { inviteStaff, listStaff, resendInvite, updateStaff } from '../services/staff-accounts.js'
+import { assertPlatformCar, createVehicle, updateVehicle } from '../services/vehicles.js'
 
 // Admin only.
 export const adminRouter = Router()
@@ -28,7 +30,28 @@ adminRouter.use(adminDataRouter)
 adminRouter.use(adminServicesRouter)
 adminRouter.use(adminPostsRouter)
 adminRouter.use(adminOperatorsRouter)
+// A rental company's car is read here, never changed. Before the car's routes, so no upload link is given for one.
+adminRouter.use('/vehicles/:id', async (req, _res, next) => {
+  if (req.method !== 'GET') await assertPlatformCar(req.auth.db, req.params.id)
+  next()
+})
 mountFleetDetails(adminRouter)
+
+adminRouter.get(
+  '/picture-reports',
+  handle(async (req) => ({ data: await listPictureReports(req.auth.db) })),
+)
+
+adminRouter.post(
+  '/picture-reports/:id/decide',
+  handle(async (req) => ({
+    data: await decidePictureReport(
+      req.auth.db,
+      req.params.id,
+      decidePictureReportSchema.parse(req.body),
+    ),
+  })),
+)
 
 adminRouter.post(
   '/vehicles',
@@ -74,6 +97,11 @@ adminRouter.post(
     data: await inviteStaff(req.auth, inviteStaffSchema.parse(req.body)),
     status: 201,
   })),
+)
+
+adminRouter.post(
+  '/staff/:id/invite',
+  handle(async (req) => ({ data: await resendInvite(req.auth, req.params.id) })),
 )
 
 adminRouter.patch(

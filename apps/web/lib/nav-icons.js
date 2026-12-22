@@ -2,7 +2,6 @@ import {
   BadgePercent,
   Building2,
   CalendarDays,
-  Car,
   CarFront,
   CircleHelp,
   ClipboardCheck,
@@ -31,14 +30,14 @@ import {
   Users,
   Waypoints,
   MessageSquare,
-} from 'lucide-react'
+} from '@/components/icons'
 
 // Menu icons, chosen by name: a server component cannot hand a component function to a client one. One icon per
 // page, so a page is recognised before its label is read.
 export const NAV_ICONS = {
   audit: ScrollText,
   bookings: CalendarDays,
-  car: Car,
+  car: CarFront,
   classes: Shapes,
   companies: Building2,
   company: Building2,

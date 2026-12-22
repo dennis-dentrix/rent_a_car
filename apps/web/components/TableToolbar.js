@@ -1,6 +1,6 @@
 'use client'
 
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search } from '@/components/icons'
 import Button from '@/components/Button'
 import { TYPED_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'

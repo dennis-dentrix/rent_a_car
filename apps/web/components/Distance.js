@@ -1,6 +1,6 @@
 'use client'
 
-import { Navigation } from 'lucide-react'
+import { Navigation } from '@/components/icons'
 import { distanceKm, distanceText } from '@/lib/pin'
 import { usePosition } from '@/lib/use-position'
 

@@ -1,4 +1,4 @@
-import { CANCEL_REASONS } from '@carvo/shared'
+import { CANCEL_REASONS } from '@fika/shared'
 
 const LATE = 'Late cancellation. '
 

@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from '@/components/icons'
 import ArcBackdrop from '@/components/ArcBackdrop'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'

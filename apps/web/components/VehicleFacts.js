@@ -1,9 +1,11 @@
-import { formatMoney } from '@carvo/shared'
+import { formatMoney } from '@fika/shared'
 import CarRate from '@/components/CarRate'
 import Fact from '@/components/Fact'
 import Panel from '@/components/Panel'
 import { copy } from '@/copy/en'
 import { carFactList } from '@/lib/car-facts'
+import { Info } from '@/components/icons'
+import EmptyState from '@/components/EmptyState'
 
 const text = copy.adminFleet.vehicle
 
@@ -11,7 +13,7 @@ function Details({ vehicle }) {
   const facts = carFactList(vehicle)
   return (
     <Panel title={text.detailsTitle}>
-      {facts.length === 0 && <p className="text-cell text-label-2">{text.noDetails}</p>}
+      {facts.length === 0 && <EmptyState variant="inline" icon={Info} title={text.noDetails} />}
       <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {facts.map((fact) => (
           <Fact key={fact.key} label={fact.label} value={fact.value} />
@@ -35,10 +37,18 @@ function Pricing({ vehicle, car }) {
   const hired = copy.carFacts.chauffeur[vehicle.chauffeur_option]
   return (
     <Panel title={text.pricingTitle} hint={text.pricingNote}>
-      <div className="mb-4 rounded-control bg-bg-grouped p-3">
-        <CarRate car={car} value={vehicle.daily_rate_kes} />
-      </div>
+      {!car.isViewOnly && (
+        <div className="mb-4 rounded-control bg-bg-grouped p-3">
+          <CarRate car={car} value={vehicle.daily_rate_kes} />
+        </div>
+      )}
       <dl className="grid grid-cols-2 gap-4">
+        {car.isViewOnly && (
+          <Fact
+            label={copy.adminFleet.rate.label}
+            value={money(vehicle.daily_rate_kes) ?? text.notSet}
+          />
+        )}
         <Fact
           label={text.chauffeurRate}
           value={money(vehicle.chauffeur_daily_kes) ?? text.notSet}
@@ -51,6 +61,9 @@ function Pricing({ vehicle, car }) {
   )
 }
 
+// A company's car with no private owner is the company's own, not the platform's.
+const ownerName = ({ owner, company }) => owner?.full_name ?? company ?? text.ownerNone
+
 function Records({ vehicle }) {
   return (
     <Panel title={text.recordsTitle}>
@@ -60,7 +73,7 @@ function Records({ vehicle }) {
           label={text.mileage}
           value={vehicle.mileage_km?.toLocaleString('en-KE') ?? text.notSet}
         />
-        <Fact label={text.owner} value={vehicle.owner?.full_name ?? text.ownerNone} />
+        <Fact label={text.owner} value={ownerName(vehicle)} />
       </dl>
     </Panel>
   )

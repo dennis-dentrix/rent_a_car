@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@/components/icons'
 import SectionHeading from '@/components/SectionHeading'
 import { copy } from '@/copy/en'
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import IconButton from '@/components/IconButton'
 import Overlay from '@/components/Overlay'
 import { copy } from '@/copy/en'

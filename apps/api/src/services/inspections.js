@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { inspectionPurpose } from '@carvo/shared'
+import { MIN_INSPECTION_PHOTOS, PHOTOS_NEEDED, inspectionPurpose } from '@fika/shared'
 import { AppError, fieldError } from '../lib/errors.js'
 import {
   assertUploaded,
@@ -7,7 +7,8 @@ import {
   createUploadUrl,
   inspectionKey,
 } from '../lib/storage.js'
-import { unwrap } from '../lib/supabase.js'
+import { unwrap, withServiceRole } from '../lib/supabase.js'
+import { assertRunBy } from './inspection-signing.js'
 import { findOne } from './records.js'
 
 const REPORT_COLUMNS =
@@ -21,7 +22,7 @@ const FILE_COLUMNS = 'id, handover_record_id, kind, label, caption, content_type
  * path in each answer is what the report then refers to.
  */
 export async function createInspectionUploads({ db }, bookingId, { files }) {
-  await findOne(db, 'bookings', 'id', bookingId)
+  await findOne(db, { table: 'bookings', columns: 'id', id: bookingId })
   return Promise.all(
     files.map(async (file) => {
       const key = inspectionKey(bookingId, randomUUID(), file.content_type)
@@ -38,7 +39,8 @@ export async function createInspectionUploads({ db }, bookingId, { files }) {
 /** Every file in a report must be under this booking's folder and really be in storage. */
 async function verifyFiles({ booking_id, files }) {
   const folder = `inspections/${booking_id}/`
-  if (files.some((file) => !file.storage_path.startsWith(folder))) {
+  const isElsewhere = ({ storage_path: path }) => !path.startsWith(folder) || path.includes('..')
+  if (files.some(isElsewhere)) {
     throw fieldError('files', 'A file does not belong to this booking. Request upload links first.')
   }
   await Promise.all(
@@ -52,9 +54,63 @@ async function verifyFiles({ booking_id, files }) {
   )
 }
 
+// The earlier files being kept must be this report's, and enough photos must remain.
+async function assertKept(db, id, { keep_file_ids: keep, files }) {
+  const earlier = unwrap(
+    await db.from('inspection_files').select('id, kind').eq('handover_record_id', id),
+  )
+  const kept = earlier.filter((file) => keep.includes(file.id))
+  if (kept.length !== keep.length) {
+    throw fieldError('keep_file_ids', 'A file to keep is not part of this report.')
+  }
+  const photos = [...kept, ...files].filter((file) => file.kind === 'photo')
+  if (photos.length < MIN_INSPECTION_PHOTOS) throw fieldError('files', PHOTOS_NEEDED)
+}
+
+// The correction is saved past Row Level Security, so the rule that only an approved company writes is asked here.
+async function assertMayCorrect(auth, id) {
+  await assertRunBy(auth, id)
+  const canWrite = unwrap(
+    await auth.db.rpc('operator_can_write', { p_operator_id: auth.operatorId }),
+  )
+  if (!canWrite) throw new AppError('FORBIDDEN')
+}
+
+/**
+ * Corrects a report that both sides have not yet signed. A signature already given is removed, to be given again
+ * for the corrected report. The database refuses once both have signed.
+ */
+export async function updateInspection(auth, id, input) {
+  await assertMayCorrect(auth, id)
+  await assertKept(auth.db, id, input)
+  const { booking_id } = await findOne(auth.db, {
+    table: 'handover_records',
+    columns: 'booking_id',
+    id,
+  })
+  await verifyFiles({ booking_id, files: input.files })
+  const { files, keep_file_ids: keep, ...report } = input
+  await withServiceRole('correct_inspection', async (admin) =>
+    unwrap(
+      await admin.rpc('amend_inspection', {
+        p_record_id: id,
+        p_editor: auth.user.id,
+        p_report: report,
+        p_keep: keep,
+        p_files: files,
+      }),
+    ),
+  )
+  return getInspection(auth.db, id)
+}
+
 /** A link to open one inspection file. The customer who rented and staff can open it; others cannot see it. */
 export async function getInspectionFileUrl({ db }, id) {
-  const file = await findOne(db, 'inspection_files', 'storage_path, content_type', id)
+  const file = await findOne(db, {
+    table: 'inspection_files',
+    columns: 'storage_path, content_type',
+    id,
+  })
   return createDownloadUrl(file.storage_path, file.content_type)
 }
 
@@ -78,7 +134,7 @@ export async function createInspection({ db }, input) {
 }
 
 async function getInspection(db, id) {
-  const report = await findOne(db, 'handover_records', REPORT_COLUMNS, id)
+  const report = await findOne(db, { table: 'handover_records', columns: REPORT_COLUMNS, id })
   const files = unwrap(
     await db.from('inspection_files').select(FILE_COLUMNS).eq('handover_record_id', id),
   )
@@ -87,7 +143,7 @@ async function getInspection(db, id) {
 
 /** Every inspection report for a booking, pickup and return, with its files. */
 export async function listInspections({ db }, bookingId) {
-  await findOne(db, 'bookings', 'id', bookingId)
+  await findOne(db, { table: 'bookings', columns: 'id', id: bookingId })
   const reports = unwrap(
     await db
       .from('handover_records')

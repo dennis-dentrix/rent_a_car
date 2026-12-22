@@ -34,13 +34,20 @@ function Cancel({ bookingId }) {
 export default function HireNextStep({ booking }) {
   const next = nextStep(booking.status)
   return (
-    <Panel title={text.title} hint={next ? text.needs[next] : text.done}>
+    <Panel
+      isCollapsible
+      isDone={!next}
+      title={text.title}
+      hint={next ? text.needs[next] : text.done}
+    >
       {next && (
         <AdminDecision
           key={next}
           action={hireStatusAction}
           id={booking.id}
           answerName="to_status"
+          noteName={next === 'confirmed' ? 'note' : undefined}
+          noteLabel={text.confirmNote}
           answers={[{ value: next, label: text.steps[next], variant: 'primary' }]}
         />
       )}

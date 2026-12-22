@@ -50,7 +50,7 @@ export default function Dropdown({ isOpen, onClose, anchorRef, children }) {
     <div
       ref={panelRef}
       style={placement(box)}
-      className="animate-menu-in fixed z-sheet origin-top-left overflow-y-auto rounded-panel border border-separator bg-surface p-2 shadow-2"
+      className="animate-menu-in fixed z-sheet origin-top-left overflow-y-auto rounded-panel border border-separator bg-surface-raised p-2 shadow-2"
     >
       {children}
     </div>,

@@ -49,8 +49,8 @@ export function LogoVariants() {
     <div className="flex flex-wrap items-center gap-6">
       <Logo />
       <Logo variant="mark" size={40} />
-      <Logo variant="mark" size={16} hasDot={false} />
-      <Logo variant="mark" tone="current" size={40} hasDot={false} />
+      <Logo variant="mark" size={16} />
+      <Logo variant="mark" tone="current" size={40} isSingleColour />
       <Logo variant="tile" size={56} />
     </div>
   )

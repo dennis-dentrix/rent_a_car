@@ -11,7 +11,7 @@ onBackgroundWork(waitUntil)
 createApp().listen(PORT)
 const api = httpServerHandler({ port: PORT })
 
-const SCHEDULED_JOBS = ['expire-holds', 'send-notifications']
+const SCHEDULED_JOBS = ['expire-holds', 'send-notifications', 'purge-deleted']
 
 // A job is a POST to the app's own protected route, not a direct function call, so the job-secret check
 // and the response envelope are the same as for any other caller.

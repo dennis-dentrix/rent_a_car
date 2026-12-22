@@ -1,11 +1,11 @@
-import { publishProblems, slugify } from '@carvo/shared/posts'
+import { publishProblems, slugify } from '@fika/shared/posts'
 
 // The editor keeps a guide as text boxes: a paragraph box is one string, a list box is one item per line. These
 // helpers turn that into what the API takes (and back), so the screen never has to think in arrays.
 
 let counter = 0
 /** A key React can use to tell list rows apart while they are being edited. */
-export const newKey = () => `row-${(counter += 1)}`
+const newKey = () => `row-${(counter += 1)}`
 
 export const textToParagraphs = (text) =>
   text
@@ -19,8 +19,8 @@ export const textToItems = (text) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-export const paragraphsToText = (paragraphs) => paragraphs.join('\n\n')
-export const itemsToText = (items = []) => items.join('\n')
+const paragraphsToText = (paragraphs) => paragraphs.join('\n\n')
+const itemsToText = (items = []) => items.join('\n')
 
 export const blankSection = () => ({
   key: newKey(),

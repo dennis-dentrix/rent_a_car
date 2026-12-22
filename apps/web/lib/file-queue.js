@@ -22,3 +22,6 @@ export const queueReducer = (items, action) => CHANGES[action.type](items, actio
 
 /** The files the upload button sends: new ones, and ones that failed. */
 export const sendable = (items) => items.filter((item) => ['ready', 'failed'].includes(item.status))
+
+/** Biggest first: the slow ones go while the person is paying attention, and what is left feels quick. */
+export const largestFirst = (items) => [...items].sort((a, b) => b.file.size - a.file.size)

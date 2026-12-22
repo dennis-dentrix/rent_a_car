@@ -30,6 +30,16 @@ export const createStaffEnquirySchema = z
   })
 
 export const listEnquiriesQuerySchema = z.strictObject({
-  status: z.enum(['open', 'converted']).optional(),
+  status: z.enum(['open', 'converted', 'closed']).optional(),
   ...pageFields,
 })
+
+export const enquiryReplySchema = z.strictObject({ body: z.string().trim().min(1).max(2000) })
+
+/** Connect the enquiry to a booking, or close or reopen it: one change at a time. */
+export const updateEnquirySchema = z
+  .strictObject({ booking_id: z.uuid().optional(), is_closed: z.boolean().optional() })
+  .refine((change) => (change.booking_id === undefined) !== (change.is_closed === undefined), {
+    message: 'Send either booking_id or is_closed.',
+    path: ['booking_id'],
+  })

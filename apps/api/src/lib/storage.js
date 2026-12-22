@@ -7,15 +7,17 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { allowsContentType } from '@carvo/shared'
+import { randomUUID } from 'node:crypto'
+import { allowsContentType } from '@fika/shared'
 import { AppError } from './errors.js'
 import { logger } from './logger.js'
 import { SNIFF_BYTES, detectContentType } from './file-sniff.js'
+import { isScreeningOn, screenPicture } from './screening.js'
 
 // The private bucket for identity documents and inspection files (Cloudflare R2, which speaks the S3
 // protocol). Files go straight from the browser to the bucket on short-lived signed links; the API never
 // handles the file itself. In local development the same code talks to Supabase Storage.
-export const LINK_SECONDS = 600
+const LINK_SECONDS = 600
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -42,10 +44,13 @@ function s3() {
   return client
 }
 
+const TIMEOUT_MS = 20_000
+const send = (command) => s3().send(command, { abortSignal: AbortSignal.timeout(TIMEOUT_MS) })
+
 // Blog images, profile pictures, and car photos are public (search engines, share previews, and every page that shows a face must
 // fetch them), so everything under these folders lives in the public bucket. Every other file is private. The key
 // alone says which, so no caller can choose wrongly.
-const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/']
+const PUBLIC_PREFIXES = ['blog/', 'avatars/', 'vehicles/', 'logos/']
 const isPublicKey = (key) => PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix))
 const bucket = (key) => (isPublicKey(key) ? process.env.R2_PUBLIC_BUCKET : process.env.R2_BUCKET)
 
@@ -57,6 +62,9 @@ export const blogImageKey = (postId, imageId, contentType) =>
 
 export const avatarKey = (userId, fileId, contentType) =>
   `avatars/${userId}/${fileId}.${EXTENSIONS[contentType]}`
+
+export const companyLogoKey = (operatorId, fileId, contentType) =>
+  `logos/${operatorId}/${fileId}.${EXTENSIONS[contentType]}`
 
 export const vehiclePhotoKey = (vehicleId, fileId, contentType) =>
   `vehicles/${vehicleId}/${fileId}.${EXTENSIONS[contentType]}`
@@ -111,7 +119,7 @@ export async function createDownloadUrl(key, contentType) {
 /** The stored file's size, type, and version tag, or null when nothing has been uploaded under that key. */
 async function describeObject(key) {
   try {
-    const head = await s3().send(new HeadObjectCommand({ Bucket: bucket(key), Key: key }))
+    const head = await send(new HeadObjectCommand({ Bucket: bucket(key), Key: key }))
     return { size: head.ContentLength, contentType: head.ContentType, etag: head.ETag }
   } catch (error) {
     if (error.$metadata?.httpStatusCode === 404) return null
@@ -120,14 +128,14 @@ async function describeObject(key) {
 }
 
 async function readStart(key) {
-  const response = await s3().send(
+  const response = await send(
     new GetObjectCommand({ Bucket: bucket(key), Key: key, Range: `bytes=0-${SNIFF_BYTES - 1}` }),
   )
   return Buffer.from(await response.Body.transformToByteArray())
 }
 
 /** A file that failed a check is removed, so it can never be served. */
-const discard = (key) => s3().send(new DeleteObjectCommand({ Bucket: bucket(key), Key: key }))
+const discard = (key) => send(new DeleteObjectCommand({ Bucket: bucket(key), Key: key }))
 
 const refuse = (message) => new AppError('VALIDATION_FAILED', { message })
 
@@ -151,6 +159,29 @@ export async function assertUploaded(key, { sizeBytes, contentType, purpose }) {
   return stored.etag
 }
 
+/**
+ * Checks an uploaded public picture and, when screening is on, has it looked at. Resolves to the path to save.
+ * The upload link still works for some minutes and could overwrite what was just looked at, so the very bytes that
+ * passed are stored again under a name no link knows.
+ */
+export async function publishPicture(key, declared) {
+  await assertUploaded(key, declared)
+  if (!isScreeningOn()) return key
+  const bytes = await readFile(key)
+  const kinds = await screenPicture(bytes)
+  if (kinds.length) {
+    await discard(key)
+    logger.warn('picture_refused', { folder: key.split('/')[0], kinds: kinds.join(',') })
+    throw refuse(
+      'That picture was not accepted: our automatic check found adult or violent content. Choose another.',
+    )
+  }
+  const published = key.replace(/[^/]+(?=\.[a-z]+$)/, randomUUID())
+  await putObject(published, bytes, declared.contentType)
+  await discard(key)
+  return published
+}
+
 /** The stored file is still the one that was checked. A signed upload link must not swap it afterwards. */
 export async function assertUnchanged(key, etag) {
   const stored = await describeObject(key)
@@ -169,13 +200,13 @@ export async function describeFile(key) {
 
 /** The whole of a stored file, for putting a picture into a report or attaching one to an email. */
 export async function readFile(key) {
-  const response = await s3().send(new GetObjectCommand({ Bucket: bucket(key), Key: key }))
+  const response = await send(new GetObjectCommand({ Bucket: bucket(key), Key: key }))
   return Buffer.from(await response.Body.transformToByteArray())
 }
 
 /** Store a file the API made itself (the signed agreement), under a key it chose. Returns its version tag. */
 export async function putObject(key, bytes, contentType) {
-  const stored = await s3().send(
+  const stored = await send(
     new PutObjectCommand({
       Bucket: bucket(key),
       Key: key,
@@ -188,12 +219,12 @@ export async function putObject(key, bytes, contentType) {
 }
 
 /** Remove files from the public bucket in one request. A key that is not there is not an error. */
-export async function deletePublicObjects(keys) {
+async function deletePublicObjects(keys) {
   if (keys.length === 0) return
   if (!keys.every(isPublicKey)) {
     throw new Error('deletePublicObjects was given a key outside the public folder.')
   }
-  await s3().send(
+  await send(
     new DeleteObjectsCommand({
       Bucket: bucket(keys[0]),
       Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },

@@ -6,7 +6,7 @@ import {
   listQuerySchema,
   updateImageSchema,
   updatePostSchema,
-} from '@carvo/shared'
+} from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { publicCache } from '../middleware/cache.js'
 import { handle } from '../middleware/respond.js'
@@ -103,8 +103,7 @@ adminPostsRouter.patch(
   handle(async (req) => ({
     data: await updateImage(
       req.auth.db,
-      req.params.id,
-      req.params.imageId,
+      { postId: req.params.id, imageId: req.params.imageId },
       updateImageSchema.parse(req.body),
     ),
   })),

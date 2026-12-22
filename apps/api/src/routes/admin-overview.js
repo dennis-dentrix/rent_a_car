@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { listQuerySchema } from '@carvo/shared'
+import { listQuerySchema } from '@fika/shared'
 import { handle } from '../middleware/respond.js'
 import { getOverview, listAudit } from '../services/admin-overview.js'
 import { bookingOutcomes } from '../services/booking-journey.js'

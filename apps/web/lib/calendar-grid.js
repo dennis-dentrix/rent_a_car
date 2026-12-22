@@ -1,4 +1,4 @@
-import { nairobiDayRange } from '@carvo/shared'
+import { nairobiDayRange } from '@fika/shared'
 import { addDays } from '@/lib/calendar'
 
 export const calendarDays = (from, count) =>

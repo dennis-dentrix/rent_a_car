@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { httpsRedirects } from './https-redirect.js'
+import { domainRedirects, httpsRedirects } from './https-redirect.js'
 import { llmsText } from './llms.js'
 import { searchHeaders } from './search-visibility.js'
 import { pageMetadata } from './seo.js'
@@ -112,6 +112,16 @@ describe('plain HTTP', () => {
     })
     expect(httpsRedirects('http://localhost:3000')).toEqual([])
     expect(httpsRedirects(undefined)).toEqual([])
+  })
+})
+
+describe('another domain we own', () => {
+  it('is sent permanently to the main one, with and without www', () => {
+    const rules = domainRedirects({ domain: 'example.com', redirectDomains: ['example.co.ke'] })
+    expect(rules.map((rule) => rule.has[0].value)).toEqual(['example.co.ke', 'www.example.co.ke'])
+    for (const rule of rules) {
+      expect(rule).toMatchObject({ destination: 'https://example.com/:path*', permanent: true })
+    }
   })
 })
 

@@ -1,13 +1,13 @@
 import { AppError } from '../lib/errors.js'
 import { unwrap } from '../lib/supabase.js'
 import { findOne } from './records.js'
-import { convertFromKes, nairobiDate } from '@carvo/shared'
+import { convertFromKes, nairobiDate } from '@fika/shared'
 
 /**
  * The daily rates in force on a date, as a Map of class id to rate. One query for any number of classes;
  * the database allows only one rate per class and day, so each class has at most one row.
  */
-export async function ratesOn(db, classIds, date) {
+async function ratesOn(db, classIds, date) {
   const day = nairobiDate(date)
   const rows = unwrap(
     await db
@@ -15,7 +15,7 @@ export async function ratesOn(db, classIds, date) {
       .select('class_id, price_kes, usd_override')
       .in('class_id', classIds)
       .eq('duration_type', 'day')
-      // Renters are priced from Carvo's rates. An operator's own rates are not read here until request-and-accept
+      // Renters are priced from platform rates. An operator's own rates are not read here until request-and-accept
       // prices a booking from the operator (product pack section 25.9).
       .is('operator_id', null)
       .lte('effective_from', day)
@@ -53,7 +53,7 @@ export async function listDisplayRates(db) {
   )
 }
 
-export async function availableCount(db, classId, startAt, endAt) {
+export async function availableCount(db, { classId, startAt, endAt }) {
   return unwrap(
     await db.rpc('available_vehicle_count', {
       p_class_id: classId,
@@ -115,7 +115,7 @@ export async function listClasses(db, { from, to, currency, service }) {
 
 /** A public vehicle class by id, or a NOT_FOUND error. */
 export async function findPublicClass(db, id) {
-  const cls = await findOne(db, 'vehicle_classes', '*', id)
+  const cls = await findOne(db, { table: 'vehicle_classes', columns: '*', id })
   if (!cls.is_public) throw new AppError('NOT_FOUND')
   return cls
 }

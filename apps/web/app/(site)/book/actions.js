@@ -1,6 +1,6 @@
 'use server'
 
-import { bookingResponseSchema, createReviewSchema, quoteResponseSchema } from '@carvo/shared'
+import { bookingResponseSchema, createReviewSchema, quoteResponseSchema } from '@fika/shared'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -17,6 +17,7 @@ import {
   refusalText,
   typedValues,
 } from '@/lib/booking-request'
+import { problemFor } from '@/lib/problem'
 
 // The price is worked out again by the server. If it differs from the one shown, nothing is booked.
 async function freshQuote(formData) {
@@ -27,7 +28,7 @@ async function freshQuote(formData) {
   if (result.error) return { refused: refusal(result) }
   if (result.data.total_kes === Number(formData.get('total'))) return { quoteId: result.data.id }
   revalidatePath(`/book/${formData.get('car_id')}`)
-  return { refused: { error: refusalText('priceChanged') } }
+  return { refused: { error: refusalText({ error: 'priceChanged' }) } }
 }
 
 /** Books the car and answers with the booking, or with what to fix. */
@@ -69,7 +70,7 @@ export async function reviewAction(_state, formData) {
   const token = readTokens(await cookies()).accessToken
   const path = `/bookings/${encodeURIComponent(id)}/review`
   const result = await apiSend('POST', path, { token, body: input.data })
-  if (result.error) return { error: result.message ?? refusalText(result.error), values }
+  if (result.error) return { error: problemFor(result), values }
   revalidatePath(`/account/bookings/${id}`)
   return { status: 'saved' }
 }
@@ -83,7 +84,7 @@ export async function cancelBookingAction(_state, formData) {
   const path = `/bookings/${encodeURIComponent(id)}/cancel`
   const result = await apiSend('POST', path, { token, body: request.body })
   if (result.error) {
-    return { error: result.message ?? refusalText(result.error), values: request.body }
+    return { error: problemFor(result), values: request.body }
   }
   revalidatePath(`/account/bookings/${id}`)
   return { status: 'saved' }

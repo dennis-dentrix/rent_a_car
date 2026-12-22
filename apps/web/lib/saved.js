@@ -1,4 +1,4 @@
-import { MAX_SAVED_CARS } from '@carvo/shared'
+import { MAX_SAVED_CARS } from '@fika/shared'
 
 // The cars a visitor saved, kept in a cookie on their device so the server can show them. Newest first.
 export const SAVED_COOKIE = 'saved_cars'

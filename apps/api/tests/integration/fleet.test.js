@@ -9,6 +9,7 @@ import {
   insertOwner,
   insertOwnerWithPrivateDetails,
   insertTracker,
+  transition,
   withSeededTransaction,
 } from './helpers.js'
 
@@ -48,24 +49,27 @@ describe('chassis numbers', () => {
 })
 
 describe('vehicle owners and agreements', () => {
+  const agree = (ownerId, dates) =>
+    insertAgreement(client, { ownerId, vehicleId: ids.veh1, ...dates })
+
   it('sets the vehicle owner when the first agreement is made', async () => {
     const owner = await insertOwner(client)
-    await insertAgreement(client, owner, ids.veh1)
+    await agree(owner)
     const { rows } = await client.query('select owner_id from vehicles where id = $1', [ids.veh1])
     expect(rows[0].owner_id).toBe(owner)
   })
 
   it('rejects an agreement for a vehicle that belongs to another owner', async () => {
-    await insertAgreement(client, await insertOwner(client), ids.veh1)
+    await agree(await insertOwner(client))
     const second = await insertOwner(client, 'Owner Two', '+254711000012')
-    const result = await insertAgreement(client, second, ids.veh1, '2027-06-01')
+    const result = await agree(second, { start: '2027-06-01' })
     expect(result.error?.message).toContain('CONFLICT')
   })
 
   it('rejects overlapping agreements on one vehicle', async () => {
     const owner = await insertOwner(client)
-    await insertAgreement(client, owner, ids.veh1, '2026-01-01', '2026-12-31')
-    const result = await insertAgreement(client, owner, ids.veh1, '2026-06-01')
+    await agree(owner, { start: '2026-01-01', end: '2026-12-31' })
+    const result = await agree(owner, { start: '2026-06-01' })
     expect(result.error?.code).toBe(EXCLUSION_VIOLATION)
   })
 
@@ -131,22 +135,28 @@ describe('owner records write access', () => {
 
 describe('trackers', () => {
   it('allows only one active tracker per vehicle', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
-    expect((await insertTracker(client, ids.veh1, 'IMEI-2')).error?.code).toBe(UNIQUE_VIOLATION)
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-2' })).error?.code,
+    ).toBe(UNIQUE_VIOLATION)
   })
 
   it('allows a new tracker once the old one is removed', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1', 'removed')
-    expect((await insertTracker(client, ids.veh1, 'IMEI-2')).error).toBeNull()
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1', status: 'removed' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-2' })).error,
+    ).toBeNull()
   })
 
   it('rejects the same device on two vehicles', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
-    expect((await insertTracker(client, ids.veh2, 'IMEI-1')).error?.code).toBe(UNIQUE_VIOLATION)
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
+    expect(
+      (await insertTracker(client, { vehicleId: ids.veh2, deviceId: 'IMEI-1' })).error?.code,
+    ).toBe(UNIQUE_VIOLATION)
   })
 
   it('lets staff read trackers but not change them', async () => {
-    await insertTracker(client, ids.veh1, 'IMEI-1')
+    await insertTracker(client, { vehicleId: ids.veh1, deviceId: 'IMEI-1' })
     await actAs(client, ids.staff)
     const read = await attempt(client, "select id from vehicle_trackers where device_id = 'IMEI-1'")
     const write = await attempt(
@@ -199,5 +209,61 @@ describe('inspection file access', () => {
 
   it("hides files from another customer's rental", async () => {
     expect(await visibleTo(ids.custB)).toBe(0)
+  })
+})
+
+const addCar = async () =>
+  (
+    await client.query(
+      "insert into vehicles (registration, chassis_number, class_id) values ('KZZ 888Z', 'FIXTUREDELETE01', $1) returning id",
+      [ids.cls],
+    )
+  ).rows[0].id
+const deleteCar = (id) => attempt(client, 'select delete_vehicle($1)', [id])
+const expireTrash = (id) =>
+  client.query("update vehicles set deleted_at = now() - interval '31 days' where id = $1", [id])
+const stillThere = async (id) =>
+  (await client.query('select 1 from vehicles where id = $1', [id])).rowCount === 1
+
+describe('deleting a vehicle', () => {
+  it('retires a deleted car and restores it as it was', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    const gone = await client.query('select status, deleted_at from vehicles where id = $1', [id])
+    expect([gone.rows[0].status, gone.rows[0].deleted_at === null]).toEqual(['retired', false])
+    await client.query('select restore_vehicle($1)', [id])
+    const back = await client.query('select status, deleted_at from vehicles where id = $1', [id])
+    expect(back.rows[0]).toEqual({ status: 'active', deleted_at: null })
+  })
+
+  it('refuses a car with a booking that is not finished', async () => {
+    expect((await deleteCar(ids.veh1)).error?.message).toBe('VEHICLE_HAS_OPEN_BOOKINGS')
+  })
+
+  it('keeps a deleted car retired', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    const result = await attempt(client, "update vehicles set status = 'active' where id = $1", [
+      id,
+    ])
+    expect(result.error?.code).toBe(CHECK_VIOLATION)
+  })
+
+  it('erases a car after the retention period, with its trackers, but keeps one with history', async () => {
+    const plain = await addCar()
+    await insertTracker(client, { vehicleId: plain, deviceId: 'DELETE-TRACKER' })
+    await transition(client, { bookingId: ids.bookingA, toStatus: 'cancelled', actor: ids.staff })
+    await deleteCar(plain)
+    await deleteCar(ids.veh1)
+    await Promise.all([plain, ids.veh1].map(expireTrash))
+    await client.query('select purge_deleted_vehicles()')
+    expect([await stillThere(plain), await stillThere(ids.veh1)]).toEqual([false, true])
+  })
+
+  it('does not erase a car still inside the retention period', async () => {
+    const id = await addCar()
+    await deleteCar(id)
+    await client.query('select purge_deleted_vehicles()')
+    expect(await stillThere(id)).toBe(true)
   })
 })

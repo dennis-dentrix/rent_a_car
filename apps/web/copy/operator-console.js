@@ -1,4 +1,6 @@
 // The rental company's console: what its pages say.
+import { brand } from '@fika/shared/brand'
+
 export const operatorConsole = {
   meta: { title: 'Console' },
   handover: {
@@ -21,10 +23,19 @@ export const operatorConsole = {
     places: 'Places',
     services: 'Services',
     company: 'Company',
+    team: 'Team',
     more: 'More',
     groupRun: 'Operations',
     groupFleet: 'Cars and prices',
     groupSetup: 'Your business',
+  },
+  team: {
+    title: 'Team',
+    subtitle: 'The people who work on your bookings and cars.',
+    ownerOnly: 'Only the owner can add or remove people.',
+    inviteHint: 'They get an email to set a password. Use an address that has no account yet.',
+    owner: 'Owner',
+    member: 'Member',
   },
   today: {
     eyebrow: 'Operations today',
@@ -104,11 +115,13 @@ export const operatorConsole = {
     },
     places: {
       title: 'Your own places',
-      subtitle: 'Airstrips and pick-up places that are not on Carvo’s list. Only you see these.',
+      subtitle: `Airstrips and pick-up places that are not on ${brand.name}’s list. Only you see these.`,
     },
     company: {
       title: 'Company',
-      subtitle: 'The details Carvo and renters see. Status and plan are set by Carvo.',
+      subtitle: `The details ${brand.name} and renters see. Status and plan are set by ${brand.name}.`,
+      missing: (names) =>
+        `Add your ${names}. Your rental agreements are headed with these, and ${brand.name} needs them to approve you.`,
       fields: {
         business_name: 'Company name',
         registration_number: 'Registration number',
@@ -116,6 +129,23 @@ export const operatorConsole = {
         address: 'Address',
         phone: 'Phone, with country code (+254…)',
         email: 'Email',
+        about: 'About your company',
+      },
+      logo: {
+        picture: 'Logo',
+        add: 'Add a logo',
+        change: 'Change logo',
+        remove: 'Remove logo',
+        working: 'Saving…',
+        pictureHelper:
+          'JPEG, PNG, or WebP, up to 2 MB. It is shown on your company page, which search engines can find.',
+        errors: {
+          type: 'Choose a JPEG, PNG, or WebP picture.',
+          size: 'That picture is over 2 MB. Choose a smaller one.',
+          upload: 'The logo could not be sent. Check your connection and try again.',
+          save: 'The logo was sent but could not be saved. Try again.',
+          remove: 'The logo could not be removed. Try again.',
+        },
       },
     },
   },
@@ -137,5 +167,16 @@ export const operatorConsole = {
     subtitle: 'What you offer. Renters can filter by these.',
     saved: 'Saved.',
     failed: 'That did not save. Try again.',
+    offered: (on, total) => `${on} of ${total} offered`,
+    hints: {
+      self_drive: 'The renter drives. They upload their ID and driving licence.',
+      chauffeur_driven: 'Your driver drives. The driver’s daily price is added to the total.',
+      airport_transfer: 'Your driver takes people to or from the airport.',
+      corporate_transfer: 'Rides for a company’s staff and guests.',
+      wedding_car: 'Cars for a wedding day.',
+      video_shoot: 'Cars for a film, music video or photo shoot.',
+      convoy: 'Several cars travelling together.',
+      corporate_transport: 'Cars for a company event or staff travel.',
+    },
   },
 }

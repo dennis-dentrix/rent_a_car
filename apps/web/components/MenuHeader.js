@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import Avatar from '@/components/Avatar'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'

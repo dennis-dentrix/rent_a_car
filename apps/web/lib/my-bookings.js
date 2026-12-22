@@ -1,4 +1,4 @@
-import { MAX_LIMIT, bookingListResponseSchema, tripResponseSchema } from '@carvo/shared'
+import { MAX_LIMIT, bookingListResponseSchema, tripResponseSchema } from '@fika/shared'
 import { apiGet } from '@/lib/api'
 import { getClasses, getVehicles } from '@/lib/catalogue'
 import { carPath } from '@/lib/live-cars'

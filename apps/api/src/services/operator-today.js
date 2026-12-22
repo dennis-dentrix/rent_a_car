@@ -1,4 +1,4 @@
-import { nairobiDayRange } from '@carvo/shared'
+import { nairobiDayRange } from '@fika/shared'
 import { unwrap } from '../lib/supabase.js'
 import { dayOfHandovers } from '../domain/handovers.js'
 

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { formatMoney, nairobiDate } from '@carvo/shared'
+import { formatMoney, nairobiDate } from '@fika/shared'
 import { answerRequestAction } from '@/app/console/hire-actions'
 import AdminDecision from '@/components/AdminDecision'
 import Panel from '@/components/Panel'

@@ -3,7 +3,7 @@ export const messages = {
   title: 'Messages',
   chat: 'Message the company',
   empty: 'No messages yet.',
-  renterEmpty: 'Open a car and choose Chat to ask about it.',
+  renterEmpty: 'Open a car and choose “Message the company” to ask about it.',
   companyEmpty: 'Questions about your cars appear here.',
   back: 'Messages',
   label: 'Your message',

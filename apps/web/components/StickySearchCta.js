@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CalendarCheck, MessageCircle, Search } from 'lucide-react'
+import { CalendarCheck, MessageCircle, Search } from '@/components/icons'
 import { useAnalytics } from '@/components/AnalyticsProvider'
 import Button from '@/components/Button'
 import { copy } from '@/copy/en'

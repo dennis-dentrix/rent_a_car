@@ -13,7 +13,7 @@ export const classPage = {
   facts: { seats: 'Seats', luggage: 'Luggage', bestFor: 'Best for' },
   from: 'From',
   perDay: 'per day',
-  deposit: 'No deposit is taken when you book.',
+  deposit: 'Nothing to pay to book. A refundable security deposit is paid at pickup.',
   datesTitle: 'Check these dates',
   check: 'See availability',
   sticky: 'Check dates',

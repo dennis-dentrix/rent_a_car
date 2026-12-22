@@ -17,10 +17,10 @@ export const consoleRail = [
   { ...run('/console/bookings', text.bookings, 'requests'), badge: 'waiting_requests' },
   { ...run('/console/messages', copy.messages.title, 'messages'), badge: 'unread_messages' },
   run('/console/calendar', copy.calendar.title, 'calendar'),
-  run('/console/inspections', copy.inspections.title, 'inspections'),
   fleet('/console/fleet', text.fleet, 'fleet'),
   fleet('/console/owners', text.owners, 'owners'),
   business('/console/company', text.company, 'company'),
+  business('/console/team', text.team, 'team'),
   business('/console/services', text.services, 'services'),
   business('/console/places', text.places, 'places'),
   business('/console/policies', copy.policies.page.title, 'policies'),
@@ -41,10 +41,13 @@ export const consoleTabs = [
 /** The signed-in person of a rental company. A page asks too, because it is drawn alongside its layout. */
 export const requireOperator = () => requireRole(['operator'], '/console')
 
+/** Whether this person owns their company, and so manages its team, signature, and legal details. */
+export const isCompanyOwner = (profile) => profile.operator.owner_user_id === profile.id
+
 /** One call to the API as the signed-in operator. */
 export const consoleGet = (path, token, query) => apiGet(path, { token, query })
 
-/** Class names by id for the lists that carry only the id: Carvo's classes and the company's own. */
+/** Class names by id for the lists that carry only the id: the platform's classes and the company's own. */
 export async function getOperatorClassNames(token) {
   const { data } = await consoleGet('/operator/classes', token, { limit: 100 })
   return new Map((data ?? []).map((item) => [item.id, item.name]))
@@ -54,4 +57,10 @@ export async function getOperatorClassNames(token) {
 export async function loadForOperator(path) {
   const { token } = await requireOperator()
   return orNotFound(await consoleGet(path, token))
+}
+
+/** The report a page's address names, for the pages that show or correct it. */
+export async function loadInspection(params) {
+  const { id } = await params
+  return { id, ...(await loadForOperator(`/operator/inspections/${id}`)) }
 }

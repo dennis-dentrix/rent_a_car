@@ -1,4 +1,4 @@
-import { SERVICE_IDS } from '@carvo/shared'
+import { SERVICE_IDS } from '@fika/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { IDS, accounts, call, get, officeQuote, postQuote, withApi } from './api-client.js'
 
@@ -311,7 +311,7 @@ describe('the admin overview and audit log', () => {
     expect(status).toBe(200)
     expect(body.data).toMatchObject({
       companies_pending: expect.any(Number),
-      documents_to_review: expect.any(Number),
+      bookings_to_confirm: expect.any(Number),
       enquiries_open: expect.any(Number),
       pickups_today: expect.any(Number),
       returns_today: expect.any(Number),

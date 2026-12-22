@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronUp, Trash2 } from '@/components/icons'
 import Button from '@/components/Button'
 import IconButton from '@/components/IconButton'
 import { copy } from '@/copy/en'

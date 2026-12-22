@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   carPath,
   searchRequest,
-  toggledTypes,
+  priceCaps,
   withCarPhotos,
   listedTypes,
   shownTypes,
+  isListFilling,
 } from './live-cars.js'
 
 describe('what the API is asked for a search', () => {
@@ -54,11 +55,11 @@ describe('a car type\u2019s picture', () => {
   })
 })
 
-describe('the type filter', () => {
-  it('adds a car type to the choice, or takes it away', () => {
-    expect(toggledTypes('suv', 'compact')).toBe('suv,compact')
-    expect(toggledTypes('suv,compact', 'suv')).toBe('compact')
-    expect(toggledTypes(undefined, 'van')).toBe('van')
+describe('the daily budgets offered', () => {
+  it('are round amounts below the dearest car, none when every car costs the same', () => {
+    expect(priceCaps(3500, 4500)).toEqual([3500, 4000])
+    expect(priceCaps(3200, 20000)).toEqual([3500, 7000, 10500, 14000, 17500])
+    expect(priceCaps(4000, 4000)).toEqual([])
   })
 })
 
@@ -77,5 +78,21 @@ describe('car types shown to renters', () => {
     const cars = [{ class: { slug: 'suv' }, photo_paths: ['vehicles/a/front.jpg'] }]
     expect(shownTypes(types, cars)[0].image_url).toBe('vehicles/a/front.jpg')
     expect(shownTypes(types, undefined)[0].image_url).toBeNull()
+  })
+})
+
+describe('a list that is still filling', () => {
+  const list = (count, params = {}, page = {}) => ({ cars: Array(count).fill({}), params, page })
+
+  it('is a short or empty list with nothing narrowing it', () => {
+    expect(isListFilling(list(0))).toBe(true)
+    expect(isListFilling(list(2, { sort: 'price_low', car: '3' }))).toBe(true)
+    expect(isListFilling(list(6))).toBe(false)
+  })
+
+  it('is not a search that matched little, or one page of many', () => {
+    expect(isListFilling(list(0, { gear: 'manual' }))).toBe(false)
+    expect(isListFilling(list(1, { start: '2027-01-02' }))).toBe(false)
+    expect(isListFilling(list(2, {}, { next: 'abc' }))).toBe(false)
   })
 })

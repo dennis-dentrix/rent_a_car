@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/components/icons'
 import { cancelBookingAction } from '@/app/(site)/book/actions'
 import Alert from '@/components/Alert'
 import Button from '@/components/Button'

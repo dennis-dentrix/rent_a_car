@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { orderedChecks } from '@carvo/shared'
+import { orderedChecks } from '@fika/shared'
 import Fact from '@/components/Fact'
 import Panel from '@/components/Panel'
 import StatusPill from '@/components/StatusPill'

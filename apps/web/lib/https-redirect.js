@@ -17,3 +17,14 @@ export function httpsRedirects(siteUrl) {
     },
   ]
 }
+
+/** The redirects (for next.config) that send every other domain we own, and its `www`, to the main one. */
+export const domainRedirects = ({ domain, redirectDomains }) =>
+  redirectDomains
+    .flatMap((owned) => [owned, `www.${owned}`])
+    .map((host) => ({
+      source: '/:path*',
+      has: [{ type: 'host', value: host }],
+      destination: `https://${domain}/:path*`,
+      permanent: true,
+    }))

@@ -1,7 +1,7 @@
-import { brand } from '@carvo/shared/brand'
+import { brand } from '@fika/shared/brand'
 import { signedInClient } from '@/lib/auth/supabase'
 
-// The second factor for staff and admin: a code from an authenticator app (time-based, six digits).
+// The optional second factor: a code from an authenticator app (time-based, six digits).
 
 /** The person's confirmed authenticator, or undefined when they have not set one up. */
 export async function findVerifiedFactor(client) {

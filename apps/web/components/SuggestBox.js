@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CarFront, MapPin, Search, Tag } from 'lucide-react'
+import { CarFront, MapPin, Search, Tag } from '@/components/icons'
 import { TYPED_TEXT } from '@/components/Field'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
@@ -131,7 +131,7 @@ export default function SuggestBox({
           role="listbox"
           aria-label={copy.headerSearch.results}
           className={cx(
-            'mt-2 rounded-panel border border-separator bg-surface p-1 shadow-2',
+            'mt-2 rounded-panel border border-separator bg-surface-raised p-1 shadow-2',
             isPopover &&
               'animate-menu-in absolute right-0 top-full z-sheet w-[22rem] max-w-[90vw] origin-top',
           )}

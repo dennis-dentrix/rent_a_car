@@ -3,7 +3,7 @@ import { describeFile } from '../lib/storage.js'
 import { unwrap } from '../lib/supabase.js'
 
 const RECORD =
-  'id, booking_id, vehicle_id, type, fuel_level, mileage_km, condition_notes, damage_noted, checklist, recorded_at, ' +
+  'id, booking_id, vehicle_id, type, fuel_level, mileage_km, condition_notes, damage_noted, checklist, recorded_at, revision, ' +
   'booking:bookings(reference, start_at, end_at, customer_id, operator_id, terms, ' +
   'customer:profiles(full_name, email, phone)), vehicle:vehicles(registration, make, model, year, colour)'
 

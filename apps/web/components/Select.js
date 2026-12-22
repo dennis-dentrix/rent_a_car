@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown } from '@/components/icons'
 import { FIELD_CLASS, FieldFrame } from '@/components/Field'
 import Options from '@/components/Options'
 import { cx } from '@/lib/cx'

@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Check } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { carFactList } from '@/lib/car-facts'
 import { CAR_ICONS } from '@/lib/car-icons'

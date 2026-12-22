@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AppError, toErrorBody } from './errors.js'
+import { AppError, authFailure, toErrorBody } from './errors.js'
 
 describe('AppError', () => {
   it('carries the status from the shared code table', () => {
@@ -24,5 +24,18 @@ describe('AppError', () => {
         details: { quote_id: 'q1' },
       },
     })
+  })
+})
+
+describe('a sign-in check that failed', () => {
+  it('asks the person to sign in only when their own token was refused', () => {
+    expect(authFailure({ status: 403, code: 'bad_jwt' }).code).toBe('UNAUTHENTICATED')
+  })
+
+  it.each([
+    ['the API key is wrong', { status: 401, message: 'Invalid API key' }],
+    ['Supabase did not answer', { status: 0, message: 'fetch failed' }],
+  ])('is our fault when %s', (_name, error) => {
+    expect(authFailure(error).code).toBe('INTERNAL_ERROR')
   })
 })

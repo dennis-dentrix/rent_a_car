@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Check, X } from 'lucide-react'
+import { Check, X } from '@/components/icons'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 

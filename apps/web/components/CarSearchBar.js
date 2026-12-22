@@ -2,7 +2,7 @@
 
 import { usePush } from '@/lib/use-push'
 import { useState } from 'react'
-import { Users } from 'lucide-react'
+import { Users } from '@/components/icons'
 import DatesField from '@/components/DatesField'
 import { DestinationCell, PickupCell, SelectCell } from '@/components/SearchFields'
 import SearchStrip from '@/components/SearchStrip'

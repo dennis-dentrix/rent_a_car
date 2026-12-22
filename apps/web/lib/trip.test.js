@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarLink, countdown, splitBookings, tripTasks, isOver } from './trip.js'
+import { countdown, splitBookings, tripTasks, isOver } from './trip.js'
 
 const file = (type, status, at = '2027-01-01T00:00:00Z') => ({
   type,
@@ -47,7 +47,6 @@ const hire = (status) => ({
   reference: 'BK-1',
   start_at: '2027-03-04T06:00:00Z',
   end_at: '2027-03-07T06:00:00Z',
-  pickup_place: 'JKIA, Nairobi',
 })
 
 describe('how soon the next step of a booking is', () => {
@@ -62,15 +61,6 @@ describe('how soon the next step of a booking is', () => {
   it('says nothing once the day has gone or the booking is over', () => {
     expect(on('2027-03-05', 'confirmed')).toBeNull()
     expect(on('2027-03-01', 'cancelled')).toBeNull()
-  })
-})
-
-describe('adding a booking to a calendar', () => {
-  it('carries the times and the place, with commas escaped', () => {
-    const file = decodeURIComponent(calendarLink(hire('confirmed'), 'Mazda Demio'))
-    expect(file).toContain('DTSTART:20270304T060000Z')
-    expect(file).toContain('DTEND:20270307T060000Z')
-    expect(file).toContain('LOCATION:JKIA\\, Nairobi')
   })
 })
 

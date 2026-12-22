@@ -37,3 +37,26 @@ describe('money in the agreement', () => {
     expect(text).toContain('Cancelling')
   })
 })
+
+describe('the rental company’s own rules', () => {
+  it('writes the fuel, distance, travel, age and other rules the booking kept', () => {
+    const terms = {
+      min_age: 25,
+      fuel_policy: 'full_to_full',
+      daily_km_limit: 200,
+      cross_border: 'not_allowed',
+      rules: ['No pets'],
+    }
+    const text = textOf(buildTerms(facts({ terms })))
+    for (const part of [
+      'at least 25',
+      'full tank',
+      '200 km a day',
+      'must not be taken',
+      'No pets.',
+    ]) {
+      expect(text).toContain(part)
+    }
+    expect(text).not.toContain('fuel level recorded at handover')
+  })
+})

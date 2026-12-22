@@ -18,7 +18,7 @@ describe('what counts as news', () => {
   })
 
   it('shows on the tab once, however often the title is set', () => {
-    expect(titleWithCount('(2) Today | Carvo', 3)).toBe('(3) Today | Carvo')
-    expect(titleWithCount('(3) Today | Carvo', 0)).toBe('Today | Carvo')
+    expect(titleWithCount('(2) Today | Fika', 3)).toBe('(3) Today | Fika')
+    expect(titleWithCount('(3) Today | Fika', 0)).toBe('Today | Fika')
   })
 })

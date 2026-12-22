@@ -1,21 +1,28 @@
 import { Router } from 'express'
-import { operatorsQuerySchema, reviewOperatorSchema } from '@carvo/shared'
+import { operatorsQuerySchema, reviewOperatorSchema } from '@fika/shared'
 import { idParam } from '../middleware/auth.js'
 import { handle } from '../middleware/respond.js'
-import { getOperator, listOperators, reviewOperator } from '../services/operators.js'
+import { countCompanies, getCompanyRecord, listCompanies } from '../services/admin-companies.js'
+import { reviewOperator } from '../services/operators.js'
 
-// Admin only (the parent router checks the role and the second factor): the review of rental companies.
+// Admin only (the parent router checks the role): every rental company, and the review of those that apply.
 export const adminOperatorsRouter = Router()
 adminOperatorsRouter.param('id', idParam)
 
 adminOperatorsRouter.get(
   '/operators',
-  handle((req) => listOperators(req.auth.db, operatorsQuerySchema.parse(req.query))),
+  handle((req) => listCompanies(req.auth.db, operatorsQuerySchema.parse(req.query))),
+)
+
+// Before `/:id`, which would otherwise read "summary" as a company's id.
+adminOperatorsRouter.get(
+  '/operators/summary',
+  handle(async (req) => ({ data: await countCompanies(req.auth.db) })),
 )
 
 adminOperatorsRouter.get(
   '/operators/:id',
-  handle(async (req) => ({ data: await getOperator(req.auth.db, req.params.id) })),
+  handle(async (req) => ({ data: await getCompanyRecord(req.auth.db, req.params.id) })),
 )
 
 adminOperatorsRouter.post(

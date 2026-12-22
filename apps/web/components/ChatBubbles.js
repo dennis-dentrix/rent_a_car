@@ -1,4 +1,4 @@
-import { formatTime } from '@carvo/shared'
+import { formatTime } from '@fika/shared'
 import { copy } from '@/copy/en'
 import { cx } from '@/lib/cx'
 import { isOwnMessage, withDayBreaks } from '@/lib/messages'

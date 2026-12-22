@@ -11,8 +11,12 @@ export const listReadings = (db, vehicleId, { limit, cursor }) =>
   })
 
 export const addReading = (db, vehicleId, input) =>
-  insertOne(db, 'odometer_readings', COLUMNS, {
-    ...input,
-    vehicle_id: vehicleId,
-    source: 'manual',
+  insertOne(db, {
+    table: 'odometer_readings',
+    columns: COLUMNS,
+    values: {
+      ...input,
+      vehicle_id: vehicleId,
+      source: 'manual',
+    },
   })

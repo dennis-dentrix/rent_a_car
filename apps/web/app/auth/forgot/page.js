@@ -1,9 +1,10 @@
-import { forgotPasswordAction } from '@/app/auth/actions'
+import { forgotPasswordAction, resendResetLinkAction } from '@/app/auth/actions'
 import AuthForm from '@/components/AuthForm'
 import AuthLink from '@/components/AuthLink'
 import LargeTitle from '@/components/LargeTitle'
 import { copy } from '@/copy/en'
 import { forgotFields } from '@/lib/auth/fields'
+import { RESET_RESEND_SECONDS } from '@/lib/auth/resend'
 
 const text = copy.auth.forgot
 
@@ -18,7 +19,15 @@ export default function ForgotPasswordPage() {
           action={forgotPasswordAction}
           fields={forgotFields}
           submitLabel={text.submit}
-          sent={{ title: text.sentTitle, text: text.sentText }}
+          sent={{
+            title: text.sentTitle,
+            text: text.sentText,
+            resend: {
+              action: resendResetLinkAction,
+              kind: 'forgot',
+              cooldown: RESET_RESEND_SECONDS,
+            },
+          }}
         />
         <p className="text-callout">
           <AuthLink href="/auth">{text.back}</AuthLink>

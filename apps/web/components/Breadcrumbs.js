@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight } from '@/components/icons'
 import { copy } from '@/copy/en'
 
 /** The visible trail: Home, Cars, this page. The last step is the current page and is not a link. */

@@ -16,6 +16,7 @@ export default async function AdminBookingsPage({ searchParams }) {
       token={token}
       query={await searchParams}
       classNames={await getClassNames()}
+      showsCompany
     />
   )
 }

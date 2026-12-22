@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { BOOKING_STATUSES, CANCEL_REASONS } from '../constants.js'
-import { customerFields, isoDateTime, pageFields } from './common.js'
+import { customerFields, e164Phone, isoDateTime, pageFields } from './common.js'
 
 export const createBookingSchema = z.strictObject({
   quote_id: z.uuid(),
@@ -8,6 +8,10 @@ export const createBookingSchema = z.strictObject({
     ...customerFields,
     company_id: z.uuid().optional(),
     date_of_birth: z.iso.date().optional(),
+    // Needed for a car booking, like the date of birth.
+    home_address: z.string().trim().min(5).max(300).optional(),
+    emergency_name: z.string().trim().min(2).max(120).optional(),
+    emergency_phone: e164Phone.optional(),
   }),
   // A booking of a particular car also says where the trip is going.
   destination: z.string().trim().min(2).max(200).optional(),
@@ -46,3 +50,6 @@ export const changeDatesSchema = z
     message: 'end_at must be after start_at.',
     path: ['end_at'],
   })
+
+/** A company applies the new dates it was just shown the price for. */
+export const applyDatesSchema = z.strictObject({ quote_id: z.uuid() })
